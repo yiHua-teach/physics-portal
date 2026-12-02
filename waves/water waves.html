@@ -1,566 +1,1104 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <title>水波槽實驗模型</title>
-    <meta name="description" content="模擬水波干涉與繞射，點擊畫面可設置波源或障礙物。">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>水波槽實驗模型 - 邊界無反射與波源參數化版</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>水波槽物理實驗模擬器 - 無反射邊界 &amp; 3D 優化版</title>
+  <meta name="description" content="支援 2D 與 WebGL 3D 視角的無反射邊界水波槽模擬器，可觀察波的干涉、繞射與障礙物效應。">
+    <!-- 載入 Tailwind CSS 與 Inter 字體 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 載入 Three.js (WebGL 3D 引擎) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         body {
-            margin: 0;
-            background-color: #0d0d11;
-            color: #eee;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            font-family: sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+            overflow-x: hidden;
             user-select: none;
             -webkit-user-select: none;
-            padding: 10px;
-            box-sizing: border-box;
         }
-        .toolbar {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
-            justify-content: center;
-            max-width: 860px;
-            width: 100%;
+        /* 自訂滑桿樣式 */
+        input[type="range"] {
+            accent-color: #38bdf8;
         }
-        .sub-toolbar {
-            background: #181a24;
-            padding: 8px 14px;
-            border-radius: 6px;
-            border: 1px solid #2a2d3d;
-            margin-bottom: 10px;
-            align-items: center;
-        }
-        button {
-            background: #222530;
-            color: #4da6ff;
-            border: 1px solid #445;
-            padding: 6px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 13px;
-            transition: all 0.2s;
-            touch-action: manipulation;
-        }
-        button:hover { background: #333848; color: #fff; }
-        button.active { background: #0066cc; color: #fff; border-color: #0088ff; }
-
-        .ctrl-group {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            color: #ccc;
-            background: #11131c;
-            padding: 3px 8px;
-            border-radius: 4px;
-            border: 1px solid #333748;
-        }
-        .ctrl-group input[type=range] {
-            width: 80px;
-            cursor: pointer;
-            accent-color: #0088ff;
-        }
-        .ctrl-val {
-            color: #ffcc00;
-            font-weight: bold;
-            min-width: 32px;
-        }
-
-        .main-display {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            justify-content: center;
-            flex-wrap: wrap;
-            width: 100%;
-            max-width: 860px;
-        }
-
-        .canvas-container {
-            position: relative;
-            width: 100%;
-            max-width: 640px;
-            aspect-ratio: 4 / 3;
-            height: auto;
-            border: 2px solid #334;
-            box-shadow: 0 0 25px rgba(0, 162, 255, 0.2);
-            border-radius: 4px;
+        /* 畫布禁用瀏覽器預設觸控捲動，確保拖曳繪製不斷線 */
+        .touch-none-canvas {
             touch-action: none;
         }
-        canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            touch-action: none;
+        /* 按鈕啟用發光狀態 */
+        .tool-btn.active {
+            background-color: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
         }
-        #annotationCanvas {
-            pointer-events: none;
-            z-index: 2;
+        .pen-btn.active {
+            background-color: #e11d48;
+            color: #ffffff;
+            border-color: #fb7185;
+            box-shadow: 0 0 12px rgba(244, 63, 94, 0.35);
         }
-
-        .graph-container {
-            width: 160px;
-            height: 480px;
-            background-color: #12131c;
-            border: 2px solid #334;
-            border-radius: 4px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
-            transition: all 0.3s ease;
+        .pause-btn.active {
+            background-color: #d97706;
+            color: #ffffff;
+            border-color: #fbbf24;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
         }
-        @media (max-width: 768px) {
-            .graph-container {
-                width: 100%;
-                max-width: 320px;
-                height: 200px;
-            }
-            #graphCanvas {
-                width: 100% !important;
-                height: 150px !important;
-            }
-        }
-        .graph-title {
-            font-size: 12px;
-            color: #ffcc00;
-            margin: 6px 0 2px 0;
-            font-weight: bold;
-        }
-        .graph-sub {
-            font-size: 10px;
-            color: #889;
-            margin-bottom: 4px;
-        }
-        #graphCanvas {
-            position: static;
-            width: 150px;
-            height: 430px;
-            background: #090a0f;
-            border-radius: 2px;
-        }
-
-        .info {
-            margin-top: 10px;
-            font-size: 13px;
-            color: #889;
+        .pin-btn.active {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #34d399;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col items-center px-3 py-3 sm:px-5 sm:py-4">
 
-    <!-- 主工具列 -->
-    <div class="toolbar">
-        <button id="modeWave" class="active" onclick="setMode('wave')">🌊 波源模式</button>
-        <button id="modeObstacle" onclick="setMode('obstacle')">🧱 畫障礙物</button>
-        <button id="modeShallow" onclick="setMode('shallow')">🏝️ 畫淺水區</button>
-        <button id="modeDeep" onclick="setMode('deep')">🌊 畫深水區</button>
-        <button onclick="applyPreset('doubleSlit')">✨ 預設：雙縫干涉</button>
-        <button onclick="applyPreset('refraction')">✨ 預設：折射斜面</button>
-        <button onclick="clearWavesOnly()" style="color: #ff9933; border-color: #885522;">💧 清除水波</button>
-        <button onclick="clearMap()">🧹 重置全部地圖</button>
-    </div>
-
-    <!-- 波源與邊界細部設定列 -->
-    <div class="toolbar sub-toolbar" id="waveSubToolbar">
-        <span style="font-size: 13px; color: #aaa;">波源：</span>
-        <button id="srcSingle" class="active" onclick="setWaveType('single')">🔴 單點</button>
-        <button id="srcLine" onclick="setWaveType('line')">➖ 線波源</button>
-        <button id="srcDouble" onclick="setWaveType('double')">👯 雙點</button>
-        
-        <span style="font-size: 13px; color: #aaa; margin-left: 4px;">方式：</span>
-        <button id="emitPulse" class="active" onclick="setWaveEmitMode('pulse')">⚡ 脈衝</button>
-        <button id="emitContinuous" onclick="setWaveEmitMode('continuous')">🌊 連續波</button>
-
-        <span style="font-size: 13px; color: #aaa; margin-left: 4px;">邊界：</span>
-        <button id="boundReflect" onclick="setBoundaryMode('reflect')">🧱 反射</button>
-        <button id="boundAbsorb" class="active" onclick="setBoundaryMode('absorb')">🧽 無反射吸收</button>
-
-        <!-- 動態參數控制項 -->
-        <span class="ctrl-group">
-            <label>頻率:</label>
-            <input type="range" id="sliderFreq" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateParams()">
-            <span class="ctrl-val" id="valFreq">1.0x</span>
-        </span>
-
-        <span class="ctrl-group" id="groupDist">
-            <label>雙點間距:</label>
-            <input type="range" id="sliderDist" min="0.5" max="4.0" step="0.1" value="2.0" oninput="updateParams()">
-            <span class="ctrl-val" id="valDist">2.0 λ</span>
-        </span>
-
-        <button id="btnToggleGraph" class="active" onclick="toggleGraph()" style="margin-left: 4px;">📊 強度圖</button>
-    </div>
-
-    <!-- 教學標註工具列 -->
-    <div class="toolbar">
-        <button id="btnPause" onclick="togglePause()">⏸️ 暫停模擬</button>
-        <button id="penSolid" onclick="setPen('solid')">✏️ 實線畫筆</button>
-        <button id="penDashed" onclick="setPen('dashed')">➖ 虛線畫筆</button>
-        <button onclick="clearAnnotation()">🧽 清除畫筆標註</button>
-    </div>
-
-    <!-- 主要畫面區（水波槽 + 右側相對強度圖） -->
-    <div class="main-display">
-        <div class="canvas-container">
-            <canvas id="waveCanvas" width="640" height="480"></canvas>
-            <canvas id="annotationCanvas" width="640" height="480"></canvas>
+    <!-- 頁首標題 -->
+    <header class="w-full max-w-7xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl shadow-inner">
+                🌊
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-white tracking-wide">水波槽物理實驗模擬器</h1>
+                <p class="text-xs text-slate-400">完全無反射吸收邊界（Hidden PML + Mur ABC）｜WebGL 3D 即時立體曲面</p>
+            </div>
         </div>
-        <div class="graph-container" id="graphBox">
-            <div class="graph-title">相對強度圖 [I/I_max]</div>
-            <div class="graph-sub">偵測線位置分佈</div>
-            <canvas id="graphCanvas" width="150" height="430"></canvas>
+        <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-medium">
+                🌌 無反射邊界：全程啟用
+            </span>
+            <span id="fpsBadge" class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono">
+                60 FPS
+            </span>
         </div>
-    </div>
+    </header>
 
-    <div class="info" id="statusText">目前模式：【波源】單點波源 / 單次脈衝 / 無反射吸收邊界</div>
+    <!-- 控制面板區 -->
+    <section class="w-full max-w-7xl flex flex-col gap-2 mb-3">
+        <!-- 第一列：主要工具、預設實驗與清除控制 -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shadow-lg">
+            <span class="text-xs font-semibold text-slate-400 mr-0.5">工具：</span>
+            <button id="modeWave" class="tool-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setMode('wave')">
+                🌊 波源發射
+            </button>
+            <button id="modeObstacle" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setMode('obstacle')">
+                🧱 畫障礙物
+            </button>
+            <button id="modeShallow" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setMode('shallow')">
+                🏝️ 淺水區 (慢)
+            </button>
+            <button id="modeDeep" class="tool-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setMode('deep')">
+                💧 深水區 / 復原
+            </button>
+
+            <div class="hidden sm:block w-px h-5 bg-slate-700 mx-1"></div>
+
+            <span class="text-xs font-semibold text-slate-400">實驗預設：</span>
+            <button class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-950/70 text-indigo-200 border border-indigo-700/60 hover:bg-indigo-800/70 transition" onclick="applyPreset('doubleSlit')">
+                ✨ 雙縫干涉
+            </button>
+            <button class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-950/70 text-indigo-200 border border-indigo-700/60 hover:bg-indigo-800/70 transition" onclick="applyPreset('singleSlit')">
+                ✨ 單縫繞射
+            </button>
+            <button class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-950/70 text-indigo-200 border border-indigo-700/60 hover:bg-indigo-800/70 transition" onclick="applyPreset('refraction')">
+                ✨ 折射斜面
+            </button>
+
+            <div class="flex-grow"></div>
+
+            <button class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-950/60 text-amber-300 border border-amber-700/60 hover:bg-amber-900/70 transition" onclick="clearWavesOnly()">
+                💧 清除水波
+            </button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-950/60 text-rose-300 border border-rose-700/60 hover:bg-rose-900/70 transition" onclick="clearMap()">
+                🧹 重置全部
+            </button>
+        </div>
+
+        <!-- 第二列：波源細部參數控制（波源模式下顯示） -->
+        <div id="waveSubToolbar" class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shadow-lg">
+            <span class="text-xs font-semibold text-slate-400">波源：</span>
+            <button id="srcSingle" class="tool-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setWaveType('single')">
+                🔴 單點
+            </button>
+            <button id="srcLine" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setWaveType('line')">
+                ➖ 線波源
+            </button>
+            <button id="srcDouble" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setWaveType('double')">
+                👯 雙點
+            </button>
+
+            <div class="hidden sm:block w-px h-5 bg-slate-700 mx-1"></div>
+
+            <span class="text-xs font-semibold text-slate-400">模式：</span>
+            <button id="emitPulse" class="tool-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setWaveEmitMode('pulse')">
+                ⚡ 單次脈衝
+            </button>
+            <button id="emitContinuous" class="tool-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setWaveEmitMode('continuous')">
+                🌊 連續週期波
+            </button>
+            <button id="btnPinSource" class="pin-btn hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="togglePinSource()" title="啟用後點擊畫面即可固定波源持續振盪，放開手指也能旋轉 3D 視角">
+                📌 鎖定持續發波：開
+            </button>
+
+            <div class="hidden sm:block w-px h-5 bg-slate-700 mx-1"></div>
+
+            <!-- 振動頻率滑桿 -->
+            <div class="flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1">
+                <label for="sliderFreq" class="text-xs text-slate-300">頻率</label>
+                <input type="range" id="sliderFreq" min="0.5" max="2.0" step="0.1" value="1.0" class="w-20 cursor-pointer" oninput="updateParams()">
+                <span id="valFreq" class="text-xs font-mono font-semibold text-amber-300 w-9 text-right">1.0x</span>
+            </div>
+
+            <!-- 雙點間距滑桿（雙點模式顯示） -->
+            <div id="groupDist" class="hidden items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1">
+                <label for="sliderDist" class="text-xs text-slate-300">雙點間距</label>
+                <input type="range" id="sliderDist" min="0.5" max="4.0" step="0.1" value="2.0" class="w-20 cursor-pointer" oninput="updateParams()">
+                <span id="valDist" class="text-xs font-mono font-semibold text-amber-300 w-11 text-right">2.0 λ</span>
+            </div>
+        </div>
+
+        <!-- 第三列：暫停教學畫筆與 3D 視圖控制 -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shadow-lg">
+            <span class="text-xs font-semibold text-slate-400">教學標註：</span>
+            <button id="btnPause" class="pause-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="togglePause()">
+                ⏸️ 暫停並開啟畫筆
+            </button>
+            <button id="penSolid" class="pen-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setPen('solid')">
+                ✏️ 實線畫筆
+            </button>
+            <button id="penDashed" class="pen-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="setPen('dashed')">
+                ➖ 虛線畫筆
+            </button>
+            <button class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition" onclick="clearAnnotation()">
+                🧽 清除筆跡
+            </button>
+
+            <div class="flex-grow"></div>
+
+            <!-- 3D 視窗與高度控制 -->
+            <div class="flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1">
+                <label for="slider3DAmp" class="text-xs text-slate-300">3D 高度</label>
+                <input type="range" id="slider3DAmp" min="0.2" max="1.8" step="0.1" value="0.9" class="w-20 cursor-pointer" oninput="updateParams()">
+                <span id="val3DAmp" class="text-xs font-mono font-semibold text-sky-300 w-9 text-right">0.9x</span>
+            </div>
+            <button class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="reset3DCamera()">
+                📐 重設 45° 視角
+            </button>
+            <button id="btnToggle3D" class="tool-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" onclick="toggle3DView()">
+                🧊 3D 對照：開
+            </button>
+        </div>
+    </section>
+
+    <!-- 主要雙視窗顯示區（無強度圖，最大化 2D 與 3D 畫面） -->
+    <main id="mainGrid" class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-4 flex-grow items-start">
+        <!-- 左側：2D 水波槽平面俯視圖 -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-xs sm:text-sm font-semibold text-sky-300 flex items-center gap-1.5">
+                    <span>🔹</span> 2D 水波槽平面俯視圖
+                </span>
+                <span id="hint2D" class="text-[11px] text-slate-400">點擊或拖曳畫面發射水波</span>
+            </div>
+            <!-- 固定 4:3 比例的響應式容器 -->
+            <div id="container2D" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950 touch-none-canvas shadow-inner">
+                <canvas id="waveCanvas" class="absolute inset-0 w-full h-full touch-none-canvas z-10"></canvas>
+                <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+                <canvas id="annotationCanvas" class="absolute inset-0 w-full h-full pointer-events-none touch-none-canvas z-30"></canvas>
+            </div>
+        </div>
+
+        <!-- 右側：3D WebGL 立體曲面對照視窗 -->
+        <div id="card3D" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-xs sm:text-sm font-semibold text-cyan-300 flex items-center gap-1.5">
+                    <span>🧊</span> 3D 立體水面即時對照 (WebGL)
+                </span>
+                <span class="text-[11px] text-slate-400">拖曳可自由旋轉角度・滾輪可縮放</span>
+            </div>
+            <!-- 固定 4:3 比例的響應式 3D 容器 -->
+            <div id="container3D" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-700/80 bg-[#050914] touch-none-canvas shadow-inner cursor-grab active:cursor-grabbing">
+                <div id="webglFallback" class="hidden absolute inset-0 flex items-center justify-center text-sm text-rose-300 p-4 text-center">
+                    無法初始化 WebGL 3D 視圖，請確認瀏覽器已啟用硬體加速。
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部狀態列與圖例 -->
+    <footer class="w-full max-w-7xl mt-3 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div id="statusText" class="text-slate-300 font-medium">
+            目前模式：【波源發射】單點波源 / 單次脈衝（無反射邊界）
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#7dd3fc] inline-block"></span>波峰</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#0c4a6e] inline-block"></span>波谷</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#5eead4] inline-block"></span>淺水區 (慢速)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#64748b] inline-block"></span>障礙物</span>
+        </div>
+    </footer>
 
     <script>
+        // =========================================================================
+        // 1. 物理模擬網格設定（含 40 格隱藏式擴充吸收區，徹底消除邊界反射）
+        // =========================================================================
+        const VIS_W = 240;             // 可見區域網格寬度
+        const VIS_H = 180;             // 可見區域網格高度
+        const PAD = 40;                // 四周隱藏吸收層厚度（波進入後無反射消散）
+        const SIM_W = VIS_W + PAD * 2; // 總模擬寬度 = 320
+        const SIM_H = VIS_H + PAD * 2; // 總模擬高度 = 260
+        const SIM_LEN = SIM_W * SIM_H;
+
+        const C2_DEEP = 0.42;          // 深水波速平方 (c ≈ 0.648)
+        const C2_SHALLOW = 0.14;       // 淺水波速平方 (c ≈ 0.374，折射率 n ≈ 1.73)
+
+        // 物理場緩衝區
+        let uCurr = new Float32Array(SIM_LEN);
+        let uPrev = new Float32Array(SIM_LEN);
+        let uNext = new Float32Array(SIM_LEN);
+        let speedMap = new Float32Array(SIM_LEN).fill(C2_DEEP);
+        let obstacleMap = new Uint8Array(SIM_LEN);
+
+        // 預計算電報方程式阻尼係數（Telegrapher's Equation PML 吸收層）
+        // 公式：uNext = c1 * uCurr - c2 * uPrev + c3 * c^2 * Laplacian(uCurr)
+        const pmlC1 = new Float32Array(SIM_LEN);
+        const pmlC2 = new Float32Array(SIM_LEN);
+        const pmlC3 = new Float32Array(SIM_LEN);
+
+        function initPMLCoefficients() {
+            const interiorSigma = 0.0045; // 可見區內極低自然衰減，方便觀察完整干涉條紋
+            const maxEdgeSigma = 0.58;    // 隱藏緩衝區最外緣強阻尼，平滑三次方遞增無阻抗突變
+
+            for (let y = 0; y < SIM_H; y++) {
+                const dy = y < PAD ? (PAD - y) : (y >= PAD + VIS_H ? (y - (PAD + VIS_H - 1)) : 0);
+                for (let x = 0; x < SIM_W; x++) {
+                    const dx = x < PAD ? (PAD - x) : (x >= PAD + VIS_W ? (x - (PAD + VIS_W - 1)) : 0);
+                    let sigma = interiorSigma;
+
+                    if (dx > 0 || dy > 0) {
+                        const dist = Math.min(PAD, Math.hypot(dx, dy));
+                        const r = dist / PAD;
+                        // 三次方平滑遞增（邊界處一階與二階導數均為 0，確保零反射）
+                        sigma = interiorSigma + maxEdgeSigma * r * r * r;
+                    }
+
+                    const invDenom = 1.0 / (1.0 + 0.5 * sigma);
+                    const idx = y * SIM_W + x;
+                    pmlC1[idx] = 2.0 * invDenom;
+                    pmlC2[idx] = (1.0 - 0.5 * sigma) * invDenom;
+                    pmlC3[idx] = invDenom;
+                }
+            }
+        }
+        initPMLCoefficients();
+
+        // 將可見區域邊緣的深淺水速延伸至隱藏吸收區，防止淺水區延伸到邊界時產生折射反射
+        function syncPaddingSpeedMap() {
+            // 左右填充延伸
+            for (let vy = 0; vy < VIS_H; vy++) {
+                const sy = vy + PAD;
+                const leftVal = speedMap[sy * SIM_W + PAD];
+                const rightVal = speedMap[sy * SIM_W + (PAD + VIS_W - 1)];
+                for (let x = 0; x < PAD; x++) {
+                    speedMap[sy * SIM_W + x] = leftVal;
+                    speedMap[sy * SIM_W + (PAD + VIS_W + x)] = rightVal;
+                }
+            }
+            // 上下填充延伸（含四個角落）
+            for (let x = 0; x < SIM_W; x++) {
+                const topVal = speedMap[PAD * SIM_W + x];
+                const bottomVal = speedMap[(PAD + VIS_H - 1) * SIM_W + x];
+                for (let y = 0; y < PAD; y++) {
+                    speedMap[y * SIM_W + x] = topVal;
+                    speedMap[(PAD + VIS_H + y) * SIM_W + x] = bottomVal;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 2. DOM 與 2D 畫布初始化
+        // =========================================================================
+        const container2D = document.getElementById('container2D');
         const waveCanvas = document.getElementById('waveCanvas');
         const waveCtx = waveCanvas.getContext('2d');
+        const overlayCanvas = document.getElementById('overlayCanvas');
+        const overlayCtx = overlayCanvas.getContext('2d');
         const annoCanvas = document.getElementById('annotationCanvas');
         const annoCtx = annoCanvas.getContext('2d');
-        const graphCanvas = document.getElementById('graphCanvas');
-        const graphCtx = graphCanvas.getContext('2d');
-        const graphBox = document.getElementById('graphBox');
 
-        const width = 320;
-        const height = 240;
-        const detectX = width - 30; // 右側偵測線位置 (x = 290)
+        const container3D = document.getElementById('container3D');
+        const card3D = document.getElementById('card3D');
+        const mainGrid = document.getElementById('mainGrid');
+        const fpsBadge = document.getElementById('fpsBadge');
 
-        let buffer1 = new Float32Array(width * height);
-        let buffer2 = new Float32Array(width * height);
-        let speedMap = new Float32Array(width * height).fill(0.45);
-        let obstacleMap = new Uint8Array(width * height);
-        let intensityEnvelope = new Float32Array(height);
+        // 預先建立 Offscreen Canvas（只繪製可見的 VIS_W x VIS_H，避免重複 GC）
+        const offscreenCanvas = document.createElement('canvas');
+        offscreenCanvas.width = VIS_W;
+        offscreenCanvas.height = VIS_H;
+        const offscreenCtx = offscreenCanvas.getContext('2d');
+        const imgData2D = offscreenCtx.createImageData(VIS_W, VIS_H);
+        const pixelData2D = imgData2D.data;
 
-        const damping = 0.993; 
-        const imgData = waveCtx.createImageData(width, height);
-        const data = imgData.data;
+        // 預先計算 2D 高對比非線性色彩查詢表 (tanh LUT)，避免波源附近或疊加時整片過曝泛白
+        const LUT_SIZE = 1024;
+        const deepLutR = new Uint8Array(LUT_SIZE);
+        const deepLutG = new Uint8Array(LUT_SIZE);
+        const deepLutB = new Uint8Array(LUT_SIZE);
+        const shallowLutR = new Uint8Array(LUT_SIZE);
+        const shallowLutG = new Uint8Array(LUT_SIZE);
+        const shallowLutB = new Uint8Array(LUT_SIZE);
 
+        function init2DColorLUT() {
+            for (let i = 0; i < LUT_SIZE; i++) {
+                // 將索引 0..1023 對應至波幅 v ∈ [-256, +256]
+                const v = i * 0.5 - 256.0;
+                // 使用 tanh 曲線：中遠處微弱波紋清晰拉開對比，強波源平滑飽和不刺眼
+                const t = Math.tanh(v / 42.0);
+
+                // 深水區配色：波谷(深海藍) ← 靜水(中海藍) → 波峰(亮青白)
+                if (t >= 0) {
+                    deepLutR[i] = Math.round(24 + t * (186 - 24));
+                    deepLutG[i] = Math.round(92 + t * (244 - 92));
+                    deepLutB[i] = Math.round(156 + t * (255 - 156));
+                } else {
+                    const nt = -t;
+                    deepLutR[i] = Math.round(24 + nt * (5 - 24));
+                    deepLutG[i] = Math.round(92 + nt * (22 - 92));
+                    deepLutB[i] = Math.round(156 + nt * (56 - 156));
+                }
+
+                // 淺水區配色：波谷(深青墨) ← 靜水(翡翠青) → 波峰(亮薄荷)
+                if (t >= 0) {
+                    shallowLutR[i] = Math.round(38 + t * (196 - 38));
+                    shallowLutG[i] = Math.round(138 + t * (252 - 138));
+                    shallowLutB[i] = Math.round(132 + t * (238 - 132));
+                } else {
+                    const nt = -t;
+                    shallowLutR[i] = Math.round(38 + nt * (8 - 38));
+                    shallowLutG[i] = Math.round(138 + nt * (44 - 138));
+                    shallowLutB[i] = Math.round(132 + nt * (50 - 132));
+                }
+            }
+        }
+        init2DColorLUT();
+
+        // =========================================================================
+        // 3. 互動與模擬狀態管理
+        // =========================================================================
         let isPaused = false;
-        let showGraph = true;            
-        let currentMode = 'wave';       
-        let waveType = 'single';         
-        let waveEmitMode = 'pulse';      
-        let boundaryMode = 'absorb';    
+        let show3D = true;
+        let currentMode = 'wave';       // 'wave' | 'obstacle' | 'shallow' | 'deep'
+        let waveType = 'single';        // 'single' | 'line' | 'double'
+        let waveEmitMode = 'pulse';     // 'pulse' | 'continuous'
+        let pinContinuousSource = true; // 連續波模式下是否鎖定波源持續振盪
+        let penStyle = 'solid';         // 'solid' | 'dashed'
 
-        // 波源動態參數
         let freqScale = 1.0;
         let doubleDistLambda = 2.0;
-        
-        let penMode = 'solid';
-        let isDrawing = false;
-        let activePointerGrid = null;
-        let waveTime = 0;
+        let amp3DScale = 0.9;
 
-        let lastGridX = null, lastGridY = null;
+        let isPointerDown2D = false;
+        let activeSourcePos = null;     // { x, y } 在可見網格座標 (0..VIS_W, 0..VIS_H)
+        let hoverPos2D = null;          // 滑鼠懸停預覽座標
+        let wavePhase = 0;
 
-        // 計算目前設定下的網格波長 λ (Grid Units)
+        let lastBrushX = null;
+        let lastBrushY = null;
+        let lastWaveDragPos = null; // 紀錄脈衝拖曳前次觸發位置，避免原地重複堆疊泛白
+
+        // 教學標註筆跡（以正規化座標 0..1 儲存，視窗縮放時不失真、不遺失）
+        let isDrawingAnno = false;
+        let annoStrokes = [];
+        let currentAnnoStroke = null;
+
+        // 計算深水區的理論波長（網格單位）
         function getWavelengthGrid() {
-            const c = Math.sqrt(0.45); // 波速
-            const omega = 0.25 * freqScale;
-            return (c * 2 * Math.PI) / omega; // 預設約 16.85 格
+            const c = Math.sqrt(C2_DEEP);
+            const omega = 0.24 * freqScale;
+            return (c * 2 * Math.PI) / omega; // freq=1.0 時約 17.0 格
         }
 
-        function updateParams() {
-            freqScale = parseFloat(document.getElementById('sliderFreq').value);
-            doubleDistLambda = parseFloat(document.getElementById('sliderDist').value);
-            document.getElementById('valFreq').innerText = freqScale.toFixed(1) + 'x';
-            document.getElementById('valDist').innerText = doubleDistLambda.toFixed(1) + ' λ';
+        // =========================================================================
+        // 4. WebGL Three.js 3D 立體水面引擎（GPU 硬體加速）
+        // =========================================================================
+        let threeRenderer = null;
+        let threeScene = null;
+        let threeCamera = null;
+        let waterMesh = null;
+        let waterGeometry = null;
+        let threeInitialized = false;
+
+        // 3D 網格解析度：取可見網格 1/2 降採樣（120x90 = 10,800 頂點，兼顧細緻曲面與 60 FPS）
+        const MESH_W = VIS_W / 2; // 120
+        const MESH_H = VIS_H / 2; // 90
+        const WORLD_W = 24;
+        const WORLD_H = 18;
+        const DX_WORLD = WORLD_W / (MESH_W - 1);
+        const DZ_WORLD = WORLD_H / (MESH_H - 1);
+
+        // 3D 相機軌道參數（預設為斜 45 度立體對照視角）
+        const DEFAULT_AZIMUTH = Math.PI / 4; // 45 度水平角
+        const DEFAULT_POLAR = 0.92;          // 約 52 度天頂角（俯視 38 度）
+        const DEFAULT_RADIUS = 28.5;
+
+        let camAzimuth = DEFAULT_AZIMUTH;
+        let camPolar = DEFAULT_POLAR;
+        let camRadius = DEFAULT_RADIUS;
+        let isDragging3D = false;
+        let last3DX = 0;
+        let last3DY = 0;
+
+        // 暫存高度場陣列供快速解析法向量計算
+        const meshHeights = new Float32Array(MESH_W * MESH_H);
+
+        function initThreeJS() {
+            try {
+                if (typeof THREE === 'undefined') {
+                    throw new Error('Three.js failed to load.');
+                }
+
+                threeScene = new THREE.Scene();
+                threeScene.background = new THREE.Color(0x050914);
+
+                const w = container3D.clientWidth || 480;
+                const h = container3D.clientHeight || 360;
+
+                threeCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 150);
+                updateCameraPosition();
+
+                threeRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                threeRenderer.setSize(w, h);
+                threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                container3D.appendChild(threeRenderer.domElement);
+
+                // 光源配置：柔和環境光 + 主斜射陽光 + 冷色背光勾邊
+                const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
+                threeScene.add(ambientLight);
+
+                const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.05);
+                dirLight1.position.set(16, 28, 14);
+                threeScene.add(dirLight1);
+
+                const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
+                dirLight2.position.set(-18, 12, -16);
+                threeScene.add(dirLight2);
+
+                // 建立實體連續水面幾何（PlaneGeometry 轉水平 X-Z 平面）
+                waterGeometry = new THREE.PlaneGeometry(WORLD_W, WORLD_H, MESH_W - 1, MESH_H - 1);
+                waterGeometry.rotateX(-Math.PI / 2);
+
+                const vertexCount = MESH_W * MESH_H;
+                const colors = new Float32Array(vertexCount * 3);
+                waterGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const waterMaterial = new THREE.MeshPhongMaterial({
+                    vertexColors: true,
+                    shininess: 80,
+                    specular: new THREE.Color(0x7dd3fc),
+                    side: THREE.DoubleSide
+                });
+
+                waterMesh = new THREE.Mesh(waterGeometry, waterMaterial);
+                threeScene.add(waterMesh);
+
+                // 底部透明水波槽基座與外框線（增強立體空間參照感）
+                const baseGeo = new THREE.BoxGeometry(WORLD_W + 0.15, 1.8, WORLD_H + 0.15);
+                const baseEdges = new THREE.EdgesGeometry(baseGeo);
+                const baseWire = new THREE.LineSegments(
+                    baseEdges,
+                    new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.75 })
+                );
+                baseWire.position.y = -0.95;
+                threeScene.add(baseWire);
+
+                // 水槽底板微弱網格線
+                const floorGrid = new THREE.GridHelper(WORLD_W, 12, 0x1e293b, 0x0f172a);
+                floorGrid.scale.z = WORLD_H / WORLD_W;
+                floorGrid.position.y = -1.84;
+                threeScene.add(floorGrid);
+
+                threeInitialized = true;
+                setup3DControls();
+            } catch (err) {
+                console.error('Three.js Init Error:', err);
+                document.getElementById('webglFallback').classList.remove('hidden');
+                threeInitialized = false;
+            }
         }
 
-        function updateWave() {
-            if (isPaused) return;
+        function updateCameraPosition() {
+            if (!threeCamera) return;
+            const sinP = Math.sin(camPolar);
+            threeCamera.position.set(
+                camRadius * sinP * Math.sin(camAzimuth),
+                camRadius * Math.cos(camPolar),
+                camRadius * sinP * Math.cos(camAzimuth)
+            );
+            threeCamera.lookAt(0, -0.2, 0);
+        }
 
-            // 連續週期波注入
-            if (isDrawing && currentMode === 'wave' && waveEmitMode === 'continuous' && activePointerGrid) {
-                waveTime += 0.25 * freqScale;
-                const val = Math.sin(waveTime) * 250;
-                triggerWaveSource(activePointerGrid.x, activePointerGrid.y, val);
+        function reset3DCamera() {
+            camAzimuth = DEFAULT_AZIMUTH;
+            camPolar = DEFAULT_POLAR;
+            camRadius = DEFAULT_RADIUS;
+            updateCameraPosition();
+        }
+
+        // 3D 視窗滑鼠與觸控旋轉縮放事件
+        function setup3DControls() {
+            const dom = threeRenderer.domElement;
+
+            dom.addEventListener('pointerdown', (e) => {
+                isDragging3D = true;
+                last3DX = e.clientX;
+                last3DY = e.clientY;
+                dom.setPointerCapture(e.pointerId);
+            });
+
+            dom.addEventListener('pointermove', (e) => {
+                if (!isDragging3D) return;
+                const dx = e.clientX - last3DX;
+                const dy = e.clientY - last3DY;
+                last3DX = e.clientX;
+                last3DY = e.clientY;
+
+                camAzimuth -= dx * 0.008;
+                camPolar = Math.max(0.2, Math.min(1.42, camPolar - dy * 0.008));
+                updateCameraPosition();
+            });
+
+            const endDrag3D = (e) => {
+                if (!isDragging3D) return;
+                isDragging3D = false;
+                try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+            };
+            dom.addEventListener('pointerup', endDrag3D);
+            dom.addEventListener('pointercancel', endDrag3D);
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camRadius = Math.max(16, Math.min(46, camRadius + e.deltaY * 0.02));
+                updateCameraPosition();
+            }, { passive: false });
+
+            dom.addEventListener('dblclick', reset3DCamera);
+        }
+
+        // 即時更新 3D 水面頂點高度、色彩與解析法向量
+        function renderWave3D() {
+            if (!show3D || !threeInitialized) return;
+
+            const posAttr = waterGeometry.attributes.position;
+            const colAttr = waterGeometry.attributes.color;
+            const normAttr = waterGeometry.attributes.normal;
+
+            const posArr = posAttr.array;
+            const colArr = colAttr.array;
+            const normArr = normAttr.array;
+
+            const heightScale = 2.0 * amp3DScale;
+
+            // 第一遍：寫入高度與頂點色彩（以 tanh 柔和壓縮波源極端尖峰，保持立體波浪自然平滑）
+            for (let mz = 0; mz < MESH_H; mz++) {
+                const sy = PAD + mz * 2;
+                const rowSim = sy * SIM_W;
+                const rowMesh = mz * MESH_W;
+
+                for (let mx = 0; mx < MESH_W; mx++) {
+                    const sx = PAD + mx * 2;
+                    const simIdx = rowSim + sx;
+                    const mIdx = rowMesh + mx;
+                    const p3 = mIdx * 3;
+
+                    const isObs = obstacleMap[simIdx] === 1;
+                    let yVal = 0;
+
+                    if (isObs) {
+                        // 障礙物：高出水面的立體石板牆
+                        yVal = 0.95;
+                        colArr[p3]     = 0.36;
+                        colArr[p3 + 1] = 0.42;
+                        colArr[p3 + 2] = 0.52;
+                    } else {
+                        const rawZ = uCurr[simIdx];
+                        // 雙曲正切軟限幅：提升中低波幅對比，並平滑壓縮超高能量不泛白
+                        const normZ = Math.tanh(rawZ / 72.0);
+                        yVal = normZ * heightScale;
+
+                        const isShallow = speedMap[simIdx] < 0.28;
+                        if (isShallow) {
+                            // 淺水區：亮薄荷波峰 / 深青波谷
+                            if (normZ >= 0) {
+                                colArr[p3]     = 0.16 + normZ * 0.52;
+                                colArr[p3 + 1] = 0.54 + normZ * 0.42;
+                                colArr[p3 + 2] = 0.51 + normZ * 0.40;
+                            } else {
+                                const nt = -normZ;
+                                colArr[p3]     = 0.16 - nt * 0.13;
+                                colArr[p3 + 1] = 0.54 - nt * 0.38;
+                                colArr[p3 + 2] = 0.51 - nt * 0.32;
+                            }
+                        } else {
+                            // 深水區：亮青藍波峰 / 深靛藍波谷
+                            if (normZ >= 0) {
+                                colArr[p3]     = 0.10 + normZ * 0.54;
+                                colArr[p3 + 1] = 0.37 + normZ * 0.54;
+                                colArr[p3 + 2] = 0.64 + normZ * 0.35;
+                            } else {
+                                const nt = -normZ;
+                                colArr[p3]     = 0.10 - nt * 0.08;
+                                colArr[p3 + 1] = 0.37 - nt * 0.28;
+                                colArr[p3 + 2] = 0.64 - nt * 0.40;
+                            }
+                        }
+                    }
+
+                    meshHeights[mIdx] = yVal;
+                    posArr[p3 + 1] = yVal;
+                }
             }
 
-            for (let y = 1; y < height - 1; y++) {
-                for (let x = 1; x < width - 1; x++) {
-                    const i = y * width + x;
+            // 第二遍：高速解析法向量運算（避免每幀遍歷三角形索引，大幅提升 60 FPS 流暢度）
+            const inv2Dx = 1.0 / (2.0 * DX_WORLD);
+            const inv2Dz = 1.0 / (2.0 * DZ_WORLD);
 
-                    if (obstacleMap[i] === 1) {
-                        buffer2[i] = 0;
+            for (let mz = 0; mz < MESH_H; mz++) {
+                const mzUp = mz > 0 ? mz - 1 : 0;
+                const mzDn = mz < MESH_H - 1 ? mz + 1 : MESH_H - 1;
+                const rowMesh = mz * MESH_W;
+
+                for (let mx = 0; mx < MESH_W; mx++) {
+                    const mxL = mx > 0 ? mx - 1 : 0;
+                    const mxR = mx < MESH_W - 1 ? mx + 1 : MESH_W - 1;
+
+                    const dhdx = (meshHeights[rowMesh + mxR] - meshHeights[rowMesh + mxL]) * inv2Dx;
+                    const dhdz = (meshHeights[mzDn * MESH_W + mx] - meshHeights[mzUp * MESH_W + mx]) * inv2Dz;
+
+                    const nx = -dhdx;
+                    const ny = 1.0;
+                    const nz = -dhdz;
+                    const invLen = 1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+
+                    const p3 = (rowMesh + mx) * 3;
+                    normArr[p3]     = nx * invLen;
+                    normArr[p3 + 1] = ny * invLen;
+                    normArr[p3 + 2] = nz * invLen;
+                }
+            }
+
+            posAttr.needsUpdate = true;
+            colAttr.needsUpdate = true;
+            normAttr.needsUpdate = true;
+
+            threeRenderer.render(threeScene, threeCamera);
+        }
+
+        // =========================================================================
+        // 5. 物理核心運算（九點等向性拉普拉斯 + 隱藏式 PML + Mur 一階吸收邊界）
+        // =========================================================================
+        function updateWavePhysics() {
+            if (isPaused) return;
+
+            // 連續週期波驅動（按住拖曳，或啟用鎖定持續發波時）
+            const shouldEmitContinuous =
+                currentMode === 'wave' &&
+                waveEmitMode === 'continuous' &&
+                activeSourcePos !== null &&
+                (isPointerDown2D || pinContinuousSource);
+
+            if (shouldEmitContinuous) {
+                wavePhase += 0.24 * freqScale;
+                const val = Math.sin(wavePhase) * 200.0;
+                injectWaveSource(activeSourcePos.x, activeSourcePos.y, val, true);
+            }
+
+            // 內部網格推進：使用 9 點等向性拉普拉斯算子，讓圓形波前在所有角度都極度圓潤
+            for (let y = 1; y < SIM_H - 1; y++) {
+                let idx = y * SIM_W + 1;
+                const rowAbove = idx - SIM_W;
+                const rowBelow = idx + SIM_W;
+
+                for (let x = 1; x < SIM_W - 1; x++, idx++) {
+                    if (obstacleMap[idx] === 1) {
+                        uNext[idx] = 0;
                         continue;
                     }
 
-                    const cSq = speedMap[i];
-                    const laplacian = buffer1[i - 1] + buffer1[i + 1] + buffer1[i - width] + buffer1[i + width] - 4 * buffer1[i];
+                    const uC = uCurr[idx];
+                    const card = uCurr[idx - 1] + uCurr[idx + 1] + uCurr[idx - SIM_W] + uCurr[idx + SIM_W];
+                    const diag = uCurr[idx - SIM_W - 1] + uCurr[idx - SIM_W + 1] + uCurr[idx + SIM_W - 1] + uCurr[idx + SIM_W + 1];
+                    const laplacian = (4.0 * card + diag - 20.0 * uC) * 0.16666667;
 
-                    let nextVal = (2 * buffer1[i] - buffer2[i] + laplacian * cSq) * damping;
-
-                    // 無反射邊界（零回波 Smooth Cubic Sponge Layer）
-                    if (boundaryMode === 'absorb') {
-                        const margin = 42;
-                        const distEdge = Math.min(x, width - 1 - x, y, height - 1 - y);
-                        if (distEdge < margin) {
-                            const ratio = (margin - distEdge) / margin; // 0 at margin, 1 at edge
-                            // 漸進式阻尼曲線，完全避免阻抗不匹配產生的反射
-                            const dampFactor = 1.0 - 0.22 * Math.pow(ratio, 2.2);
-                            nextVal *= dampFactor;
-                        }
-                    }
-
-                    buffer2[i] = nextVal;
+                    uNext[idx] = pmlC1[idx] * uC - pmlC2[idx] * uPrev[idx] + pmlC3[idx] * speedMap[idx] * laplacian;
                 }
             }
 
-            // 最外圍邊緣強制衰減
-            if (boundaryMode === 'absorb') {
-                for (let x = 0; x < width; x++) {
-                    buffer2[x] *= 0.5;
-                    buffer2[(height - 1) * width + x] *= 0.5;
-                }
-                for (let y = 0; y < height; y++) {
-                    buffer2[y * width] *= 0.5;
-                    buffer2[y * width + (width - 1)] *= 0.5;
-                }
+            // 最外圈套用 Mur 一階輻射吸收邊界條件（進一步吸收極微量殘餘波，實現零反射）
+            for (let x = 1; x < SIM_W - 1; x++) {
+                // 上邊界 y = 0
+                const cTop = Math.sqrt(speedMap[x]);
+                const kTop = (cTop - 1.0) / (cTop + 1.0);
+                uNext[x] = uCurr[SIM_W + x] + kTop * (uNext[SIM_W + x] - uCurr[x]);
+
+                // 下邊界 y = SIM_H - 1
+                const bIdx = (SIM_H - 1) * SIM_W + x;
+                const bIn = (SIM_H - 2) * SIM_W + x;
+                const cBot = Math.sqrt(speedMap[bIdx]);
+                const kBot = (cBot - 1.0) / (cBot + 1.0);
+                uNext[bIdx] = uCurr[bIn] + kBot * (uNext[bIn] - uCurr[bIdx]);
             }
 
-            let temp = buffer1;
-            buffer1 = buffer2;
-            buffer2 = temp;
+            for (let y = 0; y < SIM_H; y++) {
+                // 左邊界 x = 0
+                const lIdx = y * SIM_W;
+                const lIn = lIdx + 1;
+                const cL = Math.sqrt(speedMap[lIdx]);
+                const kL = (cL - 1.0) / (cL + 1.0);
+                uNext[lIdx] = uCurr[lIn] + kL * (uNext[lIn] - uCurr[lIdx]);
 
-            // 更新右側強度包絡線
-            if (showGraph) {
-                for (let y = 0; y < height; y++) {
-                    const absVal = Math.abs(buffer1[y * width + detectX]);
-                    intensityEnvelope[y] = intensityEnvelope[y] * 0.94 + absVal * 0.06;
-                }
+                // 右邊界 x = SIM_W - 1
+                const rIdx = lIdx + (SIM_W - 1);
+                const rIn = rIdx - 1;
+                const cR = Math.sqrt(speedMap[rIdx]);
+                const kR = (cR - 1.0) / (cR + 1.0);
+                uNext[rIdx] = uCurr[rIn] + kR * (uNext[rIn] - uCurr[rIdx]);
             }
+
+            // 輪換緩衝區指標（零記憶體配置）
+            const temp = uPrev;
+            uPrev = uCurr;
+            uCurr = uNext;
+            uNext = temp;
         }
 
-        function renderWave() {
+        // =========================================================================
+        // 6. 2D 平面視窗與波源標記渲染
+        // =========================================================================
+        function renderWave2D() {
             let p = 0;
-            for (let i = 0; i < buffer1.length; i++) {
-                if (obstacleMap[i] === 1) {
-                    data[p] = 70; data[p + 1] = 80; data[p + 2] = 95; data[p + 3] = 255;
-                } else {
-                    const v = buffer1[i];
-                    const c = Math.max(-255, Math.min(255, v));
-                    const isShallow = speedMap[i] < 0.3;
+            for (let vy = 0; vy < VIS_H; vy++) {
+                const rowStart = (vy + PAD) * SIM_W + PAD;
+                for (let vx = 0; vx < VIS_W; vx++) {
+                    const simIdx = rowStart + vx;
 
-                    const baseR = isShallow ? 140 : 50;
-                    const baseG = isShallow ? 200 : 130;
-                    const baseB = isShallow ? 190 : 200;
+                    if (obstacleMap[simIdx] === 1) {
+                        // 障礙物：清晰的石板灰
+                        pixelData2D[p]     = 72;
+                        pixelData2D[p + 1] = 84;
+                        pixelData2D[p + 2] = 104;
+                        pixelData2D[p + 3] = 255;
+                    } else {
+                        const v = uCurr[simIdx];
+                        // 將振幅映射到 0..1023 色彩查表索引，兼顧極速與高對比波峰/波谷層次
+                        let lutIdx = ((v + 256.0) * 2.0) | 0;
+                        if (lutIdx < 0) lutIdx = 0;
+                        else if (lutIdx >= LUT_SIZE) lutIdx = LUT_SIZE - 1;
 
-                    data[p]     = Math.min(255, Math.max(0, baseR + c * 1.2));
-                    data[p + 1] = Math.min(255, Math.max(0, baseG + c * 1.5));
-                    data[p + 2] = Math.min(255, Math.max(0, baseB + c * 1.8));
-                    data[p + 3] = 255;
-                }
-                p += 4;
-            }
-
-            const offscreen = document.createElement('canvas');
-            offscreen.width = width;
-            offscreen.height = height;
-            offscreen.getContext('2d').putImageData(imgData, 0, 0);
-
-            waveCtx.imageSmoothingEnabled = true;
-            waveCtx.drawImage(offscreen, 0, 0, waveCanvas.width, waveCanvas.height);
-
-            // 繪製黃色虛線偵測軸
-            if (showGraph) {
-                waveCtx.beginPath();
-                waveCtx.strokeStyle = 'rgba(255, 204, 0, 0.5)';
-                waveCtx.lineWidth = 1.5;
-                waveCtx.setLineDash([4, 4]);
-                const screenDetectX = detectX * (waveCanvas.width / width);
-                waveCtx.moveTo(screenDetectX, 0);
-                waveCtx.lineTo(screenDetectX, waveCanvas.height);
-                waveCtx.stroke();
-                waveCtx.setLineDash([]);
-            }
-        }
-
-        function renderGraph() {
-            if (!showGraph) return;
-
-            const gw = graphCanvas.width;
-            const gh = graphCanvas.height;
-
-            graphCtx.fillStyle = '#090a0f';
-            graphCtx.fillRect(0, 0, gw, gh);
-
-            let maxEnv = 0;
-            for (let y = 0; y < height; y++) {
-                if (intensityEnvelope[y] > maxEnv) maxEnv = intensityEnvelope[y];
-            }
-            const scaleFactor = Math.max(maxEnv, 2.0);
-
-            // 參考虛線
-            graphCtx.strokeStyle = '#1a1d29';
-            graphCtx.lineWidth = 1;
-            const refXs = [15, 15 + 110 * 0.5, 15 + 110];
-            refXs.forEach(x => {
-                graphCtx.beginPath();
-                graphCtx.setLineDash([2, 2]);
-                graphCtx.moveTo(x, 0);
-                graphCtx.lineTo(x, gh);
-                graphCtx.stroke();
-            });
-            graphCtx.setLineDash([]);
-
-            // 藍色即時波形
-            graphCtx.beginPath();
-            graphCtx.strokeStyle = 'rgba(0, 162, 255, 0.6)';
-            graphCtx.lineWidth = 1.2;
-            for (let y = 0; y < height; y++) {
-                const screenY = (y / height) * gh;
-                const val = Math.abs(buffer1[y * width + detectX]);
-                const normVal = Math.min(1.0, val / scaleFactor);
-                const screenX = 15 + normVal * 110;
-                
-                if (y === 0) graphCtx.moveTo(screenX, screenY);
-                else graphCtx.lineTo(screenX, screenY);
-            }
-            graphCtx.stroke();
-
-            // 黃色相對強度包絡線
-            graphCtx.beginPath();
-            graphCtx.strokeStyle = '#ffcc00';
-            graphCtx.lineWidth = 2.2;
-            for (let y = 0; y < height; y++) {
-                const screenY = (y / height) * gh;
-                const normEnv = Math.min(1.0, intensityEnvelope[y] / scaleFactor);
-                const screenX = 15 + normEnv * 110;
-                
-                if (y === 0) graphCtx.moveTo(screenX, screenY);
-                else graphCtx.lineTo(screenX, screenY);
-            }
-            graphCtx.stroke();
-
-            // 文字標註
-            graphCtx.fillStyle = '#667';
-            graphCtx.font = '10px sans-serif';
-            graphCtx.fillText('0', 12, gh - 6);
-            graphCtx.fillText('I_max', 115, gh - 6);
-        }
-
-        function loop() {
-            updateWave();
-            renderWave();
-            renderGraph();
-            requestAnimationFrame(loop);
-        }
-
-        function dropPoint(x, y, radius, strength) {
-            for (let dy = -radius; dy <= radius; dy++) {
-                for (let dx = -radius; dx <= radius; dx++) {
-                    const nx = x + dx, ny = y + dy;
-                    if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-                        if (dx * dx + dy * dy <= radius * radius) {
-                            buffer1[ny * width + nx] = strength;
+                        if (speedMap[simIdx] < 0.28) {
+                            pixelData2D[p]     = shallowLutR[lutIdx];
+                            pixelData2D[p + 1] = shallowLutG[lutIdx];
+                            pixelData2D[p + 2] = shallowLutB[lutIdx];
+                        } else {
+                            pixelData2D[p]     = deepLutR[lutIdx];
+                            pixelData2D[p + 1] = deepLutG[lutIdx];
+                            pixelData2D[p + 2] = deepLutB[lutIdx];
                         }
+                        pixelData2D[p + 3] = 255;
+                    }
+                    p += 4;
+                }
+            }
+
+            offscreenCtx.putImageData(imgData2D, 0, 0);
+            waveCtx.imageSmoothingEnabled = true;
+            waveCtx.drawImage(offscreenCanvas, 0, 0, waveCanvas.width, waveCanvas.height);
+
+            renderOverlay2D();
+        }
+
+        // 繪製波源發射位置標記與畫筆預覽圈
+        function renderOverlay2D() {
+            const cw = overlayCanvas.width;
+            const ch = overlayCanvas.height;
+            overlayCtx.clearRect(0, 0, cw, ch);
+
+            const sx = cw / VIS_W;
+            const sy = ch / VIS_H;
+
+            // 若連續波源正在作用中，繪製發光振盪器標記
+            if (currentMode === 'wave' && waveEmitMode === 'continuous' && activeSourcePos && (isPointerDown2D || pinContinuousSource)) {
+                const cx = activeSourcePos.x * sx;
+                const cy = activeSourcePos.y * sy;
+                const pulseGlow = 0.5 + 0.5 * Math.sin(wavePhase);
+
+                overlayCtx.save();
+                if (waveType === 'single') {
+                    drawOscillatorDot(cx, cy, pulseGlow);
+                } else if (waveType === 'double') {
+                    const halfDist = (doubleDistLambda * getWavelengthGrid()) * 0.5;
+                    drawOscillatorDot(cx, (activeSourcePos.y - halfDist) * sy, pulseGlow);
+                    drawOscillatorDot(cx, (activeSourcePos.y + halfDist) * sy, pulseGlow);
+                } else if (waveType === 'line') {
+                    const halfLen = 52 * sy;
+                    overlayCtx.strokeStyle = `rgba(255, 255, 255, ${0.55 + 0.4 * pulseGlow})`;
+                    overlayCtx.lineWidth = 3;
+                    overlayCtx.lineCap = 'round';
+                    overlayCtx.beginPath();
+                    overlayCtx.moveTo(cx, cy - halfLen);
+                    overlayCtx.lineTo(cx, cy + halfLen);
+                    overlayCtx.stroke();
+                }
+                overlayCtx.restore();
+            }
+
+            // 編輯地圖模式時，繪製滑鼠筆刷圓圈預覽
+            if (!isPaused && currentMode !== 'wave' && hoverPos2D) {
+                const rGrid = currentMode === 'obstacle' ? 3.5 : 8.5;
+                overlayCtx.save();
+                overlayCtx.beginPath();
+                overlayCtx.arc(hoverPos2D.x * sx, hoverPos2D.y * sy, rGrid * sx, 0, Math.PI * 2);
+                overlayCtx.strokeStyle = currentMode === 'obstacle' ? '#cbd5e1' : (currentMode === 'shallow' ? '#5eead4' : '#38bdf8');
+                overlayCtx.lineWidth = 1.5;
+                overlayCtx.setLineDash([4, 3]);
+                overlayCtx.stroke();
+                overlayCtx.restore();
+            }
+        }
+
+        function drawOscillatorDot(x, y, glow) {
+            overlayCtx.beginPath();
+            overlayCtx.arc(x, y, 5 + glow * 2.5, 0, Math.PI * 2);
+            overlayCtx.fillStyle = `rgba(255, 240, 120, ${0.4 + 0.5 * glow})`;
+            overlayCtx.fill();
+            overlayCtx.lineWidth = 1.5;
+            overlayCtx.strokeStyle = '#ffffff';
+            overlayCtx.stroke();
+        }
+
+        // =========================================================================
+        // 7. 波源高斯注入與圓滑地圖筆刷
+        // =========================================================================
+        function gaussianDrop(visX, visY, radius, strength, isSoftDrive) {
+            const cx = visX + PAD;
+            const cy = visY + PAD;
+            const rInt = Math.ceil(radius * 2.0);
+            const inv2Sigma2 = 1.0 / (2.0 * radius * radius);
+
+            for (let dy = -rInt; dy <= rInt; dy++) {
+                const ny = Math.round(cy + dy);
+                if (ny < PAD || ny >= PAD + VIS_H) continue;
+                const row = ny * SIM_W;
+
+                for (let dx = -rInt; dx <= rInt; dx++) {
+                    const nx = Math.round(cx + dx);
+                    if (nx < PAD || nx >= PAD + VIS_W) continue;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 > rInt * rInt) continue;
+
+                    const idx = row + nx;
+                    if (obstacleMap[idx] === 1) continue;
+
+                    const w = Math.exp(-d2 * inv2Sigma2);
+                    if (isSoftDrive) {
+                        // 連續波軟驅動：維持穩定振幅且不產生過衝尖刺
+                        uCurr[idx] = uCurr[idx] * (1.0 - w) + strength * w;
+                    } else {
+                        // 零初速位移脈衝：同步更新 uCurr 與 uPrev，消除二維波動正向尾波造成的整片泛白，
+                        // 使每次點擊產生清晰的「亮波峰 + 暗波谷」對稱圓形波前
+                        const delta = strength * w;
+                        uCurr[idx] = Math.max(-320, Math.min(320, uCurr[idx] + delta));
+                        uPrev[idx] = Math.max(-320, Math.min(320, uPrev[idx] + delta));
                     }
                 }
             }
         }
 
-        function triggerWaveSource(x, y, strength) {
+        function injectWaveSource(visX, visY, strength, isSoftDrive) {
             if (waveType === 'single') {
-                dropPoint(x, y, 2, strength);
+                gaussianDrop(visX, visY, isSoftDrive ? 2.0 : 2.5, strength, isSoftDrive);
             } else if (waveType === 'line') {
-                const len = 35;
-                for (let dy = -len; dy <= len; dy++) {
-                    dropPoint(x, y + dy, 1, strength * 0.7);
+                const halfLen = 52;
+                for (let dy = -halfLen; dy <= halfLen; dy += 1.5) {
+                    // 兩端平緩錐形衰減，消除端點雜訊
+                    const edgeDist = halfLen - Math.abs(dy);
+                    const taper = edgeDist < 10 ? 0.5 * (1 - Math.cos(Math.PI * edgeDist / 10)) : 1.0;
+                    gaussianDrop(visX, visY + dy, 1.5, strength * 0.72 * taper, isSoftDrive);
                 }
             } else if (waveType === 'double') {
-                const lambdaGrid = getWavelengthGrid();
-                const halfDist = Math.round((doubleDistLambda * lambdaGrid) / 2);
-                dropPoint(x, y - halfDist, 2, strength);
-                dropPoint(x, y + halfDist, 2, strength);
+                const halfDist = (doubleDistLambda * getWavelengthGrid()) * 0.5;
+                gaussianDrop(visX, visY - halfDist, isSoftDrive ? 1.9 : 2.3, strength, isSoftDrive);
+                gaussianDrop(visX, visY + halfDist, isSoftDrive ? 1.9 : 2.3, strength, isSoftDrive);
             }
         }
 
-        // 圓形蓋印地圖編輯 (圓滑地圖筆觸)
-        function applyCircularStamp(cx, cy, radius, type) {
-            for (let dy = -radius; dy <= radius; dy++) {
-                for (let dx = -radius; dx <= radius; dx++) {
-                    if (dx * dx + dy * dy <= radius * radius) {
-                        const nx = cx + dx, ny = cy + dy;
-                        if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-                            const i = ny * width + nx;
-                            if (type === 'obstacle') obstacleMap[i] = 1;
-                            else if (type === 'shallow') { obstacleMap[i] = 0; speedMap[i] = 0.12; }
-                            else if (type === 'deep') { obstacleMap[i] = 0; speedMap[i] = 0.45; }
+        // 圓滑膠囊形地圖塗刷
+        function applyCircularStamp(visX, visY, radius, type) {
+            const cx = visX + PAD;
+            const cy = visY + PAD;
+            const rSq = radius * radius;
+            const minX = Math.max(PAD, Math.floor(cx - radius));
+            const maxX = Math.min(PAD + VIS_W - 1, Math.ceil(cx + radius));
+            const minY = Math.max(PAD, Math.floor(cy - radius));
+            const maxY = Math.min(PAD + VIS_H - 1, Math.ceil(cy + radius));
+
+            for (let y = minY; y <= maxY; y++) {
+                const row = y * SIM_W;
+                for (let x = minX; x <= maxX; x++) {
+                    const dx = x - cx;
+                    const dy = y - cy;
+                    if (dx * dx + dy * dy <= rSq) {
+                        const idx = row + x;
+                        if (type === 'obstacle') {
+                            obstacleMap[idx] = 1;
+                            uCurr[idx] = 0;
+                            uPrev[idx] = 0;
+                        } else if (type === 'shallow') {
+                            obstacleMap[idx] = 0;
+                            speedMap[idx] = C2_SHALLOW;
+                        } else if (type === 'deep') {
+                            obstacleMap[idx] = 0;
+                            speedMap[idx] = C2_DEEP;
                         }
                     }
                 }
             }
         }
 
-        function drawLineInterpolated(x0, y0, x1, y1, callback) {
-            const dx = Math.abs(x1 - x0);
-            const dy = Math.abs(y1 - y0);
-            const sx = (x0 < x1) ? 1 : -1;
-            const sy = (y0 < y1) ? 1 : -1;
-            let err = dx - dy;
-
-            while (true) {
-                callback(x0, y0);
-                if (x0 === x1 && y0 === y1) break;
-                const e2 = 2 * err;
-                if (e2 > -dy) { err -= dy; x0 += sx; }
-                if (e2 < dx) { err += dx; y0 += sy; }
+        function strokeMapSmooth(currX, currY) {
+            const radius = currentMode === 'obstacle' ? 3.5 : 8.5;
+            if (lastBrushX !== null && lastBrushY !== null) {
+                const dist = Math.hypot(currX - lastBrushX, currY - lastBrushY);
+                const steps = Math.max(1, Math.ceil(dist * 2.0));
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    applyCircularStamp(
+                        lastBrushX + (currX - lastBrushX) * t,
+                        lastBrushY + (currY - lastBrushY) * t,
+                        radius,
+                        currentMode
+                    );
+                }
+            } else {
+                applyCircularStamp(currX, currY, radius, currentMode);
+            }
+            lastBrushX = currX;
+            lastBrushY = currY;
+            if (currentMode === 'shallow' || currentMode === 'deep') {
+                syncPaddingSpeedMap();
             }
         }
 
-        function toggleGraph() {
-            showGraph = !showGraph;
-            graphBox.style.display = showGraph ? 'flex' : 'none';
-            const btn = document.getElementById('btnToggleGraph');
-            btn.classList.toggle('active', showGraph);
-            btn.innerText = showGraph ? '📊 強度圖' : '📊 強度圖(關)';
+        // =========================================================================
+        // 8. 教學平滑標註畫筆（二次貝茲曲線 + 正規化座標）
+        // =========================================================================
+        function redrawAnnotations() {
+            const cw = annoCanvas.width;
+            const ch = annoCanvas.height;
+            annoCtx.clearRect(0, 0, cw, ch);
+
+            const drawStroke = (stroke) => {
+                const pts = stroke.points;
+                if (pts.length < 2) return;
+
+                annoCtx.beginPath();
+                annoCtx.strokeStyle = '#fb7185';
+                annoCtx.lineWidth = 3.2;
+                annoCtx.lineCap = 'round';
+                annoCtx.lineJoin = 'round';
+                annoCtx.setLineDash(stroke.dashed ? [10, 7] : []);
+
+                annoCtx.moveTo(pts[0].x * cw, pts[0].y * ch);
+                if (pts.length === 2) {
+                    annoCtx.lineTo(pts[1].x * cw, pts[1].y * ch);
+                } else {
+                    for (let i = 1; i < pts.length - 1; i++) {
+                        const midX = ((pts[i].x + pts[i + 1].x) * 0.5) * cw;
+                        const midY = ((pts[i].y + pts[i + 1].y) * 0.5) * ch;
+                        annoCtx.quadraticCurveTo(pts[i].x * cw, pts[i].y * ch, midX, midY);
+                    }
+                    const last = pts[pts.length - 1];
+                    const prev = pts[pts.length - 2];
+                    annoCtx.quadraticCurveTo(prev.x * cw, prev.y * ch, last.x * cw, last.y * ch);
+                }
+                annoCtx.stroke();
+                annoCtx.setLineDash([]);
+            };
+
+            for (let i = 0; i < annoStrokes.length; i++) {
+                drawStroke(annoStrokes[i]);
+            }
+            if (currentAnnoStroke) {
+                drawStroke(currentAnnoStroke);
+            }
         }
 
-        function clearWavesOnly() {
-            buffer1.fill(0);
-            buffer2.fill(0);
-            intensityEnvelope.fill(0);
-            waveTime = 0;
+        // =========================================================================
+        // 9. UI 控制函式與預設實驗場景
+        // =========================================================================
+        function updateParams() {
+            freqScale = parseFloat(document.getElementById('sliderFreq').value);
+            doubleDistLambda = parseFloat(document.getElementById('sliderDist').value);
+            amp3DScale = parseFloat(document.getElementById('slider3DAmp').value);
+
+            document.getElementById('valFreq').textContent = freqScale.toFixed(1) + 'x';
+            document.getElementById('valDist').textContent = doubleDistLambda.toFixed(1) + ' λ';
+            document.getElementById('val3DAmp').textContent = amp3DScale.toFixed(1) + 'x';
+            updateStatus();
         }
 
-        function clearMap() {
-            clearWavesOnly();
-            obstacleMap.fill(0);
-            speedMap.fill(0.45);
+        function setPausedState(paused) {
+            isPaused = paused;
+            const btn = document.getElementById('btnPause');
+            btn.textContent = isPaused ? '▶️ 繼續模擬' : '⏸️ 暫停並開啟畫筆';
+            btn.classList.toggle('active', isPaused);
+
+            // 暫停時啟用標註畫布接收事件，繼續時讓波槽接收事件
+            annoCanvas.style.pointerEvents = isPaused ? 'auto' : 'none';
+            annoCanvas.style.cursor = isPaused ? 'crosshair' : 'default';
+
+            document.getElementById('penSolid').classList.toggle('active', isPaused && penStyle === 'solid');
+            document.getElementById('penDashed').classList.toggle('active', isPaused && penStyle === 'dashed');
+            updateStatus();
+        }
+
+        function togglePause() {
+            setPausedState(!isPaused);
+        }
+
+        function setPen(style) {
+            penStyle = style;
+            if (!isPaused) {
+                setPausedState(true);
+            } else {
+                document.getElementById('penSolid').classList.toggle('active', penStyle === 'solid');
+                document.getElementById('penDashed').classList.toggle('active', penStyle === 'dashed');
+                updateStatus();
+            }
+        }
+
+        function clearAnnotation() {
+            annoStrokes = [];
+            currentAnnoStroke = null;
+            annoCtx.clearRect(0, 0, annoCanvas.width, annoCanvas.height);
         }
 
         function setMode(mode) {
             currentMode = mode;
-            if (isPaused) togglePause(); // 切換模式時自動解除暫停
+            if (isPaused) setPausedState(false);
 
-            document.querySelectorAll('.toolbar button').forEach(b => {
-                if (['modeWave', 'modeObstacle', 'modeShallow', 'modeDeep'].includes(b.id)) {
-                    b.classList.remove('active');
-                }
+            ['modeWave', 'modeObstacle', 'modeShallow', 'modeDeep'].forEach((id) => {
+                document.getElementById(id).classList.remove('active');
             });
+            const idMap = { wave: 'modeWave', obstacle: 'modeObstacle', shallow: 'modeShallow', deep: 'modeDeep' };
+            document.getElementById(idMap[mode]).classList.add('active');
 
-            if(mode === 'wave') document.getElementById('modeWave').classList.add('active');
-            if(mode === 'obstacle') document.getElementById('modeObstacle').classList.add('active');
-            if(mode === 'shallow') document.getElementById('modeShallow').classList.add('active');
-            if(mode === 'deep') document.getElementById('modeDeep').classList.add('active');
-            
-            document.getElementById('waveSubToolbar').style.display = (mode === 'wave') ? 'flex' : 'none';
-            document.getElementById('groupDist').style.display = (mode === 'wave' && waveType === 'double') ? 'inline-flex' : 'none';
+            document.getElementById('waveSubToolbar').style.display = mode === 'wave' ? 'flex' : 'none';
             updateStatus();
         }
 
@@ -569,7 +1107,7 @@
             document.getElementById('srcSingle').classList.toggle('active', type === 'single');
             document.getElementById('srcLine').classList.toggle('active', type === 'line');
             document.getElementById('srcDouble').classList.toggle('active', type === 'double');
-            document.getElementById('groupDist').style.display = (type === 'double') ? 'inline-flex' : 'none';
+            document.getElementById('groupDist').style.display = type === 'double' ? 'flex' : 'none';
             updateStatus();
         }
 
@@ -577,187 +1115,307 @@
             waveEmitMode = mode;
             document.getElementById('emitPulse').classList.toggle('active', mode === 'pulse');
             document.getElementById('emitContinuous').classList.toggle('active', mode === 'continuous');
+
+            const pinBtn = document.getElementById('btnPinSource');
+            pinBtn.classList.toggle('hidden', mode !== 'continuous');
+            pinBtn.classList.toggle('active', pinContinuousSource);
+            if (mode === 'pulse') {
+                activeSourcePos = null;
+            }
             updateStatus();
         }
 
-        function setBoundaryMode(mode) {
-            boundaryMode = mode;
-            document.getElementById('boundReflect').classList.toggle('active', mode === 'reflect');
-            document.getElementById('boundAbsorb').classList.toggle('active', mode === 'absorb');
+        function togglePinSource() {
+            pinContinuousSource = !pinContinuousSource;
+            const pinBtn = document.getElementById('btnPinSource');
+            pinBtn.classList.toggle('active', pinContinuousSource);
+            pinBtn.textContent = pinContinuousSource ? '📌 鎖定持續發波：開' : '📌 鎖定持續發波：關';
+            if (!pinContinuousSource) {
+                activeSourcePos = null;
+            }
             updateStatus();
         }
 
-        function togglePause() {
-            isPaused = !isPaused;
-            document.getElementById('btnPause').innerHTML = isPaused ? "▶️ 繼續模擬" : "⏸️ 暫停模擬";
-            annoCanvas.style.pointerEvents = isPaused ? "auto" : "none";
-            updateStatus();
+        function toggle3DView() {
+            show3D = !show3D;
+            card3D.style.display = show3D ? 'flex' : 'none';
+            mainGrid.classList.toggle('lg:grid-cols-2', show3D);
+            mainGrid.classList.toggle('max-w-3xl', !show3D);
+            mainGrid.classList.toggle('max-w-7xl', show3D);
+
+            const btn = document.getElementById('btnToggle3D');
+            btn.classList.toggle('active', show3D);
+            btn.textContent = show3D ? '🧊 3D 對照：開' : '🧊 3D 對照：關';
+            resizeCanvases();
         }
 
-        function setPen(type) {
-            penMode = type;
-            if (!isPaused) togglePause();
+        function clearWavesOnly() {
+            uCurr.fill(0);
+            uPrev.fill(0);
+            uNext.fill(0);
+            wavePhase = 0;
+            activeSourcePos = null;
+        }
+
+        function clearMap() {
+            clearWavesOnly();
+            obstacleMap.fill(0);
+            speedMap.fill(C2_DEEP);
+            syncPaddingSpeedMap();
+        }
+
+        function applyPreset(type) {
+            if (isPaused) setPausedState(false);
+            clearMap();
+
+            if (type === 'doubleSlit' || type === 'singleSlit') {
+                const wallX = 76; // 可見區 X 座標
+                const simWallX = wallX + PAD;
+
+                // 牆壁垂直延伸進隱藏吸收區，防止水波從上下方繞過外框
+                for (let sy = 0; sy < SIM_H; sy++) {
+                    const vy = sy - PAD;
+                    let isGap = false;
+                    if (type === 'doubleSlit') {
+                        // 雙狹縫（中心 y = 90，兩縫對稱）
+                        isGap = (vy >= 70 && vy <= 78) || (vy >= 102 && vy <= 110);
+                    } else {
+                        // 單狹縫（中心 y = 90）
+                        isGap = (vy >= 82 && vy <= 98);
+                    }
+                    if (!isGap) {
+                        for (let dx = -2; dx <= 2; dx++) {
+                            obstacleMap[sy * SIM_W + (simWallX + dx)] = 1;
+                        }
+                    }
+                }
+                // 自動切換為平面線波 + 連續波並在左側放置波源，一鍵立即展示干涉/繞射
+                setMode('wave');
+                setWaveType('line');
+                setWaveEmitMode('continuous');
+                pinContinuousSource = true;
+                document.getElementById('btnPinSource').classList.add('active');
+                document.getElementById('btnPinSource').textContent = '📌 鎖定持續發波：開';
+                activeSourcePos = { x: 26, y: VIS_H / 2 };
+            } else if (type === 'refraction') {
+                // 斜向淺水區介面，觀察平面波波前轉折與波長變短
+                for (let vy = 0; vy < VIS_H; vy++) {
+                    for (let vx = 0; vx < VIS_W; vx++) {
+                        if (vx * 0.68 + vy > 142) {
+                            speedMap[(vy + PAD) * SIM_W + (vx + PAD)] = C2_SHALLOW;
+                        }
+                    }
+                }
+                syncPaddingSpeedMap();
+
+                setMode('wave');
+                setWaveType('line');
+                setWaveEmitMode('continuous');
+                pinContinuousSource = true;
+                document.getElementById('btnPinSource').classList.add('active');
+                document.getElementById('btnPinSource').textContent = '📌 鎖定持續發波：開';
+                activeSourcePos = { x: 24, y: VIS_H / 2 };
+            }
+            updateStatus();
         }
 
         function updateStatus() {
             const txt = document.getElementById('statusText');
+            const hint = document.getElementById('hint2D');
+
             if (isPaused) {
-                txt.innerText = `目前模式：【已暫停】教學畫筆 (${penMode === 'solid' ? '實線' : '虛線'}) - 請在畫面上直接標註`;
-                txt.style.color = '#ffaa00';
-            } else {
-                if (currentMode === 'wave') {
-                    const typeName = waveType === 'single' ? '單點波源' : (waveType === 'line' ? '線波源' : '雙點波源');
-                    const emitName = waveEmitMode === 'pulse' ? '單次脈衝' : '連續週期波';
-                    const boundName = boundaryMode === 'reflect' ? '反射邊界' : '無反射吸收邊界';
-                    txt.innerText = `目前模式：【波源】${typeName} / ${emitName} / ${boundName} (頻率:${freqScale.toFixed(1)}x)`;
-                } else {
-                    txt.innerText = `目前模式：【編輯地圖】劃過畫面可修改區域`;
-                }
-                txt.style.color = '#889';
+                const penLabel = penStyle === 'solid' ? '實線' : '虛線';
+                txt.textContent = `目前模式：【已暫停】教學標註畫筆（${penLabel}）— 可在 2D 畫面畫線，右側 3D 仍可自由旋轉檢視`;
+                txt.className = 'text-amber-300 font-medium';
+                hint.textContent = '滑動直接繪製教學標註線條';
+                return;
             }
-        }
 
-        function applyPointerAction(currX, currY) {
+            txt.className = 'text-slate-300 font-medium';
             if (currentMode === 'wave') {
-                if (waveEmitMode === 'pulse') {
-                    triggerWaveSource(currX, currY, 350);
-                } else if (waveEmitMode === 'continuous') {
-                    waveTime = Math.PI / 2;
-                    triggerWaveSource(currX, currY, 250);
-                }
+                const tName = waveType === 'single' ? '單點波源' : (waveType === 'line' ? '線波源 (平面波)' : `雙點波源 (${doubleDistLambda.toFixed(1)} λ)`);
+                const eName = waveEmitMode === 'pulse' ? '單次脈衝' : (pinContinuousSource ? '連續週期波・已鎖定' : '連續週期波・按住發射');
+                txt.textContent = `目前模式：【波源發射】${tName} / ${eName} / 頻率 ${freqScale.toFixed(1)}x`;
+                hint.textContent = waveEmitMode === 'pulse' ? '點擊或滑過畫面產生水波' : '點擊放置波源，拖曳可即時移動波源';
             } else {
-                const action = (x, y) => {
-                    if (currentMode === 'obstacle') applyCircularStamp(x, y, 3, 'obstacle');
-                    else if (currentMode === 'shallow') applyCircularStamp(x, y, 7, 'shallow');
-                    else if (currentMode === 'deep') applyCircularStamp(x, y, 7, 'deep');
-                };
-
-                if (lastGridX !== null && lastGridY !== null) {
-                    drawLineInterpolated(lastGridX, lastGridY, currX, currY, action);
-                } else {
-                    action(currX, currY);
-                }
-                lastGridX = currX;
-                lastGridY = currY;
+                const mName = currentMode === 'obstacle' ? '畫障礙物' : (currentMode === 'shallow' ? '畫淺水區 (慢速)' : '畫深水區 / 清除障礙');
+                txt.textContent = `目前模式：【地圖編輯】${mName} — 在水波槽上滑動即可圓滑繪製`;
+                hint.textContent = '按住並滑動以繪製區域';
             }
         }
 
-        function getGridCoords(e) {
+        // =========================================================================
+        // 10. Pointer 互動事件（支援滑鼠、觸控螢幕、觸控筆且不斷線）
+        // =========================================================================
+        function getVisCoords(e) {
             const rect = waveCanvas.getBoundingClientRect();
-            const scaleX = width / rect.width;
-            const scaleY = height / rect.height;
-            const x = Math.floor((e.clientX - rect.left) * scaleX);
-            const y = Math.floor((e.clientY - rect.top) * scaleY);
-            return { x: Math.max(0, Math.min(width - 1, x)), y: Math.max(0, Math.min(height - 1, y)) };
+            const x = ((e.clientX - rect.left) / rect.width) * VIS_W;
+            const y = ((e.clientY - rect.top) / rect.height) * VIS_H;
+            return {
+                x: Math.max(1, Math.min(VIS_W - 2, x)),
+                y: Math.max(1, Math.min(VIS_H - 2, y))
+            };
         }
 
-        // Pointer 事件處理
         waveCanvas.addEventListener('pointerdown', (e) => {
             if (isPaused) return;
             waveCanvas.setPointerCapture(e.pointerId);
-            isDrawing = true;
-            const coords = getGridCoords(e);
-            activePointerGrid = coords;
-            lastGridX = null; lastGridY = null;
-            applyPointerAction(coords.x, coords.y);
+            isPointerDown2D = true;
+
+            const coords = getVisCoords(e);
+            hoverPos2D = coords;
+            lastBrushX = null;
+            lastBrushY = null;
+
+            if (currentMode === 'wave') {
+                activeSourcePos = coords;
+                lastWaveDragPos = coords;
+                if (waveEmitMode === 'pulse') {
+                    injectWaveSource(coords.x, coords.y, 230.0, false);
+                } else {
+                    wavePhase = 0; // 由平衡點平滑起振，避免瞬間正向衝擊造成畫面泛白
+                    injectWaveSource(coords.x, coords.y, 0.0, true);
+                }
+            } else {
+                strokeMapSmooth(coords.x, coords.y);
+            }
         });
 
         waveCanvas.addEventListener('pointermove', (e) => {
-            if (!isDrawing || isPaused) return;
-            const coords = getGridCoords(e);
-            activePointerGrid = coords;
-            if (currentMode !== 'wave') {
-                applyPointerAction(coords.x, coords.y);
+            const coords = getVisCoords(e);
+            hoverPos2D = coords;
+
+            if (!isPointerDown2D || isPaused) return;
+
+            if (currentMode === 'wave') {
+                activeSourcePos = coords;
+                if (waveEmitMode === 'pulse') {
+                    // 拖曳距離超過門檻才注入新脈衝，產生清晰尾波而不疊加泛白
+                    if (!lastWaveDragPos || Math.hypot(coords.x - lastWaveDragPos.x, coords.y - lastWaveDragPos.y) >= 2.5) {
+                        injectWaveSource(coords.x, coords.y, 145.0, false);
+                        lastWaveDragPos = coords;
+                    }
+                }
+            } else {
+                strokeMapSmooth(coords.x, coords.y);
             }
         });
 
-        const stopDrawingWave = (e) => {
-            if (isDrawing) {
-                isDrawing = false;
-                activePointerGrid = null;
-                lastGridX = null; lastGridY = null;
-                try { waveCanvas.releasePointerCapture(e.pointerId); } catch(err){}
+        const endPointer2D = (e) => {
+            if (isPointerDown2D) {
+                isPointerDown2D = false;
+                lastBrushX = null;
+                lastBrushY = null;
+                lastWaveDragPos = null;
+                if (waveEmitMode === 'continuous' && !pinContinuousSource) {
+                    activeSourcePos = null;
+                }
+                try { waveCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
             }
         };
-        waveCanvas.addEventListener('pointerup', stopDrawingWave);
-        waveCanvas.addEventListener('pointercancel', stopDrawingWave);
+        waveCanvas.addEventListener('pointerup', endPointer2D);
+        waveCanvas.addEventListener('pointercancel', endPointer2D);
+        waveCanvas.addEventListener('pointerleave', () => { hoverPos2D = null; });
 
-        // 教師畫筆平滑事件 (二次貝茲曲線中點運算)
-        let strokePoints = [];
-
+        // 教學標註畫筆事件
         annoCanvas.addEventListener('pointerdown', (e) => {
+            if (!isPaused) return;
             annoCanvas.setPointerCapture(e.pointerId);
-            isDrawing = true;
+            isDrawingAnno = true;
             const rect = annoCanvas.getBoundingClientRect();
-            const scaleX = annoCanvas.width / rect.width;
-            const scaleY = annoCanvas.height / rect.height;
-            strokePoints = [{ x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY }];
+            currentAnnoStroke = {
+                points: [{
+                    x: (e.clientX - rect.left) / rect.width,
+                    y: (e.clientY - rect.top) / rect.height
+                }],
+                dashed: penStyle === 'dashed'
+            };
+            redrawAnnotations();
         });
 
         annoCanvas.addEventListener('pointermove', (e) => {
-            if (!isDrawing || !isPaused) return;
+            if (!isDrawingAnno || !isPaused || !currentAnnoStroke) return;
             const rect = annoCanvas.getBoundingClientRect();
-            const scaleX = annoCanvas.width / rect.width;
-            const scaleY = annoCanvas.height / rect.height;
-            strokePoints.push({ x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY });
-
-            if (strokePoints.length >= 3) {
-                const p1 = strokePoints[strokePoints.length - 3];
-                const p2 = strokePoints[strokePoints.length - 2];
-                const p3 = strokePoints[strokePoints.length - 1];
-
-                const mid1 = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-                const mid2 = { x: (p2.x + p3.x) / 2, y: (p2.y + p3.y) / 2 };
-
-                annoCtx.beginPath();
-                annoCtx.strokeStyle = '#ff3366';
-                annoCtx.lineWidth = 3;
-                annoCtx.lineCap = 'round';
-                annoCtx.lineJoin = 'round';
-                annoCtx.setLineDash(penMode === 'dashed' ? [8, 6] : []);
-                annoCtx.moveTo(mid1.x, mid1.y);
-                annoCtx.quadraticCurveTo(p2.x, p2.y, mid2.x, mid2.y);
-                annoCtx.stroke();
-            }
+            currentAnnoStroke.points.push({
+                x: (e.clientX - rect.left) / rect.width,
+                y: (e.clientY - rect.top) / rect.height
+            });
+            redrawAnnotations();
         });
 
-        const stopDrawingAnno = (e) => {
-            if (isDrawing) {
-                isDrawing = false;
-                strokePoints = [];
-                try { annoCanvas.releasePointerCapture(e.pointerId); } catch(err){}
+        const endPointerAnno = (e) => {
+            if (isDrawingAnno) {
+                isDrawingAnno = false;
+                if (currentAnnoStroke) {
+                    annoStrokes.push(currentAnnoStroke);
+                    currentAnnoStroke = null;
+                }
+                redrawAnnotations();
+                try { annoCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
             }
         };
-        annoCanvas.addEventListener('pointerup', stopDrawingAnno);
-        annoCanvas.addEventListener('pointercancel', stopDrawingAnno);
+        annoCanvas.addEventListener('pointerup', endPointerAnno);
+        annoCanvas.addEventListener('pointercancel', endPointerAnno);
 
-        function clearAnnotation() {
-            annoCtx.clearRect(0, 0, annoCanvas.width, annoCanvas.height);
-        }
+        // =========================================================================
+        // 11. 響應式畫布尺寸調整與主渲染迴圈
+        // =========================================================================
+        function resizeCanvases() {
+            // 調整 2D 畫布解析度匹配容器（保持清晰度）
+            const w2 = Math.max(300, Math.floor(container2D.clientWidth));
+            const h2 = Math.max(225, Math.floor(container2D.clientHeight));
 
-        function applyPreset(type) {
-            clearMap();
-            if (type === 'doubleSlit') {
-                const wallX = 100;
-                for (let y = 0; y < height; y++) {
-                    if ((y >= 20 && y <= 100) || (y >= 115 && y <= 125) || (y >= 140 && y <= 220)) {
-                        for (let dx = -2; dx <= 2; dx++) {
-                            obstacleMap[y * width + (wallX + dx)] = 1;
-                        }
-                    }
-                }
-            } else if (type === 'refraction') {
-                for (let y = 0; y < height; y++) {
-                    for (let x = 0; x < width; x++) {
-                        if (x * 0.6 + y > 160) {
-                            speedMap[y * width + x] = 0.12;
-                        }
-                    }
-                }
+            if (waveCanvas.width !== w2 || waveCanvas.height !== h2) {
+                waveCanvas.width = w2;
+                waveCanvas.height = h2;
+                overlayCanvas.width = w2;
+                overlayCanvas.height = h2;
+                annoCanvas.width = w2;
+                annoCanvas.height = h2;
+                redrawAnnotations();
+            }
+
+            // 調整 Three.js WebGL 尺寸
+            if (threeInitialized && show3D) {
+                const w3 = Math.max(240, Math.floor(container3D.clientWidth));
+                const h3 = Math.max(180, Math.floor(container3D.clientHeight));
+                threeCamera.aspect = w3 / h3;
+                threeCamera.updateProjectionMatrix();
+                threeRenderer.setSize(w3, h3);
             }
         }
 
-        loop();
+        window.addEventListener('resize', resizeCanvases);
+
+        // FPS 計數與主迴圈
+        let frameCount = 0;
+        let lastFpsTime = performance.now();
+
+        function animateLoop() {
+            updateWavePhysics();
+            renderWave2D();
+            renderWave3D();
+
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFpsTime >= 1000) {
+                fpsBadge.textContent = `${frameCount} FPS`;
+                frameCount = 0;
+                lastFpsTime = now;
+            }
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // 頁面載入完成後啟動模擬與 WebGL 3D 引擎
+        window.onload = function () {
+            initThreeJS();
+            resizeCanvases();
+            updateParams();
+            // 預設初始化時在中心觸發一圈柔和漣漪，讓使用者立即感受畫面與 3D 效果
+            injectWaveSource(VIS_W * 0.5, VIS_H * 0.5, 240.0, false);
+            animateLoop();
+        };
     </script>
 </body>
 </html>

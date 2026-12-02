@@ -265,6 +265,11 @@ async function findPrimaryVisualRegion(page) {
                     'header',
                     '.floating-controls',
                     '#hud-panel',
+                    '#hudPanel',
+                    '.hud-panel',
+                    '.top-bar',
+                    '.bottom-bar-wrap',
+                    '.mode-banner',
                     '#toolbar',
                     '.toolbar',
                     '.glass-panel',
@@ -393,6 +398,12 @@ async function createGifForHtml(browser, pageUrl, htmlPath, gifPath) {
                 ampereCamBtn.click();
                 return 'ampere';
             }
+
+            const michelsonTab = document.getElementById('tab-michelson');
+            if (michelsonTab && document.getElementById('gal-start-btn')) {
+                michelsonTab.click();
+                return 'michelson';
+            }
             return '';
         });
 
@@ -415,6 +426,12 @@ async function createGifForHtml(browser, pageUrl, htmlPath, gifPath) {
                 const lh = document.getElementById('lock-hud');
                 if (lh) lh.style.display = 'none';
             });
+        } else if (clickedAction === 'michelson') {
+            await page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => { });
+            await page.evaluate(() => {
+                document.getElementById('tab-michelson')?.click();
+            });
+            await new Promise(r => setTimeout(r, 600));
         } else {
             await new Promise(r => setTimeout(r, 350));
         }

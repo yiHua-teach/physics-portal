@@ -1,1156 +1,2153 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="dark">
+<html lang="zh-Hant">
 <head>
-    <title>光速測量歷史與原理</title>
-    <meta name="description" content="互動探索伽利略燈籠法與羅默觀測木衛一食的物理原理。">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>光速測量歷史與原理 - 物理互動教學系統</title>
-    <!-- Tailwind CSS CDN -->
+    <title>光速測量發展史：互動物理教學動畫</title>
+  <meta name="description" content="互動探索光速測量發展史，包含伽利略燈籠法、羅默觀測木衛一食、菲佐齒輪與邁克爾遜旋轉鏡實驗。">
+    <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- MathJax 用於數學公式渲染 -->
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- 載入繁體中文與等寬數值字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Noto Sans TC', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        cyber: {
-                            bg: '#080d1a',
-                            card: '#11192e',
-                            border: '#1e2d4d',
-                            accent: '#3b82f6',
-                            glow: '#60a5fa',
-                            laser: '#fae842',
-                            cyan: '#06b6d4',
-                            emerald: '#10b981'
-                        }
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
                     }
                 }
             }
         }
     </script>
     <style>
+        /* 自訂滑桿與深色物理實驗室微調樣式 */
         body {
-            background-color: #080d1a;
-            color: #f1f5f9;
-            font-family: 'Noto Sans TC', sans-serif;
-            user-select: none;
+            background-color: #020617;
+            color: #e2e8f0;
+            overflow-x: hidden;
         }
-        input[type=range] {
+        input[type="range"] {
             -webkit-appearance: none;
-            background: #1e293b;
-            border-radius: 8px;
-            height: 8px;
+            appearance: none;
+            background: rgba(51, 65, 85, 0.7);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
         }
-        input[type=range]::-webkit-slider-thumb {
+        input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 20px;
-            width: 20px;
+            appearance: none;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            background: #3b82f6;
+            background: #38bdf8;
+            border: 2px solid #f8fafc;
             cursor: pointer;
-            box-shadow: 0 0 10px #60a5fa;
-            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            transition: transform 0.15s ease;
         }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-            background: #60a5fa;
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
         }
-        .glow-box {
-            box-shadow: 0 0 20px rgba(59, 130, 246, 0.12);
+        input[type="range"].amber-slider::-webkit-slider-thumb {
+            background: #fbbf24;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+        }
+        input[type="range"].emerald-slider::-webkit-slider-thumb {
+            background: #34d399;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: pan-y;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-    <!-- 頂部 Header -->
-    <header class="bg-cyber-card border-b border-cyber-border sticky top-0 z-50 px-4 py-3 shadow-2xl">
-        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-cyan-400 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/30">
-                    ⚡
+    <!-- 頂部導覽列與標題 -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+        <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- 光束圖示 SVG -->
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/20 via-sky-500/20 to-indigo-500/30 ring-1 ring-sky-400/40 shadow-lg shadow-sky-500/10">
+                        <svg class="h-6 w-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2"></path>
+                            <path d="M12 20v2"></path>
+                            <path d="m4.93 4.93 1.41 1.41"></path>
+                            <path d="m17.66 17.66 1.41 1.41"></path>
+                            <path d="M2 12h2"></path>
+                            <path d="M20 12h2"></path>
+                            <path d="m6.34 17.66-1.41 1.41"></path>
+                            <path d="m19.07 4.93-1.41 1.41"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white sm:text-xl">光速測量發展史：互動物理實驗室</h1>
+                        <p class="text-xs text-slate-400 sm:text-sm">從山頂提燈到旋轉八面鏡，親手重現人類追尋宇宙極速的關鍵實驗</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-xl font-black bg-gradient-to-r from-blue-400 via-cyan-300 to-yellow-200 bg-clip-text text-transparent tracking-wide">
-                        光速測量歷史與原理互動探索
-                    </h1>
-                    <p class="text-xs text-slate-400">國中/高中物理實驗精準幾何與動態模擬教學</p>
-                </div>
+
+                <!-- 實驗切換頁籤 -->
+                <nav class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-900/90 p-1 ring-1 ring-slate-800" aria-label="實驗選單">
+                    <button id="tab-galileo" onclick="switchExperiment('galileo')" class="exp-tab flex flex-col items-center justify-center rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:flex-row sm:gap-2 sm:px-4 sm:text-sm">
+                        <span class="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">1638</span>
+                        <span>伽利略</span>
+                    </button>
+                    <button id="tab-romer" onclick="switchExperiment('romer')" class="exp-tab flex flex-col items-center justify-center rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:flex-row sm:gap-2 sm:px-4 sm:text-sm">
+                        <span class="rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">1676</span>
+                        <span>羅默</span>
+                    </button>
+                    <button id="tab-michelson" onclick="switchExperiment('michelson')" class="exp-tab flex flex-col items-center justify-center rounded-lg px-2.5 py-2 text-xs font-semibold transition-all sm:flex-row sm:gap-2 sm:px-4 sm:text-sm">
+                        <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">1926</span>
+                        <span>邁可森</span>
+                    </button>
+                </nav>
             </div>
-
-            <!-- Tab 頁籤按鈕 -->
-            <nav class="flex flex-wrap bg-slate-950/80 p-1.5 rounded-xl border border-cyber-border text-sm font-medium gap-1">
-                <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn px-3 py-2 rounded-lg transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md">
-                    <span>1. 伽利略山頭燈籠</span>
-                </button>
-                <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
-                    <span>2. 羅默木衛一食</span>
-                </button>
-                <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
-                    <span>3. 菲佐齒輪法</span>
-                </button>
-                <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
-                    <span>4. 邁克爾遜八面鏡</span>
-                </button>
-            </nav>
         </div>
     </header>
 
-    <!-- 主要區域 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col gap-6">
+    <!-- 主要模擬區與控制面板 -->
+    <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
 
-        <!-- ==================== TAB 1: 伽利略山頭燈籠實驗 ==================== -->
-        <section id="tab-1" class="tab-content flex flex-col gap-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- 左側動畫 Canvas (2欄) -->
-                <div class="lg:col-span-2 bg-cyber-card border border-cyber-border rounded-2xl p-4 flex flex-col gap-4 glow-box">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></span>
-                            <h2 class="font-bold text-lg text-blue-300">山頭燈籠實驗模擬（地面人工測量極限）</h2>
+            <!-- 左側：互動畫布與即時狀態列 -->
+            <section class="flex flex-col gap-3 lg:col-span-8">
+                <!-- 畫布外框 -->
+                <div class="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 shadow-2xl shadow-black/50">
+                    <!-- 畫布頂部抬頭顯示器 (HUD) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/70 px-4 py-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span id="hud-dot" class="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
+                            <h2 id="hud-title" class="text-sm font-bold text-white sm:text-base">伽利略山頂提燈實驗 (1638)</h2>
                         </div>
-                        <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">17 世紀失敗嘗試</span>
-                    </div>
-
-                    <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
-                        <canvas id="canvas-tab1" class="w-full h-full block"></canvas>
-                        <div id="galileo-status" class="absolute top-4 left-4 bg-slate-900/90 border border-slate-700 backdrop-blur text-xs px-3 py-2 rounded-lg text-slate-200">
-                            準備就緒，請點擊「開啟燈籠 A」
+                        <div id="hud-badge" class="rounded-full bg-slate-800/90 px-3 py-1 font-mono text-xs font-semibold text-amber-300 ring-1 ring-slate-700">
+                            準備就緒
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <button id="btn-galileo-start" onclick="startGalileoExp()" class="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl transition shadow-lg shadow-yellow-500/20 active:scale-95 flex items-center gap-2">
-                            <span>💡 開啟燈籠 A（發射光束）</span>
-                        </button>
+                    <!-- 響應式 Canvas 容器 -->
+                    <div id="canvas-wrapper" class="relative h-[340px] w-full bg-[#030712] sm:h-[440px] lg:h-[520px]">
+                        <canvas id="sim-canvas"></canvas>
 
-                        <div class="flex flex-wrap items-center gap-6 text-sm">
-                            <div class="flex items-center gap-2">
-                                <span class="text-slate-400">山頭距離 ($d$):</span>
-                                <input type="range" id="galileo-dist" min="1" max="10" step="0.5" value="2.5" oninput="updateGalileoParams()" class="w-24">
-                                <span id="galileo-dist-val" class="font-mono text-cyan-400 font-bold">2.5 km</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-slate-400">助手反應時間 ($t_{\text{反應}}$):</span>
-                                <input type="range" id="galileo-react" min="0.10" max="0.50" step="0.02" value="0.20" oninput="updateGalileoParams()" class="w-24">
-                                <span id="galileo-react-val" class="font-mono text-yellow-400 font-bold">0.20 秒</span>
-                            </div>
+                        <!-- 浮動提示訊息（取代 alert） -->
+                        <div id="toast-banner" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 translate-y-4 rounded-xl border border-emerald-400/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold text-emerald-300 opacity-0 shadow-xl backdrop-blur-md transition-all duration-300 sm:text-sm">
+                            提示訊息
                         </div>
+                    </div>
+
+                    <!-- 底部教學重點提示條 -->
+                    <div class="border-t border-slate-800/80 bg-slate-950/60 px-4 py-2.5 text-xs text-slate-300 sm:text-sm">
+                        <span class="mr-2 font-bold text-sky-400">觀察重點：</span>
+                        <span id="hud-tip">點擊「揭開提燈發射光束」，觀察光線往返時間與人類反應時間的巨大落差。</span>
                     </div>
                 </div>
 
-                <!-- 右側數據與分析 -->
-                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex flex-col gap-5 justify-between">
-                    <div>
-                        <h3 class="font-bold text-base border-b border-slate-700 pb-3 text-slate-200 flex items-center gap-2">
-                            <span>⏱️ 時間數量級分析</span>
+                <!-- 歷史演進對照卡片列 -->
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div onclick="switchExperiment('galileo')" class="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-amber-500/50 hover:bg-slate-900">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-amber-400">1638</span>
+                            <span class="text-[10px] text-slate-400">人眼與提燈</span>
+                        </div>
+                        <div class="mt-1 text-sm font-bold text-white">伽利略</div>
+                        <div class="mt-1 font-mono text-xs text-amber-200">極快 (無法測得)</div>
+                        <div class="mt-0.5 text-[11px] text-slate-400">受限於人類反應時間</div>
+                    </div>
+
+                    <div onclick="switchExperiment('romer')" class="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-sky-500/50 hover:bg-slate-900">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-sky-400">1676</span>
+                            <span class="text-[10px] text-slate-400">天文星蝕法</span>
+                        </div>
+                        <div class="mt-1 text-sm font-bold text-white">羅默</div>
+                        <div class="mt-1 font-mono text-xs text-sky-200">~220,000 km/s</div>
+                        <div class="mt-0.5 text-[11px] text-slate-400">首度證實光速有限</div>
+                    </div>
+
+                    <div onclick="switchExperiment('michelson')" class="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-emerald-500/50 hover:bg-slate-900">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-emerald-400">1926</span>
+                            <span class="text-[10px] text-slate-400">旋轉八面鏡</span>
+                        </div>
+                        <div class="mt-1 text-sm font-bold text-white">邁可森</div>
+                        <div class="mt-1 font-mono text-xs text-emerald-200">299,796 km/s</div>
+                        <div class="mt-0.5 text-[11px] text-slate-400">誤差僅 0.001%</div>
+                    </div>
+
+                    <div class="rounded-xl border border-indigo-500/30 bg-indigo-950/30 p-3">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-indigo-300">1983 SI</span>
+                            <span class="text-[10px] text-indigo-300/80">現代標準</span>
+                        </div>
+                        <div class="mt-1 text-sm font-bold text-white">國際定義值</div>
+                        <div class="mt-1 font-mono text-xs text-indigo-200">299,792.458 km/s</div>
+                        <div class="mt-0.5 text-[11px] text-slate-400">反過來定義「公尺」</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側：實驗控制面板與物理解說 -->
+            <aside class="flex flex-col gap-4 lg:col-span-4">
+
+                <!-- ==================== 1. 伽利略控制面板 ==================== -->
+                <div id="panel-galileo" class="exp-panel flex flex-col gap-4">
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl">
+                        <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-amber-300">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+                            實驗操作控制台
                         </h3>
 
-                        <div class="mt-4 space-y-4">
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                                <div class="text-xs text-slate-400 mb-1">光往返真實傳播時間 ($t_{\text{光}} = \frac{2d}{c}$)</div>
-                                <div id="galileo-light-time" class="text-xl font-mono text-cyan-400 font-bold">0.0000167 秒</div>
-                                <div class="text-[11px] text-slate-500 mt-1">（光速 $c \approx 300,000 \text{ km/s}$，往返 $5\text{ km}$）</div>
-                            </div>
-
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                                <div class="text-xs text-slate-400 mb-1">助手生理反應時間 ($t_{\text{反應}}$)</div>
-                                <div id="galileo-reaction-time" class="text-xl font-mono text-yellow-400 font-bold">0.2000000 秒</div>
-                                <div class="text-[11px] text-slate-500 mt-1">（眼睛接收光 $\rightarrow$ 大腦傳導 $\rightarrow$ 手部揭燈）</div>
-                            </div>
-
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                                <div class="text-xs text-slate-400 mb-1">測得總時間 ($T_{\text{總}} = t_{\text{光}} + t_{\text{反應}}$)</div>
-                                <div id="galileo-total-time" class="text-2xl font-mono text-red-400 font-bold">0.2000167 秒</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                        <div class="text-xs text-slate-400 mb-2 flex justify-between">
-                            <span>測量時間佔比比較</span>
-                            <span class="text-red-400 font-bold">生理反應時間佔 99.99%</span>
-                        </div>
-                        <div class="h-4 w-full bg-slate-800 rounded-full overflow-hidden flex">
-                            <div id="bar-light" class="h-full bg-cyan-400" style="width: 1%;"></div>
-                            <div id="bar-react" class="h-full bg-yellow-500" style="width: 99%;"></div>
-                        </div>
-                        <div class="flex justify-between text-[10px] font-mono mt-1.5">
-                            <span class="text-cyan-400">■ 光飛行時間 (極微小)</span>
-                            <span class="text-yellow-400">■ 人體反應時間 (極巨大)</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 物理重點整理 -->
-            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5">
-                <h3 class="font-bold text-blue-400 text-lg mb-2 flex items-center gap-2">
-                    📚 物理重點整理：伽利略實驗的失敗與啟示
-                </h3>
-                <div class="text-sm text-slate-300 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-cyan-300 mb-1">1. 基本公式：$v = \frac{2d}{t}$</p>
-                        <p>理想狀態下，若山頭距離為 $d$，光往返距離為 $2d$。若能精確測出時間 $t$，即可求得光速。但在地面距離（數公里）下，$t_{\text{光}}$ 僅約數十微秒，完全被人類 0.2 秒的生理反應時間掩蓋。</p>
-                    </div>
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-yellow-300 mb-1">2. 實驗給後人的兩條突破路線</p>
-                        <p>伽利略實驗證明了光速即便有限，也必定極快。要測量光速，必須：<br>
-                        • **路線 A**：將距離 $d$ 大幅拉長至天體等級（羅默木衛一食）。<br>
-                        • **路線 B**：用極高速的機械裝置取代人的反應時間（菲佐齒輪、邁克爾遜八面鏡）。</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: 羅默木衛一食實驗 ==================== -->
-        <section id="tab-2" class="tab-content hidden flex-col gap-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- 左側 Canvas -->
-                <div class="lg:col-span-2 bg-cyber-card border border-cyber-border rounded-2xl p-4 flex flex-col gap-4 glow-box">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
-                            <h2 class="font-bold text-lg text-cyan-300">羅默天文觀測：木衛一（Io）影食法</h2>
-                        </div>
-                        <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">1676 年 天文尺度突破</span>
-                    </div>
-
-                    <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
-                        <canvas id="canvas-tab2" class="w-full h-full block"></canvas>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                        <div class="flex items-center gap-3">
-                            <button onclick="setEarthPos('A')" id="btn-pos-a" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-cyan-600 text-white shadow-md">
-                                地球位置 A (近木星端 - 衝)
+                        <!-- 啟動與重置按鈕 -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="gal-start-btn" onclick="startGalileoExperiment()" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-[0.98]">
+                                揭開提燈發光
                             </button>
-                            <button onclick="setEarthPos('B')" id="btn-pos-b" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-                                地球位置 B (遠木星端 - 合)
+                            <button onclick="resetGalileoExperiment()" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-[0.98]">
+                                重置實驗
                             </button>
                         </div>
 
-                        <div class="flex items-center gap-4 text-xs">
-                            <button onclick="toggleRomeroAnim()" id="btn-romer-play" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl border border-slate-700 font-bold">
-                                ⏯️ 播放/暫停動態軌道
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 右側數據與計算 -->
-                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex flex-col justify-between">
-                    <div>
-                        <h3 class="font-bold text-base border-b border-slate-700 pb-3 text-slate-200">
-                            🌌 天文尺度數據與計算
-                        </h3>
-
-                        <div class="mt-4 space-y-4 text-sm">
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                                <div class="text-xs text-slate-400 mb-1">木衛一公轉週期（真值）</div>
-                                <div class="text-lg font-mono text-slate-200 font-bold">約 42.5 小時 (153,000 秒)</div>
-                            </div>
-
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                                <div class="text-xs text-slate-400 mb-1">地球軌道直徑 ($2\,\text{AU}$)</div>
-                                <div class="text-lg font-mono text-cyan-400 font-bold">約 $3.0 \times 10^8\text{ km}$</div>
-                            </div>
-
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-                                <div class="text-xs text-slate-400 mb-1">累積影食延遲時間 ($\Delta t$)</div>
-                                <div class="text-2xl font-mono text-yellow-400 font-bold">約 $1000\text{ 秒}$ ($\approx 16.6\text{ 分}$)</div>
-                            </div>
-
-                            <div class="bg-slate-900/80 p-3 rounded-xl border border-cyan-500/30 bg-cyan-950/20">
-                                <div class="text-xs text-cyan-300 mb-1">推算光速 $c = \frac{2\,\text{AU}}{\Delta t}$</div>
-                                <div class="text-xl font-mono text-cyan-300 font-bold">$\approx 220,000 \sim 300,000\text{ km/s}$</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-400">
-                        💡 <strong class="text-slate-200">關鍵觀念：</strong> 當地球從位置 A 移動到位置 B 時，木衛一影食信號必須**額外多穿過地球軌道直徑**，導致觀測到的影食發生時間比預測晚了 1000 秒。
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5">
-                <h3 class="font-bold text-cyan-400 text-lg mb-2 flex items-center gap-2">
-                    📚 物理重點整理：羅默影食法原理
-                </h3>
-                <div class="text-sm text-slate-300 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-cyan-300 mb-1">1. 天球天然鐘擺</p>
-                        <p>木衛一（Io）繞木星運轉極規律，每次進入木星陰影（影食）的時間固定。羅默原先想利用它作為精準的天球時鐘。</p>
-                    </div>
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-yellow-300 mb-1">2. 光速有限的世紀首證</p>
-                        <p>羅默發現當地球遠離木星時，影食發生的時間會逐次累積延後。他指出這是因為「光線傳播需要時間」，開創了光速有限性的歷史新頁。</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: 菲佐齒輪法實驗 ==================== -->
-        <section id="tab-3" class="tab-content hidden flex-col gap-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- 左側主 Canvas -->
-                <div class="lg:col-span-2 bg-cyber-card border border-cyber-border rounded-2xl p-4 flex flex-col gap-4 glow-box">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-yellow-400 animate-pulse"></span>
-                            <h2 class="font-bold text-lg text-yellow-300">菲佐旋轉齒輪法 (1849) —— 精確幾何光路</h2>
-                        </div>
-                        <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">地面機械測量里程碑</span>
-                    </div>
-
-                    <div class="relative w-full aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
-                        <canvas id="canvas-tab3" class="w-full h-full block"></canvas>
-                    </div>
-
-                    <!-- 控制選項 -->
-                    <div class="flex flex-col gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                        <div class="flex flex-wrap items-center justify-between gap-4">
-                            <div class="flex items-center gap-3 flex-1 min-w-[240px]">
-                                <span class="text-xs font-bold text-slate-300 whitespace-nowrap">齒輪轉速 (RPM):</span>
-                                <input type="range" id="fizeau-rpm" min="0" max="2000" step="1" value="0" oninput="updateFizeauRPM()" class="w-full">
-                                <span id="fizeau-rpm-val" class="font-mono text-yellow-400 font-bold text-sm w-20">0 RPM</span>
-                            </div>
-
-                            <div class="flex items-center gap-3">
-                                <label class="flex items-center gap-2 cursor-pointer bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                                    <input type="checkbox" id="fizeau-slowmo" onchange="toggleFizeauSlowMo()" class="w-4 h-4 accent-yellow-400">
-                                    <span class="text-xs font-bold text-yellow-300">🐢 慢動作光子追蹤</span>
-                                </label>
-                                <button onclick="triggerFizeauPulse()" class="px-3 py-1.5 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-lg text-xs transition">
-                                    ⚡ 發射單光子脈衝
+                        <!-- 距離場景快速切換 -->
+                        <div class="mt-4">
+                            <label class="mb-2 block text-xs font-semibold text-slate-300">選擇兩座山頭距離（體驗尺度差異）</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="setGalileoDistance(1.5)" id="gal-dist-1.5" class="gal-dist-btn rounded-lg border border-amber-400/60 bg-amber-500/20 px-2 py-2 text-xs font-semibold text-amber-200 transition">
+                                    1.5 km<br><span class="text-[10px] opacity-80">歷史距離</span>
+                                </button>
+                                <button onclick="setGalileoDistance(400)" id="gal-dist-400" class="gal-dist-btn rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800">
+                                    400 km<br><span class="text-[10px] opacity-80">台灣南北</span>
+                                </button>
+                                <button onclick="setGalileoDistance(384400)" id="gal-dist-384400" class="gal-dist-btn rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800">
+                                    38.4萬 km<br><span class="text-[10px] opacity-80">地月距離</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- 關鍵預設按鈕 -->
-                        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800 text-xs">
-                            <span class="text-slate-400 self-center">快速情境:</span>
-                            <button onclick="setFizeauPreset(0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300">0 RPM (靜止/穿過同齒隙)</button>
-                            <button onclick="setFizeauPreset(724)" class="px-2.5 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/40 rounded text-yellow-300 font-bold">724 RPM (1st 暗點 ⭐ 撞下一個齒)</button>
-                            <button onclick="setFizeauPreset(1448)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300">1448 RPM (1st 亮點 穿下一個隙)</button>
+                        <!-- 人類反應時間調整 -->
+                        <div class="mt-4">
+                            <div class="mb-1.5 flex items-center justify-between text-xs">
+                                <span class="text-slate-300">單人反應時間（看光→開燈）</span>
+                                <span id="gal-react-val" class="font-mono font-bold text-amber-300">0.25 s</span>
+                            </div>
+                            <input id="gal-react-slider" type="range" min="0.10" max="0.50" step="0.05" value="0.25" class="amber-slider w-full" oninput="updateGalileoParams()">
                         </div>
+
+                        <!-- 即時數據計算卡 -->
+                        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3 font-mono text-xs">
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">光線真實往返時間 (2d/c)</span>
+                                <span id="gal-light-time" class="font-bold text-amber-300">0.000010 s</span>
+                            </div>
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">兩人總反應誤差 (2×t_r)</span>
+                                <span id="gal-human-time" class="font-bold text-rose-400">0.500000 s</span>
+                            </div>
+                            <div class="flex justify-between pt-1.5">
+                                <span class="text-slate-400">誤差佔總時間比例</span>
+                                <span id="gal-error-ratio" class="font-bold text-rose-300">99.998%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 原理說明 -->
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        <h4 class="mb-2 font-bold text-white">實驗原理與歷史意義</h4>
+                        <p class="mb-2">1638年，伽利略提出歷史上第一個測量光速的構想：兩人在相距約 <span class="font-mono text-amber-300">1.5 km</span> 的山頭各持一盞遮光提燈。伽利略揭開燈罩同時計時，助手看見光後立刻揭開自己的燈罩，伽利略看到回光後停止計時。</p>
+                        <p class="text-slate-400">由於光在 3 公里往返僅需 <span class="font-mono text-amber-200">10 微秒</span>，遠小於人類約 0.5 秒的反應誤差，實驗宣告失敗。但伽利略首度將「光速是否有限」帶入科學實證領域，並試著切到<strong class="text-amber-300">「地月距離」</strong>看看會發生什麼事！</p>
                     </div>
                 </div>
 
-                <!-- 右側接目鏡視野與數據 -->
-                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex flex-col justify-between">
-                    <div>
-                        <h3 class="font-bold text-base border-b border-slate-700 pb-3 text-slate-200 flex items-center gap-2">
-                            <span>🔭 正下方觀測點 / 接目鏡視野</span>
+                <!-- ==================== 2. 羅默控制面板 ==================== -->
+                <div id="panel-romer" class="exp-panel hidden flex-col gap-4">
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl">
+                        <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-sky-300">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg>
+                            天文觀測控制台
                         </h3>
 
-                        <div class="flex justify-center my-4">
-                            <div class="relative w-36 h-36 rounded-full bg-slate-950 border-4 border-slate-700 flex items-center justify-center overflow-hidden shadow-inner">
-                                <div class="absolute w-full h-[1px] bg-yellow-500/30"></div>
-                                <div class="absolute h-full w-[1px] bg-yellow-500/30"></div>
-                                <div class="absolute w-24 h-24 rounded-full border border-yellow-500/20"></div>
-                                <div id="fizeau-eyepiece-dot" class="w-10 h-10 rounded-full bg-yellow-300 shadow-[0_0_25px_#fde047] transition-all duration-100"></div>
+                        <!-- 播放/暫停 與 光速開關 -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="romer-play-btn" onclick="toggleRomerPlay()" class="rounded-xl bg-gradient-to-r from-sky-500 to-blue-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:brightness-110 active:scale-[0.98]">
+                                暫停公轉
+                            </button>
+                            <button id="romer-finite-btn" onclick="toggleRomerFinite()" class="rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-3 text-xs font-bold text-sky-200 transition hover:bg-sky-500/30 sm:text-sm">
+                                光速：有限 (真實)
+                            </button>
+                        </div>
+
+                        <!-- 地球公轉位置拉桿 -->
+                        <div class="mt-4">
+                            <div class="mb-1.5 flex items-center justify-between text-xs">
+                                <span class="text-slate-300">地球公轉位置（可直接在畫布拖曳地球）</span>
+                                <span id="romer-angle-val" class="font-mono font-bold text-sky-300">0° (近木點)</span>
+                            </div>
+                            <input id="romer-angle-slider" type="range" min="0" max="360" step="1" value="0" class="w-full" oninput="setRomerAngle(this.value)">
+                            <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+                                <button onclick="jumpRomerAngle(0)" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1.5 text-[11px] font-medium text-slate-200 hover:bg-slate-700">移至近木點 L1 (0°)</button>
+                                <button onclick="jumpRomerAngle(180)" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1.5 text-[11px] font-medium text-slate-200 hover:bg-slate-700">移至遠木點 L2 (180°)</button>
                             </div>
                         </div>
 
-                        <div id="fizeau-status-text" class="text-center font-bold text-sm text-yellow-300 mb-4">
-                            視野狀況：極為明亮
-                        </div>
-
-                        <div class="space-y-2 text-xs bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-mono">
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">單程距離 ($d$):</span>
-                                <span class="text-slate-200">8.63 km (往返 $2d = 17.26\text{ km}$)</span>
+                        <!-- 即時計算數據卡 -->
+                        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3 font-mono text-xs">
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">地球相對木星狀態</span>
+                                <span id="romer-phase-txt" class="font-bold text-sky-300">最接近木星 (衝日)</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">齒輪齒數 ($N$):</span>
-                                <span class="text-slate-200">720 齒 (共 1440 齒牙/齒隙)</span>
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">光線多走的額外距離 Δd</span>
+                                <span id="romer-extra-dist" class="font-bold text-amber-300">0.00 AU</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">光飛行時間 ($t_{\text{光}}$):</span>
-                                <span class="text-cyan-400 font-bold">$\approx 0.0000575\text{ 秒}$</span>
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">木衛一出蝕觀測延遲 Δt</span>
+                                <span id="romer-delay-val" class="font-bold text-rose-300">0.0 分鐘</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">轉過半齒距時間:</span>
-                                <span class="text-yellow-400 font-bold">$t_{\text{齒}} = \frac{1}{2N f}$</span>
+                            <div class="pt-1.5 text-[11px] text-slate-400">
+                                羅默推算：<span class="text-sky-200">c = 2 AU ÷ 22 分 ≈ 2.2×10⁸ m/s</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300">
-                        ⚙️ <strong class="text-yellow-400">準確幾何說明：</strong><br>
-                        1. 左側光源平射穿過半透鏡，打在**齒輪上端缺角**（圓心在下方）。<br>
-                        2. 光束飛至 8.63km 平面鏡折回。<br>
-                        3. 折回光通過齒輪缺角打在半透鏡上，**經半透鏡反射 $90^\circ$ 垂直向下**射入觀測點/接目鏡。
-                    </div>
-                </div>
-            </div>
-
-            <!-- 物理講義與公式推導 -->
-            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5">
-                <h3 class="font-bold text-yellow-400 text-lg mb-2 flex items-center gap-2">
-                    📚 菲佐齒輪法：公式推導與物理講義
-                </h3>
-                <div class="text-sm text-slate-300 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-yellow-300 mb-1">1. 第一次暗點條件推導</p>
-                        <p>齒輪共有 $N$ 個齒牙與 $N$ 個齒隙（共 $2N$ 等分）。齒輪轉過半個齒距（即轉過 1 個齒牙）所需的角度為 $\theta = \frac{\pi}{N}$ 弧度。</p>
-                        <p class="mt-2 font-mono text-cyan-300">光往返時間 $t = \frac{2d}{c}$，齒輪轉速頻率 $f$ (RPS)。<br>
-                        轉過半齒距時間 $t = \frac{1}{2N f}$。<br>
-                        令兩時間相等：$\frac{2d}{c} = \frac{1}{2N f} \implies f = \frac{c}{4Nd}$</p>
-                    </div>
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-cyan-300 mb-1">2. 數值代入與第一次亮點</p>
-                        <p>代入菲佐歷史數據：$d = 8633\text{ m}$，$N = 720$ 齒。<br>
-                        算得 $f \approx 12.07\text{ Hz}$，即每分鐘轉速 $\text{RPM} = 12.07 \times 60 \approx \mathbf{724\text{ RPM}}$。</p>
-                        <p class="mt-2 text-slate-400">當轉速倍增至 $1448\text{ RPM}$ 時，光往返時間內齒輪剛好轉過 1 個完整齒距，光由下一個缺角穿出，視野重新變亮！</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 4: 邁克爾遜八面鏡法 ==================== -->
-        <section id="tab-4" class="tab-content hidden flex-col gap-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- 左側主 Canvas -->
-                <div class="lg:col-span-2 bg-cyber-card border border-cyber-border rounded-2xl p-4 flex flex-col gap-4 glow-box">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
-                            <h2 class="font-bold text-lg text-cyan-300">邁克爾遜旋轉八面鏡法 (1926) —— 角反射器與垂直下射幾何</h2>
-                        </div>
-                        <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">諾貝爾物理學獎成就</span>
-                    </div>
-
-                    <div class="relative w-full aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
-                        <canvas id="canvas-tab4" class="w-full h-full block"></canvas>
-                    </div>
-
-                    <div class="flex flex-col gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                        <div class="flex flex-wrap items-center justify-between gap-4">
-                            <div class="flex items-center gap-3 flex-1 min-w-[240px]">
-                                <span class="text-xs font-bold text-slate-300 whitespace-nowrap">八面鏡轉速 ($f$, Hz):</span>
-                                <input type="range" id="mich-hz" min="0" max="800" step="1" value="0" oninput="updateMichHZ()" class="w-full">
-                                <span id="mich-hz-val" class="font-mono text-cyan-400 font-bold text-sm w-20">0 Hz</span>
-                            </div>
-
-                            <div class="flex items-center gap-3">
-                                <label class="flex items-center gap-2 cursor-pointer bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                                    <input type="checkbox" id="mich-slowmo" onchange="toggleMichSlowMo()" class="w-4 h-4 accent-cyan-400">
-                                    <span class="text-xs font-bold text-cyan-300">🐢 慢動作光束追蹤</span>
-                                </label>
-                                <button onclick="triggerMichPulse()" class="px-3 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg text-xs transition">
-                                    ⚡ 發射單光子脈衝
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800 text-xs">
-                            <span class="text-slate-400 self-center">快速情境:</span>
-                            <button onclick="setMichPreset(0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300">0 Hz (靜止精準對齊)</button>
-                            <button onclick="setMichPreset(264)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-300">264 Hz (轉 1/16 圈 - 嚴重偏轉無訊號)</button>
-                            <button onclick="setMichPreset(528)" class="px-2.5 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 rounded text-cyan-300 font-bold">528 Hz (完美關鍵轉速 ⭐ 剛好轉 1/8 圈)</button>
-                        </div>
+                    <!-- 原理說明 -->
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        <h4 class="mb-2 font-bold text-white">天文尺度的突破 (1676)</h4>
+                        <p class="mb-2">丹麥天文學家羅默長期觀測木星的衛星「木衛一 (Io)」，它每 <span class="font-mono text-sky-300">42.5 小時</span> 會進入木星陰影發生星蝕，就像宇宙中極精準的時鐘。</p>
+                        <p class="text-slate-400">羅默發現：當地球遠離木星（由 L1 移向 L2）時，看到木衛一走出陰影的時刻會越來越晚，半年累積延遲達 <span class="font-mono text-rose-300">~22 分鐘</span>（現代精確值為 16.6 分鐘）。這是因為光需要額外時間橫跨整個地球公轉軌道直徑（2 AU），首次以證據推翻了「光速無限」的傳統觀點！</p>
                     </div>
                 </div>
 
-                <!-- 右側望遠鏡視野 -->
-                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex flex-col justify-between">
-                    <div>
-                        <h3 class="font-bold text-base border-b border-slate-700 pb-3 text-slate-200">
-                            🔭 正下方望遠鏡十字準星視野
+                <!-- ==================== 3. 邁可森控制面板 ==================== -->
+                <div id="panel-michelson" class="exp-panel hidden flex-col gap-4">
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl">
+                        <h3 class="mb-3 flex items-center gap-2 text-sm font-bold text-emerald-300">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><circle cx="12" cy="12" r="3"/></svg>
+                            八面轉鏡光學調校台
                         </h3>
 
-                        <div class="flex justify-center my-4">
-                            <div class="relative w-36 h-36 rounded-full bg-slate-950 border-4 border-slate-700 flex items-center justify-center overflow-hidden shadow-inner">
-                                <div class="absolute w-full h-[1px] bg-cyan-500/50"></div>
-                                <div class="absolute h-full w-[1px] bg-cyan-500/50"></div>
-                                <div class="absolute w-20 h-20 rounded-full border border-cyan-500/20"></div>
-                                <div class="absolute w-4 h-4 rounded-full border border-yellow-400/50"></div>
-                                <div id="mich-eyepiece-dot" class="absolute w-5 h-5 rounded-full bg-yellow-300 shadow-[0_0_18px_#fde047] transition-all duration-75"></div>
+                        <!-- 演示模式切換 -->
+                        <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950/90 p-1 ring-1 ring-slate-800">
+                            <button id="mich-mode-pulse" onclick="setMichelsonMode('pulse')" class="rounded-lg bg-emerald-500/20 px-2.5 py-2 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/50 transition">
+                                單脈衝慢動作 (原理)
+                            </button>
+                            <button id="mich-mode-cont" onclick="setMichelsonMode('continuous')" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200">
+                                連續光束 (親自調校)
+                            </button>
+                        </div>
+
+                        <!-- 單脈衝發射按鈕 (僅慢動作模式顯示) -->
+                        <div id="mich-pulse-controls" class="mt-3">
+                            <button onclick="fireMichelsonPulse()" class="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 active:scale-[0.98]">
+                                發射單一光脈衝（觀察 1/8 圈同步）
+                            </button>
+                        </div>
+
+                        <!-- 轉速頻率滑桿 -->
+                        <div class="mt-4">
+                            <div class="mb-1.5 flex items-center justify-between text-xs">
+                                <span class="text-slate-300">八面鏡轉速頻率 f</span>
+                                <span id="mich-freq-val" class="font-mono text-sm font-bold text-emerald-300">529.3 Hz</span>
+                            </div>
+                            <input id="mich-freq-slider" type="range" min="0" max="700" step="0.1" value="529.3" class="emerald-slider w-full" oninput="setMichelsonFreq(this.value)">
+
+                            <!-- 微調按鈕（方便手機操作） -->
+                            <div class="mt-2 grid grid-cols-4 gap-1.5">
+                                <button onclick="nudgeMichelsonFreq(-10)" class="rounded-lg border border-slate-700 bg-slate-800 py-1.5 font-mono text-xs text-slate-200 hover:bg-slate-700">-10</button>
+                                <button onclick="nudgeMichelsonFreq(-0.5)" class="rounded-lg border border-slate-700 bg-slate-800 py-1.5 font-mono text-xs text-slate-200 hover:bg-slate-700">-0.5</button>
+                                <button onclick="nudgeMichelsonFreq(0.5)" class="rounded-lg border border-slate-700 bg-slate-800 py-1.5 font-mono text-xs text-slate-200 hover:bg-slate-700">+0.5</button>
+                                <button onclick="nudgeMichelsonFreq(10)" class="rounded-lg border border-slate-700 bg-slate-800 py-1.5 font-mono text-xs text-slate-200 hover:bg-slate-700">+10</button>
+                            </div>
+
+                            <!-- 快捷預設按鈕 -->
+                            <div class="mt-2 grid grid-cols-3 gap-1.5">
+                                <button onclick="setMichelsonFreq(0)" class="rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-slate-700">靜止基準 (0 Hz)</button>
+                                <button onclick="setMichelsonFreq(360)" class="rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-slate-700">失準狀態 (360)</button>
+                                <button onclick="setMichelsonFreq(529.3)" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25">共振鎖定 (529.3)</button>
                             </div>
                         </div>
 
-                        <div id="mich-status-text" class="text-center font-bold text-sm text-cyan-300 mb-4">
-                            視野狀況：光點完美對準十字中心
-                        </div>
-
-                        <div class="space-y-2 text-xs bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-mono">
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">山頭距離 ($L$):</span>
-                                <span class="text-slate-200">35.37 km (往返 $2L = 70.74\text{ km}$)</span>
+                        <!-- 即時公式與結果卡 -->
+                        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/80 p-3 font-mono text-xs">
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">兩山距離 L (威爾遜↔聖安東尼奧)</span>
+                                <span class="font-bold text-slate-200">35.40 km</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">八面鏡相鄰角:</span>
-                                <span class="text-slate-200">$45^\circ = \frac{1}{8}\text{ 圈}$</span>
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">光往返期間鏡面轉角 Δθ</span>
+                                <span id="mich-rot-deg" class="font-bold text-amber-300">45.00°</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">關鍵頻率公式:</span>
-                                <span class="text-cyan-400 font-bold">$f = \frac{c}{16L}$</span>
+                            <div class="flex justify-between py-1 border-b border-slate-800/80">
+                                <span class="text-slate-400">目鏡對準狀態</span>
+                                <span id="mich-align-status" class="font-bold text-emerald-400">對準準心！(1/8 圈)</span>
                             </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-400">目標關鍵轉速:</span>
-                                <span class="text-yellow-400 font-bold">528 Hz (約 31,680 RPM)</span>
+                            <div class="flex justify-between pt-1.5">
+                                <span class="text-slate-400">公式推算 c = 16·L·f</span>
+                                <span id="mich-calc-c" class="font-bold text-emerald-300">299,796 km/s</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-300">
-                        💎 <strong class="text-cyan-400">精準光路說明：</strong><br>
-                        1. 正上方光源垂直向下射向八面鏡**上端鏡面**，反射為水平右射。<br>
-                        2. 光束抵達 35.37km 外**角反射器**，兩次 $90^\circ$ 反射平行向下平移後折回。<br>
-                        3. 返航光束打在八面鏡**下端鏡面**，反射**垂直向下**進入正下方的望遠鏡。
+                    <!-- 原理說明 -->
+                    <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        <h4 class="mb-2 font-bold text-white">精密光學巔峰 (1926)</h4>
+                        <p class="mb-2">邁可森將高速旋轉的精密八面鏡架設在威爾遜山，35.4 公里外的聖安東尼奧山架設反射鏡。光束由<strong class="text-amber-300">鏡面 1</strong> 反射出山谷，往返耗時 <span class="font-mono text-emerald-300">t = 2L/c</span>。</p>
+                        <p class="text-slate-400">唯有當轉速精準調校至 <span class="font-mono text-emerald-300">529.3 Hz</span>（每秒 529.3 轉），光束返回瞬間，八面鏡剛好轉過 <strong class="text-sky-300">1/8 圈 (45°)</strong>，由相鄰的<strong class="text-sky-300">鏡面 2</strong> 精準接替鏡面 3 的位置，將光束筆直射入望遠鏡準心，由此求得 <span class="font-mono text-white">c = 16Lf ≈ 299,796 km/s</span>！</p>
                     </div>
                 </div>
-            </div>
 
-            <!-- 高中物理講義與推導 -->
-            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5">
-                <h3 class="font-bold text-cyan-400 text-lg mb-2 flex items-center gap-2">
-                    📚 邁克爾遜八面鏡法：精準公式推導與原理
-                </h3>
-                <div class="text-sm text-slate-300 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-cyan-300 mb-1">1. 關鍵轉速公式推導 ($f = \frac{c}{16L}$)</p>
-                        <p>八面鏡相鄰兩鏡面夾角為 $\theta = \frac{360^\circ}{8} = 45^\circ = \frac{\pi}{4}\text{ rad}$。</p>
-                        <p class="mt-2 font-mono text-cyan-300">光往返 35.37km 時間為 $t = \frac{2L}{c}$。<br>
-                        八面鏡轉過 $1/8$ 圈時間為 $t = \frac{1}{8f}$。<br>
-                        令兩時間相等：$\frac{2L}{c} = \frac{1}{8f} \implies f = \frac{c}{16L}$</p>
-                    </div>
-                    <div class="bg-slate-900/50 p-3.5 rounded-xl border border-slate-800">
-                        <p class="font-semibold text-yellow-300 mb-1">2. 角度偏轉與高靈敏度</p>
-                        <p>若八面鏡轉速不符合 $f = \frac{c}{16L}$，當光折回時，接收鏡面角度偏差 $\Delta \theta$。根據平面鏡反射定律，**反射光線將產生 $2\Delta\theta$ 的倍角偏轉**。</p>
-                        <p class="mt-2 text-slate-400">這使得觀測者只要看望遠鏡中光點是否偏離十字準星，就能極度精準地鎖定轉速 $f$，從而計算出高精度的光速！</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
+            </aside>
+        </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-cyber-card border-t border-cyber-border py-4 px-6 text-center text-xs text-slate-500 mt-auto">
-        國中/高中物理教學互動系統 · 光速測量歷史與原理
+    <!-- 頁尾 -->
+    <footer class="mt-8 border-t border-slate-800/70 py-5 text-center text-xs text-slate-500">
+        <p>光速測量發展史互動教學動畫 ｜ 物理光學與天文觀測視覺化模擬</p>
     </footer>
 
-    <!-- JavaScript 邏輯與 Canvas 繪圖引擎 -->
     <script>
-        const C_REAL = 299792.458; // 光速 km/s
+        /**
+         * ============================================================================
+         * 光速測量發展史互動模擬引擎 (Galileo 1638 / Rømer 1676 / Michelson 1926)
+         * ============================================================================
+         */
 
-        let currentTab = 1;
-        function switchTab(tabIndex) {
-            currentTab = tabIndex;
-            document.querySelectorAll('.tab-content').forEach((el, idx) => {
-                if (idx + 1 === tabIndex) {
-                    el.classList.remove('hidden');
-                    el.classList.add('flex');
-                } else {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex');
-                }
-            });
+        // 物理常數
+        const C_KM_S = 299792.458; // 真空光速 (km/s)
 
-            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-                if (idx + 1 === tabIndex) {
-                    btn.className = "tab-btn px-3 py-2 rounded-lg transition-all flex items-center gap-2 bg-blue-600 text-white shadow-md";
-                } else {
-                    btn.className = "tab-btn px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800";
-                }
-            });
-            resizeAllCanvases();
+        // 全域狀態管理
+        const state = {
+            activeExp: 'galileo', // 'galileo' | 'romer' | 'michelson'
+            canvas: null,
+            ctx: null,
+            width: 0,
+            height: 0,
+            dpr: 1,
+            lastTime: 0,
+            stars: [], // 背景星空粒子
+            toastTimer: null,
+
+            // 1. 伽利略實驗狀態
+            galileo: {
+                distanceKm: 1.5,      // 山頭距離 (km)
+                reactionTime: 0.25,   // 單人反應時間 (s)
+                phase: 'idle',        // 'idle' | 'light_ab' | 'react_b' | 'light_ba' | 'react_a' | 'done'
+                phaseProgress: 0,     // 當前階段進度 0..1
+                elapsedSimTime: 0,    // 真實計時累計 (s)
+                aShutterOpen: false,
+                bShutterOpen: false
+            },
+
+            // 2. 羅默實驗狀態
+            romer: {
+                playing: true,
+                finiteLight: true,    // true: 光速有限, false: 光速無限
+                earthAngle: 0,        // 0 rad = 近木點 L1 (右側對齊木星), PI = 遠木點 L2
+                ioAngle: 0,           // 木衛一公轉角
+                ioWasInShadow: false,
+                pulses: [],           // 由木衛一出蝕發出的光波封包 { x, y, vx, vy, emitAngle, arrived }
+                draggingEarth: false,
+                simTime: 0
+            },
+
+            // 3. 邁可森實驗狀態
+            michelson: {
+                mode: 'pulse',        // 'pulse' | 'continuous'
+                distanceKm: 35.4,     // 威爾遜山到聖安東尼奧山距離 (km)
+                targetFreq: 529.3,    // 第一共振頻率 f0 = c / (16 * L) ≈ 529.3 Hz
+                freq: 529.3,          // 當前轉速頻率 (Hz)
+                mirrorAngle: 0,       // 連續模式下的旋轉角度 (rad)
+                // 單脈衝慢動作狀態
+                pulseActive: false,
+                pulseProgress: 0,     // 0..1.35 (0~0.5去程, 0.5~1.0回程, 1.0~1.35射向望遠鏡)
+                pulseStartAngle: 0,
+                hitFlash: 0,          // 遠方鏡面閃光強度
+                wasAligned: true
+            }
+        };
+
+        /**
+         * 顯示畫面底部非阻斷式浮動提示（取代 alert）
+         */
+        function showToast(msg, tone = 'emerald') {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-xl border px-4 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 sm:text-sm opacity-100 translate-y-0 ${
+                tone === 'amber'
+                    ? 'border-amber-400/50 bg-slate-950/90 text-amber-300'
+                    : tone === 'sky'
+                    ? 'border-sky-400/50 bg-slate-950/90 text-sky-300'
+                    : 'border-emerald-400/50 bg-slate-950/90 text-emerald-300'
+            }`;
+            clearTimeout(state.toastTimer);
+            state.toastTimer = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
         }
 
-        function resizeAllCanvases() {
-            const canvases = ['canvas-tab1', 'canvas-tab2', 'canvas-tab3', 'canvas-tab4'];
-            canvases.forEach(id => {
-                const cvs = document.getElementById(id);
-                if (cvs && cvs.parentElement) {
-                    const rect = cvs.parentElement.getBoundingClientRect();
-                    cvs.width = rect.width;
-                    cvs.height = rect.height;
+        /**
+         * 初始化隨機星空背景
+         */
+        function initStars() {
+            state.stars = [];
+            for (let i = 0; i < 90; i++) {
+                state.stars.push({
+                    rx: Math.random(),
+                    ry: Math.random(),
+                    size: Math.random() * 1.6 + 0.4,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 1.5 + 0.5
+                });
+            }
+        }
+
+        /**
+         * 響應式重設 Canvas 尺寸與高 DPI 縮放
+         */
+        function resizeCanvas() {
+            try {
+                const wrapper = document.getElementById('canvas-wrapper');
+                if (!wrapper || !state.canvas) return;
+                const rect = wrapper.getBoundingClientRect();
+                state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+                state.width = Math.max(300, rect.width);
+                state.height = Math.max(260, rect.height);
+                state.canvas.width = Math.floor(state.width * state.dpr);
+                state.canvas.height = Math.floor(state.height * state.dpr);
+                state.ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+            } catch (err) {
+                console.error('Canvas 調整尺寸發生錯誤:', err);
+            }
+        }
+
+        /**
+         * 切換目前教學實驗
+         */
+        function switchExperiment(expName) {
+            state.activeExp = expName;
+
+            // 更新頁籤高亮狀態
+            const tabs = {
+                galileo: { btn: 'tab-galileo', activeClass: 'bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/50 shadow' },
+                romer: { btn: 'tab-romer', activeClass: 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/50 shadow' },
+                michelson: { btn: 'tab-michelson', activeClass: 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/50 shadow' }
+            };
+
+            Object.keys(tabs).forEach(key => {
+                const btn = document.getElementById(tabs[key].btn);
+                const panel = document.getElementById(`panel-${key}`);
+                if (!btn || !panel) return;
+                if (key === expName) {
+                    btn.className = `exp-tab flex flex-col items-center justify-center rounded-lg px-2.5 py-2 text-xs font-bold transition-all sm:flex-row sm:gap-2 sm:px-4 sm:text-sm ${tabs[key].activeClass}`;
+                    panel.classList.remove('hidden');
+                    panel.classList.add('flex');
+                } else {
+                    btn.className = 'exp-tab flex flex-col items-center justify-center rounded-lg px-2.5 py-2 text-xs font-medium text-slate-400 transition-all hover:bg-slate-800/70 hover:text-slate-200 sm:flex-row sm:gap-2 sm:px-4 sm:text-sm';
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
                 }
             });
-        }
-        window.addEventListener('resize', resizeAllCanvases);
 
-        // =========================================================================
-        // TAB 1: 伽利略山頭燈籠實驗
-        // =========================================================================
-        let galileoState = 'IDLE'; 
-        let galileoProgress = 0;
-        let galileoDist = 2.5; 
-        let galileoReact = 0.20; 
+            // 更新 HUD 標題與觀察提示
+            const hudDot = document.getElementById('hud-dot');
+            const hudTitle = document.getElementById('hud-title');
+            const hudBadge = document.getElementById('hud-badge');
+            const hudTip = document.getElementById('hud-tip');
+
+            if (expName === 'galileo') {
+                hudDot.className = 'h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]';
+                hudTitle.textContent = '伽利略山頂提燈實驗 (1638)';
+                hudBadge.textContent = '距離 ' + formatDistance(state.galileo.distanceKm);
+                hudBadge.className = 'rounded-full bg-slate-800/90 px-3 py-1 font-mono text-xs font-semibold text-amber-300 ring-1 ring-slate-700';
+                hudTip.textContent = '點擊「揭開提燈發光」，並嘗試切換至「地月距離」體會人類反應時間與光速的尺度差異。';
+                updateGalileoUI();
+            } else if (expName === 'romer') {
+                hudDot.className = 'h-2.5 w-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]';
+                hudTitle.textContent = '羅默木衛一 (Io) 星蝕觀測 (1676)';
+                hudBadge.textContent = '天文尺度測速';
+                hudBadge.className = 'rounded-full bg-slate-800/90 px-3 py-1 font-mono text-xs font-semibold text-sky-300 ring-1 ring-slate-700';
+                hudTip.textContent = '觀察木衛一每次「走出木星陰影」時發出的藍色光波；拖曳地球公轉位置，對照右側延遲曲線！';
+                updateRomerUI();
+            } else if (expName === 'michelson') {
+                hudDot.className = 'h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]';
+                hudTitle.textContent = '邁可森旋轉八面鏡法 (1926)';
+                hudBadge.textContent = '精密共振對準';
+                hudBadge.className = 'rounded-full bg-slate-800/90 px-3 py-1 font-mono text-xs font-semibold text-emerald-300 ring-1 ring-slate-700';
+                hudTip.textContent = '先用「單脈衝慢動作」看懂 1/8 圈同步原理，再切到「連續光束」親手微調轉速對準目鏡十字準心！';
+                updateMichelsonUI();
+                if (state.michelson.mode === 'pulse' && !state.michelson.pulseActive) {
+                    fireMichelsonPulse();
+                }
+            }
+        }
+
+        function formatDistance(km) {
+            if (km >= 10000) return (km / 10000).toFixed(2) + ' 萬 km';
+            return km + ' km';
+        }
+
+        // ============================================================================
+        // 1. 伽利略山頂提燈實驗邏輯與繪圖
+        // ============================================================================
+
+        function setGalileoDistance(km) {
+            state.galileo.distanceKm = km;
+            resetGalileoExperiment();
+
+            // 更新距離按鈕樣式
+            [1.5, 400, 384400].forEach(val => {
+                const btn = document.getElementById(`gal-dist-${val}`);
+                if (!btn) return;
+                if (val === km) {
+                    btn.className = 'gal-dist-btn rounded-lg border border-amber-400/70 bg-amber-500/20 px-2 py-2 text-xs font-bold text-amber-200 transition';
+                } else {
+                    btn.className = 'gal-dist-btn rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800';
+                }
+            });
+
+            if (state.activeExp === 'galileo') {
+                document.getElementById('hud-badge').textContent = '距離 ' + formatDistance(km);
+            }
+            updateGalileoUI();
+        }
 
         function updateGalileoParams() {
-            galileoDist = parseFloat(document.getElementById('galileo-dist').value);
-            galileoReact = parseFloat(document.getElementById('galileo-react').value);
-            document.getElementById('galileo-dist-val').innerText = galileoDist.toFixed(1) + ' km';
-            document.getElementById('galileo-react-val').innerText = galileoReact.toFixed(2) + ' 秒';
-
-            const lightTime = (galileoDist * 2) / C_REAL;
-            const totalTime = lightTime + galileoReact;
-
-            document.getElementById('galileo-light-time').innerText = lightTime.toFixed(7) + ' 秒';
-            document.getElementById('galileo-reaction-time').innerText = galileoReact.toFixed(7) + ' 秒';
-            document.getElementById('galileo-total-time').innerText = totalTime.toFixed(7) + ' 秒';
+            const slider = document.getElementById('gal-react-slider');
+            state.galileo.reactionTime = parseFloat(slider.value);
+            document.getElementById('gal-react-val').textContent = state.galileo.reactionTime.toFixed(2) + ' s';
+            updateGalileoUI();
         }
 
-        function startGalileoExp() {
-            if (galileoState !== 'IDLE' && galileoState !== 'DONE') return;
-            galileoState = 'LIGHT_A_TO_B';
-            galileoProgress = 0;
-            document.getElementById('galileo-status').innerText = '光束高速傳播中 (A ➔ B)...';
-        }
+        function updateGalileoUI() {
+            const g = state.galileo;
+            const lightTime = (2 * g.distanceKm) / C_KM_S; // 往返真實時間 (s)
+            const humanTime = 2 * g.reactionTime;
+            const totalTime = lightTime + humanTime;
+            const errPct = (humanTime / totalTime) * 100;
 
-        function drawGalileo(ctx, w, h) {
-            ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#030712'; ctx.fillRect(0, 0, w, h);
-
-            // 山頭
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath();
-            ctx.moveTo(0, h); ctx.lineTo(0, h * 0.7);
-            ctx.quadraticCurveTo(w * 0.2, h * 0.55, w * 0.35, h * 0.75);
-            ctx.quadraticCurveTo(w * 0.6, h * 0.9, w * 0.8, h * 0.6);
-            ctx.lineTo(w, h * 0.6); ctx.lineTo(w, h);
-            ctx.fill();
-
-            const posA = { x: w * 0.15, y: h * 0.62 };
-            const posB = { x: w * 0.82, y: h * 0.60 };
-
-            // 畫人物簡影
-            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(posA.x - 12, posA.y - 25, 6, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(posB.x + 12, posB.y - 25, 6, 0, Math.PI * 2); ctx.stroke();
-
-            // 燈籠
-            const lanternAOpen = galileoState !== 'IDLE';
-            ctx.fillStyle = lanternAOpen ? '#fae842' : '#475569';
-            ctx.fillRect(posA.x - 4, posA.y - 20, 8, 12);
-
-            const lanternBOpen = (galileoState === 'LIGHT_B_TO_A' || galileoState === 'DONE');
-            ctx.fillStyle = lanternBOpen ? '#fae842' : '#475569';
-            ctx.fillRect(posB.x - 4, posB.y - 20, 8, 12);
-
-            if (galileoState === 'LIGHT_A_TO_B') {
-                galileoProgress += 0.06;
-                let curX = posA.x + (posB.x - posA.x) * galileoProgress;
-                ctx.strokeStyle = '#fae842'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(posA.x, posA.y - 14); ctx.lineTo(curX, posB.y - 14); ctx.stroke();
-                if (galileoProgress >= 1) {
-                    galileoState = 'ASSISTANT_REACTING';
-                    galileoProgress = 0;
-                    document.getElementById('galileo-status').innerText = '光抵達！助手神經反應處理中...';
-                }
-            } else if (galileoState === 'ASSISTANT_REACTING') {
-                galileoProgress += 0.02 / (galileoReact * 2);
-                ctx.fillStyle = '#ef4444'; ctx.fillRect(posB.x - 15, posB.y - 40, 30, 5);
-                ctx.fillStyle = '#22c55e'; ctx.fillRect(posB.x - 15, posB.y - 40, 30 * Math.min(1, galileoProgress), 5);
-                if (galileoProgress >= 1) {
-                    galileoState = 'LIGHT_B_TO_A';
-                    galileoProgress = 0;
-                    document.getElementById('galileo-status').innerText = '助手開啟燈籠 B，光束返航 (B ➔ A)...';
-                }
-            } else if (galileoState === 'LIGHT_B_TO_A') {
-                galileoProgress += 0.06;
-                let curX = posB.x + (posA.x - posB.x) * galileoProgress;
-                ctx.strokeStyle = '#fae842'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(posB.x, posB.y - 14); ctx.lineTo(curX, posA.y - 14); ctx.stroke();
-                if (galileoProgress >= 1) {
-                    galileoState = 'DONE';
-                    document.getElementById('galileo-status').innerText = '測量結束！總耗時幾乎全部為生理反應時間誤差。';
-                }
+            const lightEl = document.getElementById('gal-light-time');
+            if (lightTime < 0.001) {
+                lightEl.textContent = `${(lightTime * 1e6).toFixed(1)} μs (${lightTime.toFixed(6)} s)`;
+            } else if (lightTime < 0.1) {
+                lightEl.textContent = `${(lightTime * 1e3).toFixed(2)} ms (${lightTime.toFixed(4)} s)`;
+            } else {
+                lightEl.textContent = `${lightTime.toFixed(2)} s`;
             }
 
-            ctx.fillStyle = '#cbd5e1'; ctx.font = '12px Noto Sans TC';
-            ctx.fillText('山頭 A (伽利略)', posA.x - 30, posA.y + 20);
-            ctx.fillText('山頭 B (助手)', posB.x - 20, posB.y + 20);
+            document.getElementById('gal-human-time').textContent = `${humanTime.toFixed(2)} s`;
+            document.getElementById('gal-error-ratio').textContent = `${errPct.toFixed(errPct > 99.9 ? 3 : 1)}%`;
         }
 
-        // =========================================================================
-        // TAB 2: 羅默木衛一食實驗
-        // =========================================================================
-        let earthPos = 'A'; 
-        let romerAnimPlaying = true;
-        let ioAngle = 0;
-
-        function setEarthPos(pos) {
-            earthPos = pos;
-            document.getElementById('btn-pos-a').className = pos === 'A' ? 
-                "px-4 py-2 rounded-xl text-xs font-bold transition bg-cyan-600 text-white shadow-md" : 
-                "px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700";
-            document.getElementById('btn-pos-b').className = pos === 'B' ? 
-                "px-4 py-2 rounded-xl text-xs font-bold transition bg-cyan-600 text-white shadow-md" : 
-                "px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700";
+        function startGalileoExperiment() {
+            const g = state.galileo;
+            g.phase = 'light_ab';
+            g.phaseProgress = 0;
+            g.elapsedSimTime = 0;
+            g.aShutterOpen = true;
+            g.bShutterOpen = false;
+            document.getElementById('hud-badge').textContent = '光束飛向山頭 B...';
         }
 
-        function toggleRomeroAnim() { romerAnimPlaying = !romerAnimPlaying; }
+        function resetGalileoExperiment() {
+            const g = state.galileo;
+            g.phase = 'idle';
+            g.phaseProgress = 0;
+            g.elapsedSimTime = 0;
+            g.aShutterOpen = false;
+            g.bShutterOpen = false;
+            if (state.activeExp === 'galileo') {
+                document.getElementById('hud-badge').textContent = '距離 ' + formatDistance(g.distanceKm);
+            }
+        }
 
-        function drawRomer(ctx, w, h) {
-            ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#030712'; ctx.fillRect(0, 0, w, h);
+        function updateGalileo(dt) {
+            const g = state.galileo;
+            if (g.phase === 'idle' || g.phase === 'done') return;
 
-            const cx = w * 0.35, cy = h * 0.5;
-            const rEarth = w * 0.18, rJup = w * 0.42;
+            // 為了視覺化教學，將極短的光程時間映射為肉眼可見的動畫時長，但地月距離則忠實呈現緩慢飛行
+            const realOneWay = g.distanceKm / C_KM_S;
+            const visualLightDuration = g.distanceKm >= 100000 ? realOneWay : (g.distanceKm >= 100 ? 0.45 : 0.22);
+            const visualReactDuration = Math.max(0.45, g.reactionTime * 2.2);
 
-            // 軌道
-            ctx.strokeStyle = '#334155'; ctx.setLineDash([4, 4]);
-            ctx.beginPath(); ctx.arc(cx, cy, rEarth, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(cx, cy, rJup, 0, Math.PI * 2); ctx.stroke();
+            if (g.phase === 'light_ab') {
+                g.phaseProgress += dt / visualLightDuration;
+                g.elapsedSimTime = Math.min(1, g.phaseProgress) * realOneWay;
+                if (g.phaseProgress >= 1) {
+                    g.phase = 'react_b';
+                    g.phaseProgress = 0;
+                    document.getElementById('hud-badge').textContent = '助手看見光！反應中...';
+                }
+            } else if (g.phase === 'react_b') {
+                g.phaseProgress += dt / visualReactDuration;
+                g.elapsedSimTime = realOneWay + Math.min(1, g.phaseProgress) * g.reactionTime;
+                if (g.phaseProgress >= 1) {
+                    g.phase = 'light_ba';
+                    g.phaseProgress = 0;
+                    g.bShutterOpen = true;
+                    document.getElementById('hud-badge').textContent = '助手開燈！回光飛向伽利略...';
+                }
+            } else if (g.phase === 'light_ba') {
+                g.phaseProgress += dt / visualLightDuration;
+                g.elapsedSimTime = realOneWay + g.reactionTime + Math.min(1, g.phaseProgress) * realOneWay;
+                if (g.phaseProgress >= 1) {
+                    g.phase = 'react_a';
+                    g.phaseProgress = 0;
+                    document.getElementById('hud-badge').textContent = '伽利略看見回光！停錶反應中...';
+                }
+            } else if (g.phase === 'react_a') {
+                g.phaseProgress += dt / visualReactDuration;
+                g.elapsedSimTime = 2 * realOneWay + g.reactionTime + Math.min(1, g.phaseProgress) * g.reactionTime;
+                if (g.phaseProgress >= 1) {
+                    g.phase = 'done';
+                    g.phaseProgress = 1;
+                    if (g.distanceKm < 1000) {
+                        document.getElementById('hud-badge').textContent = '完成：光速完全被反應誤差淹沒！';
+                        showToast('光線往返僅需微秒級，人類反應誤差高達 99.9% 以上！', 'amber');
+                    } else {
+                        document.getElementById('hud-badge').textContent = '完成：地月距離下已能明顯察覺光延遲！';
+                        showToast('在 38.4 萬公里尺度下，光往返需 2.56 秒，肉眼終於能分辨延遲！', 'emerald');
+                    }
+                }
+            }
+        }
+
+        function drawGalileo(ctx, w, h, now) {
+            const g = state.galileo;
+
+            // 夜空漸層背景
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+            skyGrad.addColorStop(0, '#020617');
+            skyGrad.addColorStop(0.65, '#0f172a');
+            skyGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            drawStars(ctx, w, h * 0.72, now);
+
+            // 若選擇地月距離，於天空繪製淡淡的地球與月球意象
+            const isMoonMode = g.distanceKm >= 100000;
+
+            // 兩座山頭座標
+            const hillAX = w * 0.17;
+            const hillBX = w * 0.83;
+            const peakY = h * 0.64;
+
+            // 遠方山脈剪影
+            ctx.fillStyle = '#0b1120';
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(0, h * 0.75);
+            ctx.quadraticCurveTo(w * 0.35, h * 0.66, w * 0.5, h * 0.78);
+            ctx.quadraticCurveTo(w * 0.72, h * 0.68, w, h * 0.74);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // 前景雙山丘（山頭 A 與 山頭 B）
+            const drawHill = (cx, label, sub) => {
+                const grad = ctx.createLinearGradient(cx, peakY, cx, h);
+                grad.addColorStop(0, isMoonMode && cx > w * 0.5 ? '#334155' : '#1e293b');
+                grad.addColorStop(1, '#020617');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(cx - w * 0.28, h);
+                ctx.quadraticCurveTo(cx - w * 0.1, peakY - 12, cx, peakY);
+                ctx.quadraticCurveTo(cx + w * 0.1, peakY - 12, cx + w * 0.28, h);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // 山頭標籤
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, cx, h - 32);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px "Noto Sans TC", sans-serif';
+                ctx.fillText(sub, cx, h - 14);
+            };
+
+            drawHill(hillAX, '伽利略 (觀測點 A)', isMoonMode ? '地球觀測站' : '佛羅倫斯山丘 A');
+            drawHill(hillBX, '助手 (觀測點 B)', isMoonMode ? '月球反射站' : '佛羅倫斯山丘 B');
+
+            // 距離標示線
+            const distY = h * 0.80;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(hillAX + 28, distY);
+            ctx.lineTo(hillBX - 28, distY);
+            ctx.stroke();
             ctx.setLineDash([]);
 
-            // 太陽
-            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
-
-            // 地球 A/B
-            const eA = { x: cx + rEarth, y: cy };
-            const eB = { x: cx - rEarth, y: cy };
-            const curE = earthPos === 'A' ? eA : eB;
-
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath(); ctx.arc(curE.x, curE.y, 8, 0, Math.PI * 2); ctx.fill();
-
-            ctx.fillStyle = earthPos === 'A' ? '#38bdf8' : '#64748b';
-            ctx.fillText('地球 A (近)', eA.x - 20, eA.y + 20);
-            ctx.fillStyle = earthPos === 'B' ? '#38bdf8' : '#64748b';
-            ctx.fillText('地球 B (遠)', eB.x - 20, eB.y + 20);
-
-            // 木星
-            const jPos = { x: cx + rJup, y: cy };
-            ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(jPos.x, jPos.y, 18, 0, Math.PI * 2); ctx.fill();
-
-            // 木星陰影錐
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-            ctx.beginPath();
-            ctx.moveTo(jPos.x, jPos.y - 18);
-            ctx.lineTo(w, jPos.y - 30); ctx.lineTo(w, jPos.y + 30);
-            ctx.lineTo(jPos.x, jPos.y + 18);
+            ctx.fillStyle = '#0f172a';
+            const distLabel = `距離 d = ${formatDistance(g.distanceKm)}`;
+            ctx.font = 'bold 12px "JetBrains Mono", "Noto Sans TC", monospace';
+            const textW = ctx.measureText(distLabel).width + 20;
+            roundRect(ctx, w / 2 - textW / 2, distY - 13, textW, 26, 8);
             ctx.fill();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+            ctx.stroke();
+            ctx.fillStyle = '#fde68a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(distLabel, w / 2, distY);
+            ctx.restore();
 
-            // 木衛一
-            if (romerAnimPlaying) ioAngle += 0.025;
-            const ioR = 34;
-            const ioX = jPos.x + Math.cos(ioAngle) * ioR;
-            const ioY = jPos.y + Math.sin(ioAngle) * ioR;
-            const inShadow = (ioX > jPos.x && Math.abs(ioY - jPos.y) < 18);
+            // 繪製觀測者與遮光提燈
+            const lanternAY = peakY - 38;
+            const lanternBY = peakY - 38;
+            const lanternAX = hillAX + 18;
+            const lanternBX = hillBX - 18;
 
-            ctx.fillStyle = inShadow ? '#475569' : '#fde047';
-            ctx.beginPath(); ctx.arc(ioX, ioY, 4, 0, Math.PI * 2); ctx.fill();
+            drawObserverWithLantern(ctx, hillAX, peakY, lanternAX, lanternAY, g.aShutterOpen, 1);
+            drawObserverWithLantern(ctx, hillBX, peakY, lanternBX, lanternBY, g.bShutterOpen, -1);
 
-            if (!inShadow) {
-                ctx.strokeStyle = 'rgba(250, 232, 66, 0.4)'; ctx.lineWidth = 1.5;
-                ctx.beginPath(); ctx.moveTo(ioX, ioY); ctx.lineTo(curE.x, curE.y); ctx.stroke();
-            }
-        }
-
-        // =========================================================================
-        // TAB 3: 菲佐齒輪法實驗 (完全依據使用者修正幾何)
-        // =========================================================================
-        let fizeauRPM = 0;
-        let fizeauSlowMo = false;
-        let fizeauGearAngle = 0;
-        let fizeauPulses = [];
-
-        function updateFizeauRPM() {
-            fizeauRPM = parseInt(document.getElementById('fizeau-rpm').value);
-            document.getElementById('fizeau-rpm-val').innerText = fizeauRPM + ' RPM';
-            updateFizeauEyepiece();
-        }
-
-        function toggleFizeauSlowMo() {
-            fizeauSlowMo = document.getElementById('fizeau-slowmo').checked;
-            fizeauPulses = [];
-        }
-
-        function setFizeauPreset(rpm) {
-            document.getElementById('fizeau-rpm').value = rpm;
-            updateFizeauRPM();
-        }
-
-        function triggerFizeauPulse() {
-            fizeauPulses.push({ x: 60, stage: 'GO', blocked: false });
-        }
-
-        function updateFizeauEyepiece() {
-            const dot = document.getElementById('fizeau-eyepiece-dot');
-            const statusText = document.getElementById('fizeau-status-text');
-
-            const darkTarget = 724;
-            const phase = (fizeauRPM / darkTarget) * Math.PI;
-            const brightness = Math.pow(Math.cos(phase / 2), 2);
-
-            dot.style.opacity = brightness.toFixed(2);
-            dot.style.transform = `scale(${0.2 + brightness * 0.8})`;
-
-            if (brightness < 0.12) {
-                statusText.innerText = '視野狀況：第一次完全暗點 (光返航打在下一個齒尖！)';
-                statusText.className = 'text-center font-bold text-sm text-red-400 mb-4';
-            } else if (brightness > 0.88) {
-                statusText.innerText = '視野狀況：極為明亮 (光順利穿過缺角)';
-                statusText.className = 'text-center font-bold text-sm text-yellow-300 mb-4';
-            } else {
-                statusText.innerText = '視野狀況：部分光線被齒尖切割遮蔽';
-                statusText.className = 'text-center font-bold text-sm text-amber-400 mb-4';
-            }
-        }
-
-        function drawFizeau(ctx, w, h) {
-            ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#030712'; ctx.fillRect(0, 0, w, h);
-
-            // 幾何座標設定 (依據使用者修正要求)
-            // 1. 左側光源: (60, 110)
-            // 2. 45度半透鏡: (190, 110)
-            // 3. 齒輪: 圓心 (340, 195), 上端缺角/齒隙在 y = 110 (圓心在光線下方)
-            // 4. 遠處平面鏡: (720, 110)
-            // 5. 正下方觀測點/接目鏡: (190, 250) (位於半透鏡正下方)
-
-            const lightSrc = { x: 60, y: 110 };
-            const mirrorPos = { x: 190, y: 110 };
-            const gearCenter = { x: 340, y: 195 };
-            const gearRadius = 85; // 上端正好在 y = 110
-            const distantMirror = { x: 720, y: 110 };
-            const eyepiecePos = { x: 190, y: 250 };
-
-            // 計算亮暗強度 (0 RPM -> 1.0, 724 RPM -> 0.0)
-            const darkTarget = 724;
-            const phase = (fizeauRPM / darkTarget) * Math.PI;
-            const brightness = Math.pow(Math.cos(phase / 2), 2);
-
-            // 繪製背景結構標示與組件
-            // A. 光源 (左側)
-            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(lightSrc.x, lightSrc.y, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#94a3b8'; ctx.font = '11px Noto Sans TC'; ctx.fillText('光源 (左側)', lightSrc.x - 15, lightSrc.y - 15);
-
-            // B. 45度半透鏡 (斜角 \)
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(mirrorPos.x - 14, mirrorPos.y - 14); ctx.lineTo(mirrorPos.x + 14, mirrorPos.y + 14); ctx.stroke();
-            ctx.fillStyle = '#38bdf8'; ctx.fillText('45°半透鏡', mirrorPos.x - 22, mirrorPos.y - 20);
-
-            // C. 遠處 8.63 km 平面鏡
-            ctx.fillStyle = '#64748b'; ctx.fillRect(distantMirror.x, distantMirror.y - 20, 6, 40);
-            ctx.fillStyle = '#cbd5e1'; ctx.fillText('遠處平面鏡 (8.63km)', distantMirror.x - 45, distantMirror.y - 28);
-
-            // D. 正下方觀測點 / 接目鏡
-            ctx.fillStyle = '#3b82f6'; ctx.fillRect(eyepiecePos.x - 12, eyepiecePos.y, 24, 16);
-            ctx.fillStyle = '#60a5fa'; ctx.fillText('觀測點 / 接目鏡', eyepiecePos.x - 35, eyepiecePos.y + 32);
-
-            // E. 旋轉齒輪 (圓心在光束下方，光束穿過齒輪上端缺角)
-            fizeauGearAngle += (fizeauRPM / 60) * 0.05;
-
-            ctx.save();
-            ctx.translate(gearCenter.x, gearCenter.y);
-            ctx.rotate(fizeauGearAngle);
-
-            // 齒輪盤體
-            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(0, 0, gearRadius - 12, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
-
-            // 畫 16 個齒牙與齒隙
-            const numTeeth = 16;
-            ctx.fillStyle = '#94a3b8';
-            for (let i = 0; i < numTeeth; i++) {
-                const angle = (i / numTeeth) * Math.PI * 2;
+            // 繪製去程與回程光脈衝
+            if (g.phase === 'light_ab') {
+                const px = lerp(lanternAX, lanternBX, Math.min(1, g.phaseProgress));
+                drawLightPulse(ctx, lanternAX, lanternAY, px, lanternAY, '#fbbf24', true);
+            } else if (g.phase !== 'idle') {
+                // 淡淡殘留去程路徑線
                 ctx.save();
-                ctx.rotate(angle);
-                ctx.fillRect(-6, -gearRadius, 12, 14);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(lanternAX, lanternAY);
+                ctx.lineTo(lanternBX, lanternBY);
+                ctx.stroke();
                 ctx.restore();
             }
-            ctx.restore();
 
-            // 齒輪圓心標誌與標籤
-            ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(gearCenter.x, gearCenter.y, 4, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#cbd5e1'; ctx.fillText('齒輪圓心 (位在光束下方)', gearCenter.x - 60, gearCenter.y + 20);
-            ctx.fillText('光束穿過上端缺角 ➔', gearCenter.x - 65, lightSrc.y - 12);
-
-            // 光路繪製
-            if (!fizeauSlowMo) {
-                // 1. 去程光線：光源 ➔ 穿過半透鏡 ➔ 穿過齒輪上端 ➔ 達遠處鏡
-                ctx.strokeStyle = 'rgba(250, 232, 66, 0.85)'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(lightSrc.x, lightSrc.y); ctx.lineTo(distantMirror.x, distantMirror.y); ctx.stroke();
-
-                // 2. 返航光線：遠處鏡 ➔ 齒輪上端 (根據轉速決定是否被阻擋) ➔ 半透鏡 ➔ 反射 90度 垂直向下 ➔ 觀測點
-                if (brightness > 0.05) {
-                    // 遠處鏡返航至半透鏡
-                    ctx.strokeStyle = `rgba(250, 232, 66, ${brightness})`;
-                    ctx.beginPath(); ctx.moveTo(distantMirror.x, distantMirror.y); ctx.lineTo(mirrorPos.x, mirrorPos.y); ctx.stroke();
-
-                    // 半透鏡反射 90 度向下至接目鏡
-                    ctx.beginPath(); ctx.moveTo(mirrorPos.x, mirrorPos.y); ctx.lineTo(eyepiecePos.x, eyepiecePos.y); ctx.stroke();
-                } else {
-                    // 完全暗點：光在返航經過齒輪上端時被下一個齒尖擋住
-                    ctx.strokeStyle = 'rgba(250, 232, 66, 0.85)';
-                    ctx.beginPath(); ctx.moveTo(distantMirror.x, distantMirror.y); ctx.lineTo(gearCenter.x, lightSrc.y); ctx.stroke();
-
-                    // 在齒輪交會處標示紅點碰撞
-                    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(gearCenter.x, lightSrc.y, 5, 0, Math.PI * 2); ctx.fill();
-                }
-            } else {
-                // 慢動作脈衝模式
-                if (Math.random() < 0.05) {
-                    fizeauPulses.push({ x: lightSrc.x, stage: 'GO', blocked: false });
-                }
-
-                for (let i = fizeauPulses.length - 1; i >= 0; i--) {
-                    let p = fizeauPulses[i];
-                    if (p.stage === 'GO') {
-                        p.x += 5;
-                        if (p.x >= distantMirror.x) p.stage = 'RETURN';
-                    } else if (p.stage === 'RETURN') {
-                        p.x -= 5;
-                        if (p.x <= gearCenter.x && !p.checked) {
-                            p.checked = true;
-                            if (Math.random() > brightness) p.blocked = true;
-                        }
-                        if (p.x <= mirrorPos.x) p.stage = 'DOWN';
-                    }
-
-                    if (!p.blocked) {
-                        ctx.fillStyle = '#fae842';
-                        let drawX = p.x, drawY = lightSrc.y;
-                        if (p.stage === 'DOWN') {
-                            drawX = mirrorPos.x;
-                            drawY = mirrorPos.y + (mirrorPos.x - p.x);
-                        }
-                        ctx.beginPath(); ctx.arc(drawX, drawY, 3.5, 0, Math.PI * 2); ctx.fill();
-                        if (drawY >= eyepiecePos.y) fizeauPulses.splice(i, 1);
-                    } else if (p.x <= gearCenter.x) {
-                        ctx.fillStyle = '#ef4444';
-                        ctx.beginPath(); ctx.arc(gearCenter.x, lightSrc.y, 4, 0, Math.PI * 2); ctx.fill();
-                        fizeauPulses.splice(i, 1);
-                    }
-                }
-            }
-        }
-
-        // =========================================================================
-        // TAB 4: 邁克爾遜八面鏡法 (完全依據使用者修正幾何)
-        // =========================================================================
-        let michHZ = 0;
-        let michSlowMo = false;
-        let michOctagonAngle = 0;
-        let michPulses = [];
-
-        function updateMichHZ() {
-            michHZ = parseInt(document.getElementById('mich-hz').value);
-            document.getElementById('mich-hz-val').innerText = michHZ + ' Hz';
-            updateMichEyepiece();
-        }
-
-        function toggleMichSlowMo() {
-            michSlowMo = document.getElementById('mich-slowmo').checked;
-            michPulses = [];
-        }
-
-        function setMichPreset(hz) {
-            document.getElementById('mich-hz').value = hz;
-            updateMichHZ();
-        }
-
-        function triggerMichPulse() {
-            michPulses.push({ pos: 30, stage: 'DOWN_1' });
-        }
-
-        function updateMichEyepiece() {
-            const dot = document.getElementById('mich-eyepiece-dot');
-            const statusText = document.getElementById('mich-status-text');
-
-            const targetHZ = 528;
-            const diff = Math.abs(michHZ - targetHZ);
-
-            let offsetX = 0;
-            let opacity = 1.0;
-
-            if (michHZ === 0) {
-                offsetX = 0; opacity = 1.0;
-                statusText.innerText = '視野狀況：靜止狀態，對準十字中心';
-                statusText.className = 'text-center font-bold text-sm text-cyan-300 mb-4';
-            } else if (diff < 12) {
-                offsetX = (michHZ - targetHZ) * 1.5;
-                opacity = 1.0;
-                statusText.innerText = '視野狀況：轉速精準！光點完美重合十字準星 ⭐';
-                statusText.className = 'text-center font-bold text-sm text-cyan-300 mb-4';
-            } else {
-                offsetX = (michHZ - targetHZ) * 1.5;
-                if (Math.abs(offsetX) > 50) opacity = 0.1;
-                statusText.innerText = '視野狀況：反射角度偏移！光點脫離中心準星';
-                statusText.className = 'text-center font-bold text-sm text-red-400 mb-4';
+            if (g.phase === 'light_ba') {
+                const px = lerp(lanternBX, lanternAX, Math.min(1, g.phaseProgress));
+                drawLightPulse(ctx, lanternBX, lanternBY + 12, px, lanternAY + 12, '#38bdf8', true);
+            } else if (g.phase === 'react_a' || g.phase === 'done') {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(lanternBX, lanternBY + 12);
+                ctx.lineTo(lanternAX, lanternAY + 12);
+                ctx.stroke();
+                ctx.restore();
             }
 
-            dot.style.transform = `translateX(${offsetX}px)`;
-            dot.style.opacity = opacity;
+            // 反應時間進度氣泡
+            if (g.phase === 'react_b') {
+                drawReactionMeter(ctx, hillBX, peakY - 88, g.phaseProgress, '助手反應中...');
+            }
+            if (g.phase === 'react_a') {
+                drawReactionMeter(ctx, hillAX, peakY - 88, g.phaseProgress, '伽利略停錶反應...');
+            }
+
+            // 頂部即時對比儀表板：光線飛行時間 vs 人類反應時間
+            drawGalileoComparisonCard(ctx, w, h);
         }
 
-        function drawMich(ctx, w, h) {
-            ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#030712'; ctx.fillRect(0, 0, w, h);
-
-            // 幾何座標設定 (依據使用者修正要求)
-            // 1. 光源：位在八面鏡正上方 (220, 30)，垂直向下發射
-            // 2. 八面鏡：圓心 (220, 180), R = 42
-            //    - 上端鏡面觸光點：(220, 145) -> 反射為水平向右
-            //    - 下端鏡面觸光點：(220, 215) -> 接受折回光線，反射為垂直向下
-            // 3. 角反射器 Corner Reflector (右側 710):
-            //    - 兩面互相垂直 90 度的鏡面，將 (710, 145) 的入射光反射平移向下至 (710, 215) 並反向向左折回
-            // 4. 正下方觀測點 / 望遠鏡：(220, 320) (位於八面鏡正下方)
-
-            const lightSrc = { x: 220, y: 30 };
-            const octCenter = { x: 220, y: 180 };
-            const topFacet = { x: 220, y: 145 };
-            const botFacet = { x: 220, y: 215 };
-            const cornerReflectorX = 710;
-            const telescopePos = { x: 220, y: 320 };
-
-            // 1. 光源 (正上方)
-            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(lightSrc.x, lightSrc.y, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#cbd5e1'; ctx.font = '11px Noto Sans TC'; ctx.fillText('光源 (正上方)', lightSrc.x - 30, lightSrc.y - 12);
-
-            // 2. 八面鏡繪製
-            michOctagonAngle += (michHZ / 60) * 0.08;
-
+        function drawObserverWithLantern(ctx, baseX, baseY, lx, ly, isOpen, dir) {
             ctx.save();
-            ctx.translate(octCenter.x, octCenter.y);
-            ctx.rotate(michOctagonAngle);
-
-            const R = 42;
+            // 簡易人物剪影
+            ctx.fillStyle = '#cbd5e1';
             ctx.beginPath();
-            for (let i = 0; i < 8; i++) {
-                const a = (i / 8) * Math.PI * 2;
-                const x = Math.cos(a) * R;
-                const y = Math.sin(a) * R;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.closePath();
-            ctx.fillStyle = '#1e293b'; ctx.fill();
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
-
-            // 標示八個鏡面號碼
-            ctx.fillStyle = '#93c5fd'; ctx.font = '9px sans-serif';
-            for (let i = 0; i < 8; i++) {
-                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-                const x = Math.cos(a) * (R - 10);
-                const y = Math.sin(a) * (R - 10);
-                ctx.fillText(i + 1, x - 3, y + 3);
-            }
-            ctx.restore();
-
-            ctx.fillStyle = '#38bdf8'; ctx.fillText(`八面旋轉鏡 (${michHZ} Hz)`, octCenter.x - 45, octCenter.y + 5);
-
-            // 3. 右側角反射器 (Corner Reflector - 兩面 90 度互相垂直平面鏡)
-            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
+            ctx.arc(baseX - dir * 8, baseY - 38, 7, 0, Math.PI * 2); // 頭
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            // 上反射面 (傾斜 45度)
-            ctx.moveTo(cornerReflectorX - 20, topFacet.y - 20); ctx.lineTo(cornerReflectorX, topFacet.y);
-            // 下反射面 (傾斜 -45度)
-            ctx.lineTo(cornerReflectorX - 20, botFacet.y + 20);
+            ctx.moveTo(baseX - dir * 8, baseY - 30);
+            ctx.lineTo(baseX - dir * 8, baseY - 12);
+            ctx.moveTo(baseX - dir * 8, baseY - 12);
+            ctx.lineTo(baseX - dir * 14, baseY);
+            ctx.moveTo(baseX - dir * 8, baseY - 12);
+            ctx.lineTo(baseX - dir * 2, baseY);
+            // 手臂舉燈
+            ctx.moveTo(baseX - dir * 8, baseY - 25);
+            ctx.lineTo(lx - dir * 4, ly + 4);
             ctx.stroke();
 
-            ctx.fillStyle = '#cbd5e1'; ctx.fillText('角反射器 (兩垂直 90° 平面鏡)', cornerReflectorX - 70, topFacet.y - 28);
+            // 提燈本體
+            if (isOpen) {
+                const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, 36);
+                glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+                glow.addColorStop(0.35, 'rgba(251, 191, 36, 0.45)');
+                glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(lx, ly, 36, 0, Math.PI * 2);
+                ctx.fill();
+            }
 
-            // 4. 正下方觀測點 / 望遠鏡
-            ctx.fillStyle = '#3b82f6'; ctx.fillRect(telescopePos.x - 16, telescopePos.y, 32, 18);
-            ctx.fillStyle = '#60a5fa'; ctx.fillText('觀測點 / 望遠鏡 (正下方)', telescopePos.x - 50, telescopePos.y + 34);
+            ctx.fillStyle = isOpen ? '#fef08a' : '#334155';
+            ctx.strokeStyle = isOpen ? '#fbbf24' : '#64748b';
+            ctx.lineWidth = 2;
+            roundRect(ctx, lx - 6, ly - 8, 12, 16, 3);
+            ctx.fill();
+            ctx.stroke();
 
-            // 角度偏轉與光路繪製
-            const targetHZ = 528;
-            const diff = Math.abs(michHZ - targetHZ);
-
-            if (!michSlowMo) {
-                // A. 垂直向下照射至八面鏡上端鏡面
-                ctx.strokeStyle = 'rgba(250, 232, 66, 0.85)'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(lightSrc.x, lightSrc.y); ctx.lineTo(topFacet.x, topFacet.y); ctx.stroke();
-
-                // B. 上端鏡面反射 ➔ 水平向右至角反射器頂端
-                ctx.beginPath(); ctx.moveTo(topFacet.x, topFacet.y); ctx.lineTo(cornerReflectorX, topFacet.y); ctx.stroke();
-
-                // C. 角反射器內部向下平移兩次反射 ➔ 水平向左向返航
-                ctx.beginPath(); ctx.moveTo(cornerReflectorX, topFacet.y); ctx.lineTo(cornerReflectorX - 10, (topFacet.y + botFacet.y)/2); ctx.lineTo(cornerReflectorX, botFacet.y); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(cornerReflectorX, botFacet.y); ctx.lineTo(botFacet.x, botFacet.y); ctx.stroke();
-
-                // D. 下端鏡面反射 ➔ 垂直向下進入望遠鏡 (若轉速不精確，角度偏斜)
-                let teleTargetX = telescopePos.x;
-                if (michHZ !== 0 && diff > 15) {
-                    teleTargetX = telescopePos.x + (michHZ > targetHZ ? 60 : -60);
-                }
-
-                ctx.beginPath(); ctx.moveTo(botFacet.x, botFacet.y); ctx.lineTo(teleTargetX, telescopePos.y); ctx.stroke();
+            // 遮光燈罩（關閉時蓋住，開啟時上掀）
+            ctx.fillStyle = '#475569';
+            if (!isOpen) {
+                ctx.fillRect(lx - 7, ly - 9, 14, 18);
             } else {
-                // 慢動作粒子追蹤
-                if (Math.random() < 0.05) {
-                    michPulses.push({ pos: lightSrc.y, stage: 'DOWN_1' });
+                ctx.fillRect(lx - 7, ly - 17, 14, 5);
+            }
+            ctx.restore();
+        }
+
+        function drawLightPulse(ctx, x0, y0, x1, y1, color, glow) {
+            ctx.save();
+            // 光尾
+            const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+            grad.addColorStop(0, 'rgba(255,255,255,0.05)');
+            grad.addColorStop(0.7, color);
+            grad.addColorStop(1, '#ffffff');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+
+            // 光脈衝前端
+            if (glow) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 18;
+            }
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x1, y1, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawReactionMeter(ctx, cx, cy, progress, label) {
+            ctx.save();
+            const bw = 114;
+            const bh = 34;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, cx - bw / 2, cy - bh / 2, bw, bh, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, cy - 3);
+
+            // 進度條
+            const barW = bw - 16;
+            ctx.fillStyle = '#1e293b';
+            roundRect(ctx, cx - barW / 2, cy + 5, barW, 6, 3);
+            ctx.fill();
+            ctx.fillStyle = '#fb7185';
+            roundRect(ctx, cx - barW / 2, cy + 5, barW * Math.min(1, progress), 6, 3);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawGalileoComparisonCard(ctx, w, h) {
+            const g = state.galileo;
+            const lightTime = (2 * g.distanceKm) / C_KM_S;
+            const humanTime = 2 * g.reactionTime;
+            const totalTime = lightTime + humanTime;
+            const lightRatio = lightTime / totalTime;
+            const humanRatio = humanTime / totalTime;
+
+            const cardW = Math.min(w - 32, 430);
+            const cardH = 88;
+            const cx = w / 2 - cardW / 2;
+            const cy = 16;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.9)';
+            ctx.lineWidth = 1;
+            roundRect(ctx, cx, cy, cardW, cardH, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('總計時組成比例（真實光程 vs 人類反應誤差）', cx + 14, cy + 22);
+
+            // 實時計時碼錶數字
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`t = ${g.elapsedSimTime.toFixed(4)} s`, cx + cardW - 14, cy + 22);
+
+            // 比例長條圖
+            const barX = cx + 14;
+            const barY = cy + 36;
+            const barW = cardW - 28;
+            const barH = 16;
+
+            ctx.fillStyle = '#1e293b';
+            roundRect(ctx, barX, barY, barW, barH, 6);
+            ctx.fill();
+
+            // 光時間區塊（若極小至少顯示 2px 細線方便看見）
+            const lightPx = Math.max(lightRatio > 0 ? 2 : 0, barW * lightRatio);
+            ctx.fillStyle = '#fbbf24';
+            roundRect(ctx, barX, barY, lightPx, barH, 4);
+            ctx.fill();
+
+            // 人類反應時間區塊
+            ctx.fillStyle = '#f43f5e';
+            roundRect(ctx, barX + lightPx, barY, Math.max(0, barW - lightPx), barH, 4);
+            ctx.fill();
+
+            // 圖例文字
+            ctx.font = '11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#fde68a';
+            const lStr = lightTime < 0.001 ? `${(lightTime * 1e6).toFixed(1)} μs` : `${lightTime.toFixed(3)} s`;
+            ctx.fillText(`■ 光往返：${lStr} (${(lightRatio * 100).toFixed(lightRatio < 0.001 ? 3 : 1)}%)`, barX, cy + 72);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fda4af';
+            ctx.fillText(`■ 反應誤差：${humanTime.toFixed(2)} s (${(humanRatio * 100).toFixed(humanRatio > 0.999 ? 3 : 1)}%)`, barX + barW, cy + 72);
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 2. 羅默木衛一星蝕觀測邏輯與繪圖
+        // ============================================================================
+
+        function toggleRomerPlay() {
+            state.romer.playing = !state.romer.playing;
+            const btn = document.getElementById('romer-play-btn');
+            btn.textContent = state.romer.playing ? '暫停公轉' : '繼續公轉';
+        }
+
+        function toggleRomerFinite() {
+            state.romer.finiteLight = !state.romer.finiteLight;
+            const btn = document.getElementById('romer-finite-btn');
+            if (state.romer.finiteLight) {
+                btn.textContent = '光速：有限 (真實)';
+                btn.className = 'rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-3 text-xs font-bold text-sky-200 transition hover:bg-sky-500/30 sm:text-sm';
+                showToast('切換為有限光速：光波穿越軌道需要時間，星蝕將出現延遲！', 'sky');
+            } else {
+                btn.textContent = '光速：無限 (舊觀念)';
+                btn.className = 'rounded-xl border border-amber-400/50 bg-amber-500/20 px-3 py-3 text-xs font-bold text-amber-200 transition hover:bg-amber-500/30 sm:text-sm';
+                state.romer.pulses = [];
+                showToast('假設光速無限：無論地球在哪，星蝕延遲永遠為 0 分鐘！', 'amber');
+            }
+            updateRomerUI();
+        }
+
+        function setRomerAngle(deg) {
+            state.romer.earthAngle = (parseFloat(deg) * Math.PI) / 180;
+            updateRomerUI();
+        }
+
+        function jumpRomerAngle(deg) {
+            state.romer.earthAngle = (deg * Math.PI) / 180;
+            document.getElementById('romer-angle-slider').value = deg;
+            updateRomerUI();
+        }
+
+        function getRomerMetrics() {
+            const r = state.romer;
+            // earthAngle = 0 為最接近木星 (L1), PI 為最遠離木星 (L2)
+            // 額外光程 Δd = (1 - cos(theta)) AU，範圍 0 ~ 2 AU
+            const extraAU = 1 - Math.cos(r.earthAngle);
+            // 1 AU 光行時間約 8.317 分鐘 -> 2 AU 約 16.63 分鐘（羅默當年估為 22 分鐘）
+            const delayMin = r.finiteLight ? extraAU * 8.317 : 0;
+            const deg = ((r.earthAngle * 180) / Math.PI) % 360;
+            const normDeg = deg < 0 ? deg + 360 : deg;
+
+            let phaseStr = '';
+            if (normDeg < 20 || normDeg > 340) phaseStr = '近木點 L1 (衝日)';
+            else if (normDeg > 160 && normDeg < 200) phaseStr = '遠木點 L2 (合日)';
+            else if (normDeg >= 20 && normDeg <= 160) phaseStr = '正在遠離木星 (延遲增加)';
+            else phaseStr = '正在接近木星 (延遲減少)';
+
+            return { extraAU, delayMin, normDeg, phaseStr };
+        }
+
+        function updateRomerUI() {
+            const m = getRomerMetrics();
+            const slider = document.getElementById('romer-angle-slider');
+            if (slider) slider.value = Math.round(m.normDeg);
+            document.getElementById('romer-angle-val').textContent = `${Math.round(m.normDeg)}°`;
+            document.getElementById('romer-phase-txt').textContent = m.phaseStr;
+            document.getElementById('romer-extra-dist').textContent = `${m.extraAU.toFixed(2)} AU`;
+            document.getElementById('romer-delay-val').textContent = `${m.delayMin.toFixed(1)} 分鐘`;
+
+            if (state.activeExp === 'romer') {
+                document.getElementById('hud-badge').textContent = `星蝕延遲 +${m.delayMin.toFixed(1)} 分鐘`;
+            }
+        }
+
+        /**
+         * 計算羅默畫布中的天體幾何座標，供繪圖與滑鼠/觸控拖曳共用
+         */
+        function getRomerLayout(w, h) {
+            const isNarrow = w < 560;
+            const sunX = isNarrow ? w * 0.28 : w * 0.24;
+            const sunY = isNarrow ? h * 0.42 : h * 0.52;
+            const orbitR = Math.min(w * (isNarrow ? 0.19 : 0.16), h * 0.28);
+            const jupX = isNarrow ? w * 0.76 : w * 0.64;
+            const jupY = sunY;
+            const jupR = Math.max(16, Math.min(24, w * 0.032));
+            const ioOrbitR = jupR * 2.15;
+
+            const earthX = sunX + Math.cos(state.romer.earthAngle) * orbitR;
+            const earthY = sunY + Math.sin(state.romer.earthAngle) * orbitR;
+
+            return { isNarrow, sunX, sunY, orbitR, jupX, jupY, jupR, ioOrbitR, earthX, earthY };
+        }
+
+        function updateRomer(dt) {
+            const r = state.romer;
+            r.simTime += dt;
+
+            if (r.playing && !r.draggingEarth) {
+                r.earthAngle = (r.earthAngle + dt * 0.32) % (Math.PI * 2);
+                updateRomerUI();
+            }
+
+            // 木衛一快速公轉（視覺上約每 1.35 秒繞木星一圈）
+            const prevIoAngle = r.ioAngle;
+            r.ioAngle = (r.ioAngle + dt * 4.6) % (Math.PI * 2);
+
+            // 陰影位於木星右側（背向太陽方向：角度接近 0 或 2π 之間，例如 [-0.42, +0.42] rad）
+            const inShadowNow = (r.ioAngle < 0.42 || r.ioAngle > Math.PI * 2 - 0.42);
+
+            // 當木衛一剛走出陰影（出蝕瞬間），發射一道朝向地球的光波封包！
+            if (r.ioWasInShadow && !inShadowNow) {
+                const lay = getRomerLayout(state.width, state.height);
+                const ioX = lay.jupX + Math.cos(r.ioAngle) * lay.ioOrbitR;
+                const ioY = lay.jupY + Math.sin(r.ioAngle) * lay.ioOrbitR;
+                if (r.finiteLight) {
+                    const dx = lay.earthX - ioX;
+                    const dy = lay.earthY - ioY;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const speed = lay.orbitR * 1.45; // 視覺模擬光速，讓學生清楚看到跨軌道延遲
+                    r.pulses.push({
+                        x: ioX,
+                        y: ioY,
+                        vx: (dx / dist) * speed,
+                        vy: (dy / dist) * speed,
+                        life: 1,
+                        flash: 1
+                    });
                 }
+            }
+            r.ioWasInShadow = inShadowNow;
 
-                for (let i = michPulses.length - 1; i >= 0; i--) {
-                    let p = michPulses[i];
-                    let px = lightSrc.x, py = p.pos;
-
-                    if (p.stage === 'DOWN_1') {
-                        p.pos += 4;
-                        px = lightSrc.x; py = p.pos;
-                        if (p.pos >= topFacet.y) { p.stage = 'RIGHT'; p.pos = topFacet.x; }
-                    } else if (p.stage === 'RIGHT') {
-                        p.pos += 6;
-                        px = p.pos; py = topFacet.y;
-                        if (p.pos >= cornerReflectorX) { p.stage = 'REFLECT_CORNER'; p.pos = topFacet.y; }
-                    } else if (p.stage === 'REFLECT_CORNER') {
-                        p.pos += 4;
-                        px = cornerReflectorX; py = p.pos;
-                        if (p.pos >= botFacet.y) { p.stage = 'LEFT'; p.pos = cornerReflectorX; }
-                    } else if (p.stage === 'LEFT') {
-                        p.pos -= 6;
-                        px = p.pos; py = botFacet.y;
-                        if (p.pos <= botFacet.x) { p.stage = 'DOWN_2'; p.pos = botFacet.y; }
-                    } else if (p.stage === 'DOWN_2') {
-                        p.pos += 4;
-                        let errX = (michHZ === 0 || diff < 15) ? 0 : (michHZ - targetHZ) * 0.8;
-                        px = botFacet.x + (p.pos - botFacet.y) * (errX * 0.02);
-                        py = p.pos;
-                    }
-
-                    ctx.fillStyle = '#fae842';
-                    ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
-
-                    if (p.stage === 'DOWN_2' && py >= telescopePos.y) michPulses.splice(i, 1);
+            // 更新飛行中的光波
+            const lay = getRomerLayout(state.width, state.height);
+            for (let i = r.pulses.length - 1; i >= 0; i--) {
+                const p = r.pulses[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.flash = Math.max(0, p.flash - dt * 2.5);
+                const dToEarth = Math.hypot(p.x - lay.earthX, p.y - lay.earthY);
+                if (dToEarth < 16 || p.x < -30 || p.x > state.width + 30 || p.y < -30 || p.y > state.height + 30) {
+                    r.pulses.splice(i, 1);
                 }
             }
         }
 
-        // =========================================================================
-        // 動畫主迴圈
-        // =========================================================================
-        function mainLoop() {
-            if (currentTab === 1) {
-                const cvs = document.getElementById('canvas-tab1');
-                if (cvs) drawGalileo(cvs.getContext('2d'), cvs.width, cvs.height);
-            } else if (currentTab === 2) {
-                const cvs = document.getElementById('canvas-tab2');
-                if (cvs) drawRomer(cvs.getContext('2d'), cvs.width, cvs.height);
-            } else if (currentTab === 3) {
-                const cvs = document.getElementById('canvas-tab3');
-                if (cvs) drawFizeau(cvs.getContext('2d'), cvs.width, cvs.height);
-            } else if (currentTab === 4) {
-                const cvs = document.getElementById('canvas-tab4');
-                if (cvs) drawMich(cvs.getContext('2d'), cvs.width, cvs.height);
+        function drawRomer(ctx, w, h, now) {
+            const r = state.romer;
+            const lay = getRomerLayout(w, h);
+
+            // 深空背景
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, w, h);
+            drawStars(ctx, w, h, now);
+
+            // 1. 繪製地球公轉軌道
+            ctx.save();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(lay.sunX, lay.sunY, lay.orbitR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 標記 L1 (近木點) 與 L2 (遠木點)
+            const drawOrbitalPoint = (ang, label, offsetX, offsetY) => {
+                const px = lay.sunX + Math.cos(ang) * lay.orbitR;
+                const py = lay.sunY + Math.sin(ang) * lay.orbitR;
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+                ctx.beginPath();
+                ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, px + offsetX, py + offsetY);
+            };
+            drawOrbitalPoint(0, 'L1 近木點', 0, -14);
+            drawOrbitalPoint(Math.PI, 'L2 遠木點', 0, -14);
+
+            // 標示 2 AU 軌道直徑參考線
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(lay.sunX - lay.orbitR, lay.sunY + lay.orbitR + 22);
+            ctx.lineTo(lay.sunX + lay.orbitR, lay.sunY + lay.orbitR + 22);
+            ctx.stroke();
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '11px "JetBrains Mono", "Noto Sans TC", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('軌道直徑 ≈ 2 AU (3億 km)', lay.sunX, lay.sunY + lay.orbitR + 38);
+            ctx.restore();
+
+            // 2. 繪製太陽
+            const sunGlow = ctx.createRadialGradient(lay.sunX, lay.sunY, 4, lay.sunX, lay.sunY, 34);
+            sunGlow.addColorStop(0, '#fef9c3');
+            sunGlow.addColorStop(0.35, '#f59e0b');
+            sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+            ctx.arc(lay.sunX, lay.sunY, 34, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(lay.sunX, lay.sunY, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('太陽', lay.sunX, lay.sunY + 26);
+
+            // 3. 繪製木星陰影錐 (背向太陽向右延伸)
+            ctx.save();
+            const shadowGrad = ctx.createLinearGradient(lay.jupX, lay.jupY, lay.jupX + lay.ioOrbitR * 2.1, lay.jupY);
+            shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
+            shadowGrad.addColorStop(1, 'rgba(15, 23, 42, 0.15)');
+            ctx.fillStyle = shadowGrad;
+            ctx.beginPath();
+            ctx.moveTo(lay.jupX, lay.jupY - lay.jupR);
+            ctx.lineTo(lay.jupX + lay.ioOrbitR * 2.1, lay.jupY - lay.jupR * 1.15);
+            ctx.lineTo(lay.jupX + lay.ioOrbitR * 2.1, lay.jupY + lay.jupR * 1.15);
+            ctx.lineTo(lay.jupX, lay.jupY + lay.jupR);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+            ctx.setLineDash([3, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('木星陰影區', lay.jupX + lay.jupR + 10, lay.jupY + 3);
+            ctx.restore();
+
+            // 4. 木衛一軌道與木星本體
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(lay.jupX, lay.jupY, lay.ioOrbitR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 木星條紋球體
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(lay.jupX, lay.jupY, lay.jupR, 0, Math.PI * 2);
+            ctx.clip();
+            const jupGrad = ctx.createLinearGradient(lay.jupX, lay.jupY - lay.jupR, lay.jupX, lay.jupY + lay.jupR);
+            jupGrad.addColorStop(0, '#d97706');
+            jupGrad.addColorStop(0.3, '#fde68a');
+            jupGrad.addColorStop(0.55, '#b45309');
+            jupGrad.addColorStop(0.8, '#fed7aa');
+            jupGrad.addColorStop(1, '#92400e');
+            ctx.fillStyle = jupGrad;
+            ctx.fillRect(lay.jupX - lay.jupR, lay.jupY - lay.jupR, lay.jupR * 2, lay.jupR * 2);
+            ctx.restore();
+
+            ctx.fillStyle = '#fed7aa';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('木星', lay.jupX, lay.jupY + lay.ioOrbitR + 18);
+
+            // 5. 繪製木衛一 (Io)
+            const ioX = lay.jupX + Math.cos(r.ioAngle) * lay.ioOrbitR;
+            const ioY = lay.jupY + Math.sin(r.ioAngle) * lay.ioOrbitR;
+            const ioInShadow = (r.ioAngle < 0.42 || r.ioAngle > Math.PI * 2 - 0.42);
+
+            ctx.save();
+            if (!ioInShadow) {
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 12;
             }
-            requestAnimationFrame(mainLoop);
+            ctx.fillStyle = ioInShadow ? '#334155' : '#fef08a';
+            ctx.beginPath();
+            ctx.arc(ioX, ioY, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = ioInShadow ? '#64748b' : '#bae6fd';
+            ctx.font = '10px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(ioInShadow ? '木衛一(蝕)' : '木衛一(Io)', ioX, ioY - 10);
+
+            // 6. 視線與飛行中的星蝕光波
+            ctx.save();
+            ctx.strokeStyle = r.finiteLight ? 'rgba(56, 189, 248, 0.16)' : 'rgba(251, 191, 36, 0.45)';
+            ctx.lineWidth = r.finiteLight ? 1.5 : 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(lay.earthX, lay.earthY);
+            ctx.lineTo(lay.jupX, lay.jupY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+
+            // 光波封包
+            r.pulses.forEach(p => {
+                ctx.save();
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 7. 繪製地球（可拖曳光環）
+            ctx.save();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(lay.earthX, lay.earthY, 13 + Math.sin(now * 0.005) * 2, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const earthGrad = ctx.createRadialGradient(lay.earthX - 3, lay.earthY - 3, 2, lay.earthX, lay.earthY, 10);
+            earthGrad.addColorStop(0, '#7dd3fc');
+            earthGrad.addColorStop(0.6, '#0284c7');
+            earthGrad.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = earthGrad;
+            ctx.beginPath();
+            ctx.arc(lay.earthX, lay.earthY, 9.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('地球 (可拖曳)', lay.earthX, lay.earthY + 23);
+            ctx.restore();
+
+            // 8. 繪製即時「星蝕延遲曲線圖」插窗
+            drawRomerDelayChart(ctx, w, h, lay.isNarrow);
         }
 
-        window.onload = function() {
-            resizeAllCanvases();
-            updateGalileoParams();
-            updateFizeauRPM();
-            updateMichHZ();
-            requestAnimationFrame(mainLoop);
+        function drawRomerDelayChart(ctx, w, h, isNarrow) {
+            const cw = isNarrow ? Math.min(w - 24, 240) : 210;
+            const ch = isNarrow ? 94 : 138;
+            const cx = isNarrow ? w - cw - 12 : w - cw - 16;
+            const cy = isNarrow ? h - ch - 10 : 16;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+            ctx.lineWidth = 1.2;
+            roundRect(ctx, cx, cy, cw, ch, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('木衛一出蝕累積延遲 (分鐘)', cx + 10, cy + 18);
+
+            // 圖表繪圖區
+            const gx = cx + 28;
+            const gy = cy + 28;
+            const gw = cw - 40;
+            const gh = ch - 46;
+
+            // 座標軸
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.lineTo(gx, gy + gh);
+            ctx.lineTo(gx + gw, gy + gh);
+            ctx.stroke();
+
+            // Y軸刻度
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('17m', gx - 4, gy + 5);
+            ctx.fillText('0m', gx - 4, gy + gh + 3);
+
+            // X軸標籤
+            ctx.textAlign = 'center';
+            ctx.fillText('L1', gx, gy + gh + 12);
+            ctx.fillText('L2', gx + gw / 2, gy + gh + 12);
+            ctx.fillText('L1', gx + gw, gy + gh + 12);
+
+            // 繪製餘弦延遲曲線
+            ctx.strokeStyle = state.romer.finiteLight ? '#38bdf8' : '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= 60; i++) {
+                const t = i / 60;
+                const ang = t * Math.PI * 2;
+                const dMin = state.romer.finiteLight ? (1 - Math.cos(ang)) * 8.317 : 0;
+                const px = gx + t * gw;
+                const py = gy + gh - (dMin / 17.5) * gh;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // 當前地球位置紅點
+            const m = getRomerMetrics();
+            const curX = gx + (m.normDeg / 360) * gw;
+            const curY = gy + gh - (m.delayMin / 17.5) * gh;
+            ctx.fillStyle = '#fb7185';
+            ctx.shadowColor = '#fb7185';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 3. 邁可森八面鏡法邏輯與繪圖
+        // ============================================================================
+
+        function setMichelsonMode(mode) {
+            state.michelson.mode = mode;
+            const btnPulse = document.getElementById('mich-mode-pulse');
+            const btnCont = document.getElementById('mich-mode-cont');
+            const pulseCtrl = document.getElementById('mich-pulse-controls');
+
+            if (mode === 'pulse') {
+                btnPulse.className = 'rounded-lg bg-emerald-500/20 px-2.5 py-2 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/50 transition';
+                btnCont.className = 'rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200';
+                pulseCtrl.classList.remove('hidden');
+                fireMichelsonPulse();
+            } else {
+                btnCont.className = 'rounded-lg bg-emerald-500/20 px-2.5 py-2 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/50 transition';
+                btnPulse.className = 'rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200';
+                pulseCtrl.classList.add('hidden');
+                state.michelson.pulseActive = false;
+            }
+        }
+
+        function setMichelsonFreq(val) {
+            const f = Math.max(0, Math.min(700, parseFloat(val) || 0));
+            state.michelson.freq = Math.round(f * 10) / 10;
+            document.getElementById('mich-freq-slider').value = state.michelson.freq;
+            updateMichelsonUI();
+
+            // 在慢動作模式下調整轉速時，自動發射一次脈衝立即預覽結果
+            if (state.michelson.mode === 'pulse') {
+                fireMichelsonPulse();
+            }
+        }
+
+        function nudgeMichelsonFreq(delta) {
+            setMichelsonFreq(state.michelson.freq + delta);
+        }
+
+        function fireMichelsonPulse() {
+            state.michelson.pulseActive = true;
+            state.michelson.pulseProgress = 0;
+            state.michelson.pulseStartAngle = 0;
+            state.michelson.hitFlash = 0;
+        }
+
+        /**
+         * 計算邁可森八面鏡的光學偏折物理量
+         */
+        function getMichelsonPhysics() {
+            const m = state.michelson;
+            // 光線往返 2L 期間，鏡面旋轉角度 Δθ (度)
+            // 當 f = 529.3 Hz，Δθ 剛好等於 45.00° (1/8 圈)
+            const rotDeg = (m.freq / m.targetFreq) * 45.0;
+
+            // 計算與最近一個 45° 對準位置的偏差角 deltaDeg ∈ [-22.5°, +22.5°]
+            let mod = rotDeg % 45;
+            if (mod > 22.5) mod -= 45;
+            const deltaDeg = mod;
+
+            const isStaticRef = m.freq < 0.5;
+            const isResonant = !isStaticRef && Math.abs(deltaDeg) < 0.65;
+            const isAligned = isStaticRef || isResonant;
+
+            // 若處於第一共振，推算出的光速 c = 16 * L * f
+            const calcC = 16 * m.distanceKm * m.freq;
+
+            return { rotDeg, deltaDeg, isStaticRef, isResonant, isAligned, calcC };
+        }
+
+        function updateMichelsonUI() {
+            const m = state.michelson;
+            const phys = getMichelsonPhysics();
+
+            document.getElementById('mich-freq-val').textContent = `${m.freq.toFixed(1)} Hz`;
+            document.getElementById('mich-rot-deg').textContent = `${phys.rotDeg.toFixed(2)}°`;
+
+            const statusEl = document.getElementById('mich-align-status');
+            const calcEl = document.getElementById('mich-calc-c');
+
+            if (phys.isStaticRef) {
+                statusEl.textContent = '靜止基準對準 (0°)';
+                statusEl.className = 'font-bold text-sky-300';
+                calcEl.textContent = '需旋轉轉鏡以測速';
+                calcEl.className = 'font-bold text-slate-400';
+            } else if (phys.isResonant) {
+                statusEl.textContent = '共振鎖定！(對準準心)';
+                statusEl.className = 'font-bold text-emerald-400';
+                calcEl.textContent = `${Math.round(phys.calcC).toLocaleString()} km/s`;
+                calcEl.className = 'font-bold text-emerald-300';
+
+                if (!m.wasAligned && state.activeExp === 'michelson') {
+                    showToast(`共振鎖定成功！測得光速 c ≈ ${Math.round(phys.calcC).toLocaleString()} km/s`, 'emerald');
+                }
+            } else {
+                statusEl.textContent = `偏離準心 (${phys.deltaDeg > 0 ? '+' : ''}${phys.deltaDeg.toFixed(1)}°)`;
+                statusEl.className = 'font-bold text-rose-400';
+                calcEl.textContent = '未對準（無法讀數）';
+                calcEl.className = 'font-bold text-slate-500';
+            }
+
+            m.wasAligned = phys.isResonant;
+
+            if (state.activeExp === 'michelson') {
+                const badge = document.getElementById('hud-badge');
+                if (phys.isResonant) badge.textContent = `共振成功：${Math.round(phys.calcC).toLocaleString()} km/s`;
+                else if (phys.isStaticRef) badge.textContent = '靜止基準 (0 Hz)';
+                else badge.textContent = `轉速 ${m.freq.toFixed(1)} Hz (未對準)`;
+            }
+        }
+
+        function updateMichelson(dt) {
+            const m = state.michelson;
+            m.hitFlash = Math.max(0, m.hitFlash - dt * 2.5);
+
+            if (m.mode === 'continuous') {
+                // 連續模式下，以視覺舒適的速度旋轉八面鏡（與頻率成正比）
+                const visualRadPerSec = (m.freq / 529.3) * 14.0;
+                m.mirrorAngle = (m.mirrorAngle + visualRadPerSec * dt) % (Math.PI * 2);
+            } else if (m.pulseActive) {
+                // 單脈衝慢動作模式：完整歷時約 3.4 秒
+                const prev = m.pulseProgress;
+                m.pulseProgress += dt * 0.34;
+                if (prev < 0.5 && m.pulseProgress >= 0.5) {
+                    m.hitFlash = 1.0; // 抵達聖安東尼奧山反射鏡時閃光
+                }
+                if (m.pulseProgress >= 1.55) {
+                    // 自動循環，方便學生反覆觀察
+                    m.pulseProgress = 0;
+                }
+            }
+        }
+
+        function drawMichelson(ctx, w, h, now) {
+            const m = state.michelson;
+            const phys = getMichelsonPhysics();
+
+            // 深藍光學實驗室背景與細格線
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            const grid = 28;
+            for (let x = 0; x < w; x += grid) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += grid) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // 幾何佈局座標
+            const octX = w * 0.24;
+            const octY = h * 0.50;
+            const octR = Math.max(36, Math.min(58, Math.min(w * 0.08, h * 0.13)));
+            const apothem = octR * Math.cos(Math.PI / 8); // 中心到鏡面垂直距離
+            const offset = apothem * Math.SQRT1_2;        // 45° 鏡面中點的 x, y 偏移量
+
+            // 關鍵光學反射點（八面鏡靜止對準時）
+            const hitTopX = octX + offset;
+            const hitTopY = octY - offset;      // 鏡面 1 (右上 45°)
+            const hitBotX = octX + offset;
+            const hitBotY = octY + offset;      // 鏡面 3 位置 (右下 45°)
+
+            const sourceX = hitTopX;
+            const sourceY = Math.max(36, octY - octR * 2.15);
+            const scopeX = hitBotX;
+            const scopeY = Math.min(h - 38, octY + octR * 2.15);
+            const farMirrorX = w * 0.86;
+
+            // 底部兩座山脈示意剪影
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(octX - 50, h - 22);
+            ctx.lineTo(octX + 80, h - 18);
+            ctx.lineTo(octX + 140, h);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(farMirrorX - 80, h);
+            ctx.lineTo(farMirrorX - 10, h - 24);
+            ctx.lineTo(w, h - 16);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // 距離標示 L = 35.4 km
+            const dimY = h - 20;
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(octX + octR + 14, dimY);
+            ctx.lineTo(farMirrorX - 18, dimY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 11px "JetBrains Mono", "Noto Sans TC", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('威爾遜山 ◄──── L = 35.40 km ────► 聖安東尼奧山', (octX + octR + farMirrorX) / 2, dimY - 6);
+            ctx.restore();
+
+            // 計算當下要繪製的八面鏡旋轉角
+            let currentOctAngle = m.mirrorAngle;
+            if (m.mode === 'pulse') {
+                // 在慢動作模式下，於脈衝飛行過程 (0..1) 中，八面鏡平滑旋轉 rotDeg
+                const rotRad = (phys.rotDeg * Math.PI) / 180;
+                const progressClamped = Math.min(1, m.pulseProgress);
+                currentOctAngle = m.pulseStartAngle + rotRad * progressClamped;
+            }
+
+            // 繪製光源（強光弧光燈）
+            ctx.save();
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            roundRect(ctx, sourceX - 24, sourceY - 16, 48, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 12;
+            ctx.fillRect(sourceX - 8, sourceY + 4, 16, 4);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('弧光光源', sourceX, sourceY - 22);
+            ctx.restore();
+
+            // 繪製遠方反射鏡組（聖安東尼奧山凹面反射系統）
+            ctx.save();
+            const mirrorTop = hitTopY - 18;
+            const mirrorBot = hitBotY + 18;
+            ctx.strokeStyle = m.hitFlash > 0.1 ? '#fef08a' : '#94a3b8';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(farMirrorX, mirrorTop);
+            ctx.quadraticCurveTo(farMirrorX + 18, octY, farMirrorX, mirrorBot);
+            ctx.stroke();
+
+            // 反射鏡底座
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(farMirrorX + 8, mirrorTop);
+            ctx.lineTo(farMirrorX + 8, mirrorBot);
+            ctx.stroke();
+
+            if (m.hitFlash > 0.05) {
+                const fg = ctx.createRadialGradient(farMirrorX, octY, 2, farMirrorX, octY, 45);
+                fg.addColorStop(0, `rgba(254, 240, 138, ${m.hitFlash})`);
+                fg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = fg;
+                ctx.beginPath();
+                ctx.arc(farMirrorX, octY, 45, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('遠方反射鏡', farMirrorX - 4, mirrorTop - 12);
+            ctx.restore();
+
+            // 繪製下方觀測望遠鏡
+            ctx.save();
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = phys.isAligned ? '#34d399' : '#64748b';
+            ctx.lineWidth = 2;
+            roundRect(ctx, scopeX - 16, scopeY - 6, 32, 24, 5);
+            ctx.fill();
+            ctx.stroke();
+            // 物鏡透鏡亮藍邊
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(scopeX - 11, scopeY - 8, 22, 4);
+            ctx.fillStyle = phys.isAligned ? '#6ee7b7' : '#94a3b8';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('觀測望遠鏡', scopeX + 24, scopeY + 10);
+            ctx.restore();
+
+            // 計算返回光束自右下鏡面反射後的出射方向向量
+            // 對準時 normal = 45° -> 出射角 2*45° = 90° (正下方)
+            // 偏轉 deltaDeg 時 -> 出射角 = 90° + 2 * deltaDeg
+            const outAngle = ((90 + 2 * phys.deltaDeg) * Math.PI) / 180;
+            const rayLen = (scopeY - hitBotY) * 1.15;
+            const outEndX = hitBotX + Math.cos(outAngle) * rayLen;
+            const outEndY = hitBotY + Math.sin(outAngle) * rayLen;
+
+            // 繪製光路（依據連續模式或慢動作脈衝模式）
+            if (m.mode === 'continuous') {
+                // 連續光束：光源 -> 鏡面 -> 遠方鏡 -> 返回鏡面 -> 偏折或進入望遠鏡
+                drawBeamSegment(ctx, sourceX, sourceY + 6, hitTopX, hitTopY, 'rgba(251, 191, 36, 0.85)', 2.5);
+                drawBeamSegment(ctx, hitTopX, hitTopY, farMirrorX + 4, hitTopY, 'rgba(251, 191, 36, 0.8)', 2.5);
+                drawBeamSegment(ctx, farMirrorX + 4, hitTopY, farMirrorX + 4, hitBotY, 'rgba(251, 191, 36, 0.6)', 2);
+                drawBeamSegment(ctx, farMirrorX + 4, hitBotY, hitBotX, hitBotY, 'rgba(56, 189, 248, 0.85)', 2.5);
+
+                const finalColor = phys.isAligned ? '#34d399' : '#fb7185';
+                drawBeamSegment(ctx, hitBotX, hitBotY, outEndX, outEndY, finalColor, phys.isAligned ? 3.5 : 2.5);
+            } else {
+                // 單脈衝慢動作模式：顯示淡淡的基準光路導引線
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(sourceX, sourceY + 6);
+                ctx.lineTo(hitTopX, hitTopY);
+                ctx.lineTo(farMirrorX + 4, hitTopY);
+                ctx.lineTo(farMirrorX + 4, hitBotY);
+                ctx.lineTo(hitBotX, hitBotY);
+                ctx.lineTo(scopeX, scopeY - 6);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+
+                // 依據脈衝進度繪製移動中的發光光子團
+                const p = m.pulseProgress;
+                let stepLabel = '準備發射光脈衝';
+                if (p < 0.08) {
+                    // 光源射向鏡面 1
+                    const t = p / 0.08;
+                    const py = lerp(sourceY + 6, hitTopY, t);
+                    drawLightPulse(ctx, sourceX, sourceY + 6, sourceX, py, '#fbbf24', true);
+                    stepLabel = '1. 光脈衝射向「鏡面 1」';
+                } else if (p < 0.5) {
+                    // 去程：鏡面 1 -> 遠方鏡
+                    const t = (p - 0.08) / 0.42;
+                    const px = lerp(hitTopX, farMirrorX + 4, t);
+                    drawLightPulse(ctx, hitTopX, hitTopY, px, hitTopY, '#fbbf24', true);
+                    stepLabel = '2. 光脈衝飛向聖安東尼奧山，八面鏡同步旋轉中...';
+                } else if (p < 1.0) {
+                    // 回程：遠方鏡 -> 返回八面鏡右下側
+                    const t = (p - 0.5) / 0.5;
+                    const px = lerp(farMirrorX + 4, hitBotX, t);
+                    drawLightPulse(ctx, farMirrorX + 4, hitBotY, px, hitBotY, '#38bdf8', true);
+                    stepLabel = '3. 光脈衝折返！觀察「鏡面 2」是否剛好轉到位...';
+                } else {
+                    // 反射出射至望遠鏡或偏離
+                    const t = Math.min(1, (p - 1.0) / 0.35);
+                    const ex = lerp(hitBotX, outEndX, t);
+                    const ey = lerp(hitBotY, outEndY, t);
+                    const cCol = phys.isAligned ? '#34d399' : '#fb7185';
+                    drawLightPulse(ctx, hitBotX, hitBotY, ex, ey, cCol, true);
+                    stepLabel = phys.isAligned
+                        ? (phys.isStaticRef ? '4. 靜止基準對準：光束筆直進入望遠鏡！' : '4. 完美同步！鏡面 2 剛好轉過 45° 接住回光！')
+                        : `4. 角度偏離 ${phys.deltaDeg.toFixed(1)}°！回光偏射錯過望遠鏡！`;
+                }
+
+                // 頂部步驟說明膠囊
+                ctx.save();
+                ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+                const sw = Math.min(w - 24, ctx.measureText(stepLabel).width + 26);
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+                ctx.strokeStyle = p >= 1.0 ? (phys.isAligned ? '#34d399' : '#fb7185') : '#38bdf8';
+                ctx.lineWidth = 1.2;
+                roundRect(ctx, 14, 14, sw, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#f8fafc';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(stepLabel, 26, 28);
+                ctx.restore();
+            }
+
+            // 繪製正八面旋轉鏡本體（置於光束上方確保編號清晰）
+            drawOctagonalMirror(ctx, octX, octY, octR, currentOctAngle, m.mode === 'pulse');
+
+            // 繪製右上角「望遠鏡目鏡視野」插窗
+            drawMichelsonEyepiece(ctx, w, h, phys);
+        }
+
+        function drawBeamSegment(ctx, x1, y1, x2, y2, color, width) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * 繪製正八邊形旋轉鏡與 8 個編號反射面
+         * k=7 (右上 -45°) 標記為 鏡面 1 (金色)
+         * k=0 (正右 0°)   標記為 鏡面 2 (天藍，順時針轉 45° 後將取代鏡面 3 位置！)
+         * k=1 (右下 +45°) 標記為 鏡面 3 (翠綠)
+         */
+        function drawOctagonalMirror(ctx, cx, cy, r, angle, highlightFaces) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+
+            // 八邊形主體填充
+            const bodyGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, r);
+            bodyGrad.addColorStop(0, '#334155');
+            bodyGrad.addColorStop(0.75, '#1e293b');
+            bodyGrad.addColorStop(1, '#0f172a');
+
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const vAng = i * (Math.PI / 4) - Math.PI / 8;
+                const vx = Math.cos(vAng) * r;
+                const vy = Math.sin(vAng) * r;
+                if (i === 0) ctx.moveTo(vx, vy);
+                else ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = bodyGrad;
+            ctx.fill();
+
+            // 逐面繪製銀色反光邊與編號
+            // 鏡面順序：faceIndex 0 對應右側 (0°)，faceIndex 7 對應右上 (-45°)
+            // 我們把右上 (-45°) 命名為「1」，順時針依序 2, 3, 4, 5, 6, 7, 8
+            for (let i = 0; i < 8; i++) {
+                const a1 = i * (Math.PI / 4) - Math.PI / 8;
+                const a2 = a1 + Math.PI / 4;
+                const x1 = Math.cos(a1) * r;
+                const y1 = Math.sin(a1) * r;
+                const x2 = Math.cos(a2) * r;
+                const y2 = Math.sin(a2) * r;
+
+                // i=7 -> 1號面, i=0 -> 2號面, i=1 -> 3號面 ...
+                const faceNum = ((i + 1) % 8) + 1;
+
+                let edgeColor = '#94a3b8';
+                let lw = 2.5;
+                if (highlightFaces) {
+                    if (faceNum === 1) { edgeColor = '#fbbf24'; lw = 4; }
+                    else if (faceNum === 2) { edgeColor = '#38bdf8'; lw = 4; }
+                    else if (faceNum === 3) { edgeColor = '#34d399'; lw = 3.5; }
+                } else {
+                    edgeColor = '#cbd5e1';
+                    lw = 3;
+                }
+
+                ctx.strokeStyle = edgeColor;
+                ctx.lineWidth = lw;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // 鏡面編號文字
+                const midAng = (a1 + a2) / 2;
+                const tx = Math.cos(midAng) * (r * 0.72);
+                const ty = Math.sin(midAng) * (r * 0.72);
+                ctx.save();
+                ctx.translate(tx, ty);
+                ctx.rotate(-angle); // 保持數字正向易讀
+                ctx.fillStyle = highlightFaces && faceNum <= 3 ? edgeColor : '#94a3b8';
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(faceNum), 0, 0);
+                ctx.restore();
+            }
+
+            // 中心轉軸
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+
+            // 旋轉方向弧形箭頭提示
+            if (state.michelson.freq > 0.5) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r + 14, -Math.PI * 0.85, -Math.PI * 0.55);
+                ctx.stroke();
+                // 箭頭端
+                const tipX = cx + Math.cos(-Math.PI * 0.55) * (r + 14);
+                const tipY = cy + Math.sin(-Math.PI * 0.55) * (r + 14);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.8)';
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        /**
+         * 繪製望遠鏡目鏡十字準心視野
+         */
+        function drawMichelsonEyepiece(ctx, w, h, phys) {
+            const r = w < 520 ? 38 : 48;
+            const cx = w - r - 18;
+            const cy = r + 26;
+
+            ctx.save();
+            // 標題
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('望遠鏡目鏡視野', cx, cy - r - 8);
+
+            // 圓形目鏡外框
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#020617';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = phys.isAligned ? '#34d399' : '#475569';
+            ctx.stroke();
+
+            // 裁切目鏡圓內區域
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+            ctx.clip();
+
+            // 十字準心細線
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+            ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+            ctx.stroke();
+
+            // 中心對準圈
+            ctx.beginPath();
+            ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 計算狹縫亮像在目鏡中的水平偏移（偏差 6° 以上移出視野）
+            const pxPerDeg = r / 5.5;
+            const slitX = cx - phys.deltaDeg * pxPerDeg;
+
+            // 在慢動作模式下，只有脈衝抵達或對準展示時才點亮（或連續模式恆亮）
+            const showSlit = state.michelson.mode === 'continuous' || state.michelson.pulseProgress >= 1.0;
+
+            if (showSlit && Math.abs(slitX - cx) < r + 10) {
+                const slitColor = phys.isAligned ? '#34d399' : '#fbbf24';
+                ctx.shadowColor = slitColor;
+                ctx.shadowBlur = phys.isAligned ? 16 : 8;
+                ctx.fillStyle = phys.isAligned ? '#a7f3d0' : '#fef08a';
+                roundRect(ctx, slitX - 2.5, cy - r * 0.55, 5, r * 1.1, 2.5);
+                ctx.fill();
+            } else if (showSlit) {
+                // 偏離太遠，目鏡視野內一片漆黑
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('光束偏出視野', cx, cy + 18);
+            }
+            ctx.restore();
+
+            // 目鏡下方狀態標籤
+            ctx.fillStyle = phys.isAligned ? '#34d399' : '#fb7185';
+            ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(phys.isAligned ? '● 十字準心鎖定' : '○ 偏離準心', cx, cy + r + 14);
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 通用繪圖輔助函式與事件處理
+        // ============================================================================
+
+        function drawStars(ctx, w, h, now) {
+            ctx.save();
+            for (let i = 0; i < state.stars.length; i++) {
+                const s = state.stars[i];
+                const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.001 * s.speed + s.phase));
+                ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(s.rx * w, s.ry * h, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        /**
+         * 畫布滑鼠與觸控互動（支援於羅默實驗中直接拖曳地球公轉）
+         */
+        function setupCanvasInteractions() {
+            const canvas = state.canvas;
+
+            const getPointerPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            };
+
+            const handleStart = (e) => {
+                if (state.activeExp !== 'romer') return;
+                const pos = getPointerPos(e);
+                const lay = getRomerLayout(state.width, state.height);
+                const dEarth = Math.hypot(pos.x - lay.earthX, pos.y - lay.earthY);
+                const dOrbit = Math.abs(Math.hypot(pos.x - lay.sunX, pos.y - lay.sunY) - lay.orbitR);
+                if (dEarth < 34 || dOrbit < 22) {
+                    state.romer.draggingEarth = true;
+                    state.romer.earthAngle = Math.atan2(pos.y - lay.sunY, pos.x - lay.sunX);
+                    updateRomerUI();
+                    if (e.cancelable) e.preventDefault();
+                }
+            };
+
+            const handleMove = (e) => {
+                if (state.activeExp !== 'romer') return;
+                const pos = getPointerPos(e);
+                const lay = getRomerLayout(state.width, state.height);
+                if (state.romer.draggingEarth) {
+                    state.romer.earthAngle = Math.atan2(pos.y - lay.sunY, pos.x - lay.sunX);
+                    updateRomerUI();
+                    if (e.cancelable) e.preventDefault();
+                } else {
+                    const dEarth = Math.hypot(pos.x - lay.earthX, pos.y - lay.earthY);
+                    canvas.style.cursor = dEarth < 28 ? 'grab' : 'default';
+                }
+            };
+
+            const handleEnd = () => {
+                state.romer.draggingEarth = false;
+                canvas.style.cursor = 'default';
+            };
+
+            canvas.addEventListener('mousedown', handleStart);
+            window.addEventListener('mousemove', handleMove);
+            window.addEventListener('mouseup', handleEnd);
+
+            canvas.addEventListener('touchstart', handleStart, { passive: false });
+            canvas.addEventListener('touchmove', handleMove, { passive: false });
+            window.addEventListener('touchend', handleEnd);
+        }
+
+        /**
+         * 主動畫迴圈
+         */
+        function animate(now) {
+            try {
+                if (!state.lastTime) state.lastTime = now;
+                const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+                state.lastTime = now;
+
+                const ctx = state.ctx;
+                const w = state.width;
+                const h = state.height;
+
+                if (state.activeExp === 'galileo') {
+                    updateGalileo(dt);
+                    drawGalileo(ctx, w, h, now);
+                } else if (state.activeExp === 'romer') {
+                    updateRomer(dt);
+                    drawRomer(ctx, w, h, now);
+                } else if (state.activeExp === 'michelson') {
+                    updateMichelson(dt);
+                    drawMichelson(ctx, w, h, now);
+                }
+            } catch (err) {
+                console.error('動畫迴圈錯誤:', err);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        /**
+         * 頁面載入完成後初始化系統並啟動動畫
+         */
+        window.onload = function () {
+            state.canvas = document.getElementById('sim-canvas');
+            state.ctx = state.canvas.getContext('2d');
+            initStars();
+            resizeCanvas();
+            setupCanvasInteractions();
+
+            // 監聽視窗與容器尺寸變化
+            window.addEventListener('resize', resizeCanvas);
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => resizeCanvas());
+                ro.observe(document.getElementById('canvas-wrapper'));
+            }
+
+            // 預設開啟伽利略實驗
+            switchExperiment('galileo');
+            requestAnimationFrame(animate);
         };
     </script>
 </body>

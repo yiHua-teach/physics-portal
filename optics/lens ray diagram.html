@@ -1,1632 +1,2090 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <title>幾何光學透鏡成像模擬</title>
-    <meta name="description" content="探索單透鏡與複數透鏡的成像原理，拖曳物件觀察光線折射與二次成像。">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>互動式光學實驗室 - 單鏡與複數透鏡二次成像模擬</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>光學成像互動實驗室 | Optics Lab</title>
+  <meta name="description" content="互動光學成像實驗室，支援凸透鏡、凹透鏡與面鏡光線追跡，即時繪製成像性質與物距像距關係圖。">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #121826;
-      --panel-bg: #1e293b;
-      --panel-border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-blue: #38bdf8;
-      --accent-green: #34d399;
-      --accent-amber: #fbbf24;
-      --accent-purple: #c084fc;
-      --accent-pink: #f472b6;
-      --accent-red: #f87171;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    header {
-      background-color: var(--panel-bg);
-      border-bottom: 1px solid var(--panel-border);
-      padding: 10px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 10;
-    }
-
-    .title-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: var(--accent-blue);
-    }
-
-    .mode-tabs {
-      display: flex;
-      background: #0f172a;
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--panel-border);
-    }
-
-    .tab-btn {
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      border-radius: 6px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 500;
-    }
-
-    .tab-btn.active {
-      background: var(--accent-blue);
-      color: #0f172a;
-      font-weight: 700;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    }
-
-    .controls-bar {
-      background-color: #1a2234;
-      border-bottom: 1px solid var(--panel-border);
-      padding: 8px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-      font-size: 0.85rem;
-    }
-
-    .ctrl-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    label {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    select, button, input[type="range"] {
-      background-color: var(--panel-bg);
-      color: var(--text-main);
-      border: 1px solid var(--panel-border);
-      padding: 5px 10px;
-      border-radius: 6px;
-      outline: none;
-      font-size: 0.85rem;
-    }
-
-    select:focus, button:hover {
-      border-color: var(--accent-blue);
-    }
-
-    button {
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    button.primary {
-      background-color: var(--accent-blue);
-      color: #0f172a;
-      font-weight: 600;
-      border: none;
-    }
-
-    button.primary:hover {
-      background-color: #7dd3fc;
-    }
-
-    .main-container {
-      display: flex;
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .canvas-container {
-      flex: 1;
-      position: relative;
-      background-color: #0b0f19;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    canvas.interactive-canvas {
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    .side-panel {
-      width: 320px;
-      background-color: var(--panel-bg);
-      border-left: 1px solid var(--panel-border);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 12px;
-      overflow-y: auto;
+    input[type="range"] {
+      accent-color: #4f46e5;
     }
-
-    @media (max-width: 768px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-      }
-      header {
-        flex-direction: column;
-        gap: 8px;
-        align-items: stretch;
-        padding: 8px 12px;
-      }
-      .title-group {
-        justify-content: space-between;
-      }
-      .mode-tabs {
-        width: 100%;
-        display: flex;
-      }
-      .tab-btn {
-        flex: 1;
-        text-align: center;
-        padding: 6px 4px;
-        font-size: 0.8rem;
-      }
-      .controls-bar {
-        padding: 8px 12px;
-        gap: 8px;
-      }
-      .main-container {
-        flex-direction: column;
-        height: auto;
-        flex: none;
-      }
-      .canvas-container {
-        width: 100%;
-        height: 52vh;
-        min-height: 300px;
-      }
-      .side-panel {
-        width: 100%;
-        border-left: none;
-        border-top: 1px solid var(--panel-border);
-        overflow-y: visible;
-      }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .card {
-      background-color: #0f172a;
-      border: 1px solid var(--panel-border);
-      border-radius: 8px;
-      padding: 12px;
-    }
-
-    .card-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent-blue);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .viewport-box {
-      width: 100%;
-      height: 130px;
-      background: #000;
-      border-radius: 6px;
-      border: 1px solid var(--panel-border);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .data-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      font-size: 0.8rem;
-    }
-
-    .data-item {
-      background-color: #1a2234;
-      padding: 6px 8px;
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
       border-radius: 4px;
     }
-
-    .data-label {
-      color: var(--text-muted);
-      font-size: 0.7rem;
-    }
-
-    .data-value {
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.75rem;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .color-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    /* Table for snapshots */
-    .table-container {
-      max-height: 140px;
-      overflow-y: auto;
-      font-size: 0.75rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 4px 6px;
-      border-bottom: 1px solid var(--panel-border);
-    }
-
-    th {
-      color: var(--text-muted);
-      position: sticky;
-      top: 0;
-      background: #0f172a;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 2px 6px;
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
       border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 600;
     }
-    .badge-real { background: rgba(52, 211, 153, 0.2); color: var(--accent-green); }
-    .badge-virtual { background: rgba(244, 114, 182, 0.2); color: var(--accent-pink); }
-
-    .help-tip {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.4;
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
   </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <header>
-    <div class="title-group">
-      <h1>光學實驗室 Optics Lab</h1>
-      <div class="mode-tabs">
-        <button class="tab-btn active" id="tabSingle" onclick="switchSystemMode('single')">單元件實驗 (Single)</button>
-        <button class="tab-btn" id="tabMulti" onclick="switchSystemMode('multi')">複數透鏡二次成像 (Multi-Lens)</button>
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18c-3.5 3-5.5 6-5.5 9s2 6 5.5 9m0-18c3.5 3 5.5 6 5.5 9s-2 6-5.5 9M3 12h18" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">光學成像互動實驗室</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">物理教學模擬・多光束・屏幕尋像・物距像距座標圖</p>
+        </div>
       </div>
-    </div>
-    <div style="font-size: 0.8rem; color: var(--text-muted);">
-      拖曳物體/透鏡/屏幕/眼睛即可互動
+
+      <!-- 主分頁切換 -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="tab-btn-bench" onclick="switchMainTab('bench')"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          透鏡與面鏡成像
+        </button>
+        <button id="tab-btn-instruments" onclick="switchMainTab('instruments')"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          常見光學儀器
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- Control Bar for Single Mode -->
-  <div class="controls-bar" id="controlsSingle">
-    <div class="ctrl-group">
-      <label>元件類型：</label>
-      <select id="optType" onchange="onSingleOpticChange()">
-        <option value="convex_lens">凸透鏡 (Convex Lens)</option>
-        <option value="concave_lens">凹透鏡 (Concave Lens)</option>
-        <option value="concave_mirror">凹面鏡 (Concave Mirror)</option>
-        <option value="convex_mirror">凸面鏡 (Convex Mirror)</option>
-      </select>
-    </div>
+  <!-- ==================== 分頁一：透鏡與面鏡成像 ==================== -->
+  <main id="tab-bench" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
 
-    <div class="ctrl-group">
-      <label>焦距 f：</label>
-      <input type="range" id="focalSlider" min="30" max="150" value="80" oninput="onFocalSliderInput(this.value)">
-      <span id="focalVal" style="min-width: 35px;">80 px</span>
-    </div>
+    <!-- 頂部控制條：四種元件切換 + 模式切換 + 快照控制 -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 四種元件 -->
+        <div class="flex flex-wrap items-center gap-1.5" id="optical-element-buttons">
+          <button data-type="convex_lens" onclick="setOpticalType('convex_lens')"
+            class="opt-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+            凸透鏡
+          </button>
+          <button data-type="concave_lens" onclick="setOpticalType('concave_lens')"
+            class="opt-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+            凹透鏡
+          </button>
+          <button data-type="concave_mirror" onclick="setOpticalType('concave_mirror')"
+            class="opt-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+            凹面鏡
+          </button>
+          <button data-type="convex_mirror" onclick="setOpticalType('convex_mirror')"
+            class="opt-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+            凸面鏡
+          </button>
+        </div>
 
-    <div class="ctrl-group">
-      <label>光路顯示：</label>
-      <select id="rayMode" onchange="render()">
-        <option value="none">1. 隱藏光路與像 (屏幕尋像挑戰)</option>
-        <option value="principal">2. 作圖三主光線 (Principal Rays)</option>
-        <option value="cone">3. 發散/聚焦光束 (Divergent Cone)</option>
-      </select>
-    </div>
-
-    <div class="ctrl-group">
-      <label>經典情境：</label>
-      <select id="presetSingle" onchange="applySinglePreset(this.value)">
-        <option value="custom">自訂物距</option>
-        <option value="do_2f">物距 do > 2f (縮小實像)</option>
-        <option value="do_eq_2f">物距 do = 2f (等大實像)</option>
-        <option value="do_between">f < do < 2f (放大實像)</option>
-        <option value="do_f">物距 do = f (不成像/平行光)</option>
-        <option value="do_inside_f">物距 do < f (放大虛像)</option>
-      </select>
-    </div>
-
-    <div class="ctrl-group">
-      <button id="snapToggleBtn" onclick="toggleAutoSnapshot()">📷 開啟 0.5s 動態快照殘影</button>
-      <button onclick="clearSnapshots()">清空快照</button>
-    </div>
-  </div>
-
-  <!-- Control Bar for Multi Mode -->
-  <div class="controls-bar" id="controlsMulti" style="display: none;">
-    <div class="ctrl-group">
-      <label>複數透鏡系統預設：</label>
-      <select id="presetMulti" onchange="applyMultiPreset(this.value)">
-        <option value="microscope">🔬 顯微鏡 (Microscope System)</option>
-        <option value="keplerian">🔭 克普勒望遠鏡 (Keplerian Telescope)</option>
-        <option value="galilean">🔭 伽利略望遠鏡 (Galilean Telescope)</option>
-        <option value="custom">⚙️ 自訂雙透鏡 (Custom Dual-Lens)</option>
-      </select>
-    </div>
-
-    <div class="ctrl-group">
-      <label>物鏡 L₁ 焦距 f₁：</label>
-      <input type="range" id="f1Slider" min="20" max="150" value="45" oninput="onMultiF1Input(this.value)">
-      <span id="f1Val">45 px</span>
-    </div>
-
-    <div class="ctrl-group">
-      <label>目鏡 L₂ 焦距 f₂：</label>
-      <input type="range" id="f2Slider" min="-120" max="150" value="80" oninput="onMultiF2Input(this.value)">
-      <span id="f2Val">80 px</span>
-    </div>
-  </div>
-
-  <div class="main-container">
-    <div class="canvas-container" id="canvasHolder">
-      <canvas id="opticsCanvas"></canvas>
-    </div>
-
-    <div class="side-panel">
-      <!-- Legend Card -->
-      <div class="card">
-        <div class="card-title">圖例與說明</div>
-        <div class="legend" id="legendContainer">
-          <!-- Filled dynamically -->
+        <!-- 實驗模式切換：光路分析 vs 屏幕尋像 -->
+        <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="mode-btn-ray" onclick="setBenchMode('ray')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            光路分析模式
+          </button>
+          <button id="mode-btn-screen" onclick="setBenchMode('screen')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            屏幕尋像模式
+          </button>
         </div>
       </div>
 
-      <!-- Real Image Screen Viewport (For Single Mode) -->
-      <div class="card" id="cardScreenViewport">
-        <div class="card-title">
-          <span>屏幕接收影像 (Screen View)</span>
-          <span id="screenBlurTag" class="status-badge" style="background:#334155;">聚焦中</span>
+      <!-- 第二列：光線勾選 + 快照控制 -->
+      <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <!-- 光路勾選區（依模式動態切換顯示） -->
+        <div id="ray-options-bar" class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700">
+            <input type="checkbox" id="toggle-principal-rays" checked class="w-4 h-4 rounded accent-indigo-600">
+            <span>三條主要光線</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
+            <input type="checkbox" id="toggle-multi-rays" class="w-4 h-4 rounded accent-indigo-600">
+            <span>多光束路徑圖 (9條)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700">
+            <input type="checkbox" id="toggle-extensions" checked class="w-4 h-4 rounded accent-purple-600">
+            <span>顯示虛線延長線</span>
+          </label>
         </div>
-        <div class="viewport-box">
-          <canvas id="screenCanvas" width="280" height="120"></canvas>
+
+        <!-- 屏幕尋像模式專用開關 -->
+        <div id="screen-options-bar" class="hidden flex-wrap items-center gap-3 text-xs sm:text-sm">
+          <span class="text-slate-600 font-medium">隱藏光路中：請拖曳右側白色紙屏尋找清晰實像</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+            <input type="checkbox" id="toggle-screen-answer" class="w-4 h-4 rounded accent-emerald-600">
+            <span>顯示光路解答</span>
+          </label>
         </div>
-        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">
-          提示：移動屏幕至正確像距處，影像才會清晰。
+
+        <!-- 快照控制區 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl select-none">
+            <input type="checkbox" id="auto-snapshot-toggle" checked class="w-4 h-4 rounded accent-amber-600">
+            <span class="text-xs font-semibold text-amber-900">自動快照 (0.5s)</span>
+          </label>
+          <button onclick="takeManualSnapshot()"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-sm">
+            手動快照
+          </button>
+          <button onclick="clearSnapshots()"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 active:scale-95 transition-all">
+            清除 (<span id="snapshot-count">0</span> / 10)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主畫布區 -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden relative">
+      <!-- 畫布頂部提示與圖例 -->
+      <div class="px-4 py-2 bg-slate-50/90 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-slate-600">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-bold">i</span>
+          <span id="bench-instruction-text">水平拖曳<strong>藍色物體</strong>可改變物距（物高已鎖定固定，請由下方滑桿調整）。</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-medium">
+          <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-red-500 inline-block"></span>平行主軸</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-600 inline-block"></span>過焦點</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-blue-500 inline-block"></span>過光心/頂點</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-600 inline-block"></span>實像</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-0.5 border-t-2 border-dashed border-purple-600 inline-block"></span>虛像/延長線</span>
         </div>
       </div>
 
-      <!-- Observer Eye Viewport -->
-      <div class="card">
-        <div class="card-title">
-          <span>觀察者視野 (Observer View)</span>
-          <span id="eyeStatusBadge" class="status-badge badge-virtual">視野外</span>
+      <!-- Canvas 容器 -->
+      <div id="bench-canvas-container" class="w-full h-[370px] sm:h-[430px] lg:h-[460px] relative bg-white">
+        <canvas id="bench-canvas" class="interactive-canvas w-full h-full block"></canvas>
+
+        <!-- 快照閃光提示徽章 -->
+        <div id="snapshot-toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute top-3 right-3 bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          已保存快照 #<span id="snapshot-toast-num">1</span>
         </div>
-        <div class="viewport-box">
-          <canvas id="eyeCanvas" width="280" height="120"></canvas>
+
+        <!-- 屏幕尋像模式：暗室紙屏正面預覽窗 -->
+        <div id="screen-preview-card" class="hidden absolute bottom-3 right-3 w-56 sm:w-64 bg-slate-900/95 text-white rounded-2xl border border-slate-700 shadow-xl p-3 space-y-2 backdrop-blur-sm">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-200">紙屏正面成像預覽</span>
+            <span id="screen-pos-badge" class="font-mono text-[11px] text-sky-300">x = +90 cm</span>
+          </div>
+          <!-- 暗室視窗 -->
+          <div id="screen-darkroom" class="h-28 bg-slate-950 rounded-xl border border-slate-800 relative overflow-hidden flex items-center justify-center">
+            <div id="screen-image-wrapper" class="flex flex-col items-center justify-center transition-transform duration-75">
+              <!-- 發光箭頭/燭火 SVG -->
+              <svg id="screen-image-svg" class="w-16 h-16" viewBox="0 0 64 64">
+                <defs>
+                  <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="55%" stop-color="#fb923c"/>
+                    <stop offset="100%" stop-color="#ef4444"/>
+                  </linearGradient>
+                </defs>
+                <!-- 箭頭主幹 -->
+                <rect x="29" y="24" width="6" height="32" rx="3" fill="#f87171"/>
+                <!-- 發光箭頭尖端 -->
+                <polygon points="32,6 16,28 48,28" fill="url(#flameGrad)"/>
+              </svg>
+            </div>
+            <div id="screen-invalid-msg" class="hidden absolute inset-0 bg-slate-950/90 p-3 flex items-center justify-center text-center text-[11px] text-amber-300 leading-relaxed font-medium">
+              無法承接實像（此為虛像或紙屏位於非成像側）
+            </div>
+          </div>
+          <!-- 清晰度進度條與狀態 -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">成像清晰度</span>
+              <span id="screen-sharpness-label" class="font-bold text-amber-300">模糊</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="screen-sharpness-bar" class="h-full bg-amber-400 transition-all duration-75" style="width: 15%"></div>
+            </div>
+          </div>
         </div>
-        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;" id="eyeTipText">
-          將「眼睛」拖至折射/反射光束範圍內即可看見像。
+      </div>
+    </div>
+
+    <!-- 中段：參數滑桿與即時物理數據 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- 即時物理數據 (6欄) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-bold text-slate-900">即時成像數據與性質</h2>
+          <div id="image-nature-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <div class="text-[11px] text-slate-500 font-medium">物距 d₀</div>
+            <div id="val-do" class="text-base font-bold text-indigo-700">-- cm</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <div class="text-[11px] text-slate-500 font-medium">像距 dᵢ</div>
+            <div id="val-di" class="text-base font-bold text-rose-600">-- cm</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <div class="text-[11px] text-slate-500 font-medium">焦距 f</div>
+            <div id="val-f" class="text-base font-bold text-slate-800">-- cm</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <div class="text-[11px] text-slate-500 font-medium">放大率 m</div>
+            <div id="val-m" class="text-base font-bold text-emerald-700">--</div>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-2.5 text-xs text-indigo-950 font-mono flex flex-wrap items-center justify-between gap-2">
+          <span class="font-sans font-semibold text-indigo-700">高斯成像公式：</span>
+          <span id="val-formula">1/d₀ + 1/dᵢ = 1/f</span>
         </div>
       </div>
 
-      <!-- Live Numerical Physics Data -->
-      <div class="card">
-        <div class="card-title">物理數據與成像性質</div>
-        <div class="data-grid" id="dataGrid">
-          <!-- Dynamic -->
+      <!-- 獨立參數滑桿 (6欄) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">獨立參數調整（畫布拖曳時物高固定）</h2>
+          <button onclick="resetBench()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">重設預設值</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-600">物距 d₀</span>
+              <span id="slider-do-label" class="font-bold text-indigo-700">110 cm</span>
+            </div>
+            <input type="range" id="slider-do" min="12" max="210" step="1" value="110" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
+          </div>
+
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-600">物高 h₀ (固定)</span>
+              <span id="slider-ho-label" class="font-bold text-slate-800">35 cm</span>
+            </div>
+            <input type="range" id="slider-ho" min="15" max="65" step="1" value="35" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
+          </div>
+
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <div class="flex justify-between text-xs font-medium mb-1.5">
+              <span class="text-slate-600">焦距 |f|</span>
+              <span id="slider-f-label" class="font-bold text-slate-800">50 cm</span>
+            </div>
+            <input type="range" id="slider-f" min="25" max="80" step="1" value="50" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下段雙欄：物距(d₀)對像距(dᵢ)座標圖 + 快照比較紀錄表 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- 左側：物距對像距座標圖 (6欄) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">物距 (d₀) － 像距 (dᵢ) 關係座標圖</h2>
+            <p class="text-xs text-slate-500">軸線已標示焦距 f 與兩倍焦距 2f，同步顯示目前位置與快照點</p>
+          </div>
+        </div>
+        <div id="graph-canvas-container" class="w-full h-[290px] sm:h-[310px] relative bg-slate-50/40 rounded-xl border border-slate-100">
+          <canvas id="graph-canvas" class="w-full h-full block"></canvas>
         </div>
       </div>
 
-      <!-- Snapshots Table (Single Mode) -->
-      <div class="card" id="cardSnapshots">
-        <div class="card-title">
-          <span>0.5s 快照比較表</span>
-          <span id="snapCountTag" style="font-size:0.7rem; color:var(--accent-amber)">0 筆</span>
+      <!-- 右側：快照紀錄比較表 (6欄) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">快照軌跡比較表</h2>
+            <p class="text-xs text-slate-500">點擊或滑鼠移入任一列，可同步高亮畫布與座標圖上的該組快照</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+            已保存：<span id="snapshot-table-count">0</span> / 10
+          </span>
         </div>
-        <div class="table-container">
-          <table>
-            <thead>
+
+        <div class="overflow-x-auto custom-scrollbar flex-1 max-h-[310px] overflow-y-auto border border-slate-100 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 sticky top-0 z-10 text-slate-600 border-b border-slate-200">
               <tr>
-                <th>物距 do</th>
-                <th>像距 di</th>
-                <th>放大率 m</th>
-                <th>成像性質</th>
+                <th class="py-2 px-2.5 font-semibold">編號</th>
+                <th class="py-2 px-2.5 font-semibold">物距 d₀</th>
+                <th class="py-2 px-2.5 font-semibold">像距 dᵢ</th>
+                <th class="py-2 px-2.5 font-semibold">像高 hᵢ</th>
+                <th class="py-2 px-2.5 font-semibold">放大率</th>
+                <th class="py-2 px-2.5 font-semibold">成像性質</th>
               </tr>
             </thead>
-            <tbody id="snapshotTableBody">
-              <tr><td colspan="4" style="text-align:center; color:var(--text-muted)">無記錄，請開啟動態快照並移動物體</td></tr>
+            <tbody id="snapshot-table-body" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="6" class="py-10 text-center text-slate-400">
+                  尚無快照紀錄。水平拖曳藍色物體（每 0.5 秒自動拍一張），或點擊「手動快照」。
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div class="card">
-        <div class="help-tip" id="teachingTip">
-          <b>💡 尋像教學體驗提示：</b><br>
-          1. 預設選取「隱藏光路與像」，畫面上不預先顯示像距位置。<br>
-          2. 請拖曳「屏幕」左右尋找最清晰的像素影像（觀察「屏幕接收影像」視窗）。<br>
-          3. 切換至「作圖三主光線」即可顯示精確交點與像，驗證學生尋找成果。
+    </div>
+  </main>
+
+  <!-- ==================== 分頁二：常見光學儀器 ==================== -->
+  <main id="tab-instruments" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- 四種儀器選擇卡片 -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+      <button onclick="setInstrument('microscope')" data-inst="microscope"
+        class="inst-btn p-3 rounded-2xl border-2 text-left transition-all bg-indigo-50 border-indigo-600 shadow-sm">
+        <div class="text-sm font-bold text-indigo-900">1. 複式顯微鏡</div>
+        <div class="text-xs text-indigo-700/80 mt-0.5">雙凸透鏡兩次放大</div>
+      </button>
+      <button onclick="setInstrument('telescope')" data-inst="telescope"
+        class="inst-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-slate-300">
+        <div class="text-sm font-bold text-slate-800">2. 折射式望遠鏡</div>
+        <div class="text-xs text-slate-500 mt-0.5">遠距天體視角放大</div>
+      </button>
+      <button onclick="setInstrument('camera')" data-inst="camera"
+        class="inst-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-slate-300">
+        <div class="text-sm font-bold text-slate-800">3. 照相機</div>
+        <div class="text-xs text-slate-500 mt-0.5">對焦、光圈與模糊圈</div>
+      </button>
+      <button onclick="setInstrument('eye')" data-inst="eye"
+        class="inst-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-slate-300">
+        <div class="text-sm font-bold text-slate-800">4. 人類眼睛</div>
+        <div class="text-xs text-slate-500 mt-0.5">水晶體調節與視力矯正</div>
+      </button>
+    </div>
+
+    <!-- 儀器主畫布與控制區 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+          <h2 id="inst-canvas-title" class="text-sm font-bold text-slate-900">複式顯微鏡光路模擬</h2>
+          <span id="inst-canvas-hint" class="text-xs text-indigo-600 font-medium">可拖曳標本微調對焦</span>
+        </div>
+        <div id="inst-canvas-container" class="w-full h-[360px] sm:h-[430px] relative bg-white">
+          <canvas id="inst-canvas" class="interactive-canvas w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 space-y-4">
+        <div id="inst-controls-panel" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4"></div>
+        <div class="bg-indigo-50/70 rounded-2xl border border-indigo-100 p-4 space-y-2">
+          <h3 class="text-sm font-bold text-indigo-950 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            光學原理重點
+          </h3>
+          <div id="inst-theory-text" class="text-xs text-slate-700 leading-relaxed space-y-1.5"></div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <script>
-    // --- Global State & Optics Engine ---
-    let systemMode = 'single'; // 'single' or 'multi'
+    // =========================================================================
+    // 全域工具與分頁切換
+    // =========================================================================
+    let activeMainTab = 'bench';
 
-    // Canvas & Contexts
-    const canvas = document.getElementById('opticsCanvas');
-    const ctx = canvas.getContext('2d');
-    const screenCanvas = document.getElementById('screenCanvas');
-    const screenCtx = screenCanvas.getContext('2d');
-    const eyeCanvas = document.getElementById('eyeCanvas');
-    const eyeCtx = eyeCanvas.getContext('2d');
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.getElementById('tab-bench').classList.toggle('hidden', tab !== 'bench');
+      document.getElementById('tab-instruments').classList.toggle('hidden', tab !== 'instruments');
 
-    // Layout geometry
-    let axisY = 0;
-    let canvasW = 0, canvasH = 0;
-
-    // Single Optics State
-    const singleState = {
-      type: 'convex_lens', // convex_lens, concave_lens, concave_mirror, convex_mirror
-      f: 80,
-      obj: { x: 250, h: 50 },
-      opticX: 450,
-      screenX: 650,
-      eye: { x: 780, y: 0 },
-      rayMode: 'none',
-      autoSnap: false,
-      snapshots: []
-    };
-
-    // Multi-Lens State
-    const multiState = {
-      preset: 'microscope',
-      obj: { x: 195, h: 35 },
-      l1: { x: 250, f: 45 },
-      l2: { x: 540, f: 80 },
-      eye: { x: 750, y: 0 }
-    };
-
-    // Dragging
-    let draggingTarget = null; // 'obj', 'screen', 'eye', 'l1', 'l2'
-    let dragOffsetX = 0, dragOffsetY = 0;
-    let lastSnapTime = 0;
-
-    // Window Resize Handler
-    function resizeCanvas() {
-      const holder = document.getElementById('canvasHolder');
-      canvasW = holder.clientWidth;
-      canvasH = holder.clientHeight;
-      canvas.width = canvasW;
-      canvas.height = canvasH;
-      axisY = canvasH / 2;
-
-      // Ensure eyes stay within bound
-      if (!singleState.eye.y) singleState.eye.y = axisY;
-      if (!multiState.eye.y) multiState.eye.y = axisY;
-
-      render();
-    }
-    window.addEventListener('resize', resizeCanvas);
-
-    // --- Mode Switching ---
-    function switchSystemMode(mode) {
-      systemMode = mode;
-      document.getElementById('tabSingle').classList.toggle('active', mode === 'single');
-      document.getElementById('tabMulti').classList.toggle('active', mode === 'multi');
-      document.getElementById('controlsSingle').style.display = mode === 'single' ? 'flex' : 'none';
-      document.getElementById('controlsMulti').style.display = mode === 'multi' ? 'flex' : 'none';
-      document.getElementById('cardScreenViewport').style.display = mode === 'single' ? 'block' : 'none';
-      document.getElementById('cardSnapshots').style.display = mode === 'single' ? 'block' : 'none';
-
-      updateLegend();
-      if (mode === 'multi') {
-        applyMultiPreset(multiState.preset);
+      const btnBench = document.getElementById('tab-btn-bench');
+      const btnInst = document.getElementById('tab-btn-instruments');
+      if (tab === 'bench') {
+        btnBench.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        btnInst.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        resizeBenchAll();
       } else {
-        render();
+        btnInst.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        btnBench.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        resizeInstCanvas();
       }
     }
 
-    function updateLegend() {
-      const container = document.getElementById('legendContainer');
-      if (systemMode === 'single') {
-        container.innerHTML = `
-          <div class="legend-item"><div class="color-dot" style="background:#34d399"></div> 物體 O</div>
-          <div class="legend-item"><div class="color-dot" style="background:#38bdf8"></div> 光學鏡片/面鏡</div>
-          <div class="legend-item"><div class="color-dot" style="background:#f472b6"></div> 成線/像 I</div>
-          <div class="legend-item"><div class="color-dot" style="background:#e2e8f0"></div> 屏幕/焦點 F</div>
-          <div class="legend-item"><div class="color-dot" style="background:#fbbf24"></div> 觀察者眼睛</div>
-        `;
-      } else {
-        container.innerHTML = `
-          <div class="legend-item"><div class="color-dot" style="background:#34d399"></div> 物體 O</div>
-          <div class="legend-item"><div class="color-dot" style="background:#38bdf8"></div> 物鏡 L₁</div>
-          <div class="legend-item"><div class="color-dot" style="background:#fbbf24"></div> 中間像 I₁</div>
-          <div class="legend-item"><div class="color-dot" style="background:#c084fc"></div> 目鏡 L₂</div>
-          <div class="legend-item"><div class="color-dot" style="background:#f472b6"></div> 最終像 I₂</div>
-        `;
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.5, headLen = 10, dashed = false, glow = false) {
+      ctx.save();
+      if (glow) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
       }
-    }
-
-    // --- Single Mode Optics Controls ---
-    function onSingleOpticChange() {
-      singleState.type = document.getElementById('optType').value;
-      singleState.snapshots = [];
-      updateSnapshotTable();
-      render();
-    }
-
-    function onFocalSliderInput(val) {
-      singleState.f = parseFloat(val);
-      document.getElementById('focalVal').innerText = val + ' px';
-      render();
-    }
-
-    function applySinglePreset(preset) {
-      if (preset === 'custom') return;
-      const f = singleState.f;
-      const opticX = singleState.opticX;
-
-      if (preset === 'do_2f') singleState.obj.x = opticX - (2.5 * f);
-      else if (preset === 'do_eq_2f') singleState.obj.x = opticX - (2.0 * f);
-      else if (preset === 'do_between') singleState.obj.x = opticX - (1.5 * f);
-      else if (preset === 'do_f') singleState.obj.x = opticX - (1.0 * f);
-      else if (preset === 'do_inside_f') singleState.obj.x = opticX - (0.5 * f);
-
-      render();
-    }
-
-    function toggleAutoSnapshot() {
-      singleState.autoSnap = !singleState.autoSnap;
-      const btn = document.getElementById('snapToggleBtn');
-      if (singleState.autoSnap) {
-        btn.classList.add('primary');
-        btn.innerText = '📸 自動快照中 (每 0.5s)';
-      } else {
-        btn.classList.remove('primary');
-        btn.innerText = '📷 開啟 0.5s 動態快照殘影';
-      }
-    }
-
-    function clearSnapshots() {
-      singleState.snapshots = [];
-      updateSnapshotTable();
-      render();
-    }
-
-    // --- Multi Mode Optics Controls ---
-    function applyMultiPreset(preset) {
-      multiState.preset = preset;
-      if (preset === 'microscope') {
-        // Microscope: L1 objective (f=45), L2 eyepiece (f=80)
-        multiState.l1 = { x: 250, f: 45 };
-        multiState.l2 = { x: 540, f: 80 };
-        multiState.obj = { x: 195, h: 35 };
-        multiState.eye = { x: 720, y: axisY };
-      } else if (preset === 'keplerian') {
-        // Keplerian Telescope: L1 objective (f=120), L2 eyepiece (f=60)
-        multiState.l1 = { x: 220, f: 120 };
-        multiState.l2 = { x: 570, f: 60 };
-        multiState.obj = { x: 20, h: 50 };
-        multiState.eye = { x: 730, y: axisY };
-      } else if (preset === 'galilean') {
-        // Galilean Telescope: L1 convex (f=120), L2 concave (f=-60)
-        multiState.l1 = { x: 220, f: 120 };
-        multiState.l2 = { x: 440, f: -60 };
-        multiState.obj = { x: 20, h: 50 };
-        multiState.eye = { x: 680, y: axisY };
-      } else if (preset === 'custom') {
-        multiState.l1 = { x: 260, f: 60 };
-        multiState.l2 = { x: 580, f: 60 };
-        multiState.obj = { x: 160, h: 40 };
-        multiState.eye = { x: 750, y: axisY };
-      }
-
-      document.getElementById('f1Slider').value = multiState.l1.f;
-      document.getElementById('f1Val').innerText = multiState.l1.f + ' px';
-      document.getElementById('f2Slider').value = multiState.l2.f;
-      document.getElementById('f2Val').innerText = multiState.l2.f + ' px';
-
-      render();
-    }
-
-    function onMultiF1Input(val) {
-      multiState.l1.f = parseFloat(val);
-      document.getElementById('f1Val').innerText = val + ' px';
-      render();
-    }
-
-    function onMultiF2Input(val) {
-      multiState.l2.f = parseFloat(val);
-      document.getElementById('f2Val').innerText = val + ' px';
-      render();
-    }
-
-
-    // --- Physics Computation Engines ---
-
-    function calcSinglePhysics() {
-      const { type, f, obj, opticX } = singleState;
-      const doVal = opticX - obj.x;
-      let focalSign = f;
-
-      if (type === 'concave_lens' || type === 'convex_mirror') {
-        focalSign = -Math.abs(f);
-      } else {
-        focalSign = Math.abs(f);
-      }
-
-      let diVal = 0;
-      let isParallel = false;
-
-      if (Math.abs(doVal - focalSign) < 0.001) {
-        isParallel = true;
-        diVal = Infinity;
-      } else {
-        diVal = (doVal * focalSign) / (doVal - focalSign);
-      }
-
-      const isLens = (type === 'convex_lens' || type === 'concave_lens');
-      let imgX = 0;
-
-      if (isLens) {
-        imgX = opticX + diVal;
-      } else {
-        imgX = opticX - diVal;
-      }
-
-      const m = isParallel ? Infinity : -diVal / doVal;
-      const imgH = obj.h * m;
-      const isReal = (diVal > 0 && !isParallel);
-
-      return { doVal, diVal, focalSign, imgX, imgH, m, isReal, isParallel, isLens };
-    }
-
-    function calcMultiPhysics() {
-      const { obj, l1, l2 } = multiState;
-
-      // Lens 1 Calculations
-      const do1 = l1.x - obj.x;
-      const f1 = l1.f;
-      let di1 = 0, isParallel1 = false;
-      if (Math.abs(do1 - f1) < 0.001) {
-        isParallel1 = true;
-        di1 = Infinity;
-      } else {
-        di1 = (do1 * f1) / (do1 - f1);
-      }
-      const x_i1 = l1.x + di1;
-      const m1 = isParallel1 ? Infinity : -di1 / do1;
-      const h_i1 = obj.h * m1;
-      const isReal1 = (di1 > 0 && !isParallel1);
-
-      // Lens 2 Calculations
-      const do2 = l2.x - x_i1;
-      const f2 = l2.f;
-      let di2 = 0, isParallel2 = false;
-      if (Math.abs(do2 - f2) < 0.001) {
-        isParallel2 = true;
-        di2 = Infinity;
-      } else {
-        di2 = (do2 * f2) / (do2 - f2);
-      }
-      const x_i2 = l2.x + di2;
-      const m2 = isParallel2 ? Infinity : -di2 / do2;
-      const h_i2 = h_i1 * m2;
-      const mTotal = m1 * m2;
-      const isReal2 = (di2 > 0 && !isParallel2);
-
-      return {
-        do1, di1, x_i1, h_i1, m1, isReal1, isParallel1,
-        do2, di2, x_i2, h_i2, m2, isReal2, isParallel2,
-        mTotal
-      };
-    }
-
-
-    // --- Main Canvas Drawing ---
-    function render() {
-      ctx.clearRect(0, 0, canvasW, canvasH);
-
-      // Background Grid
-      drawGrid();
-
-      // Optical Axis
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.moveTo(0, axisY);
-      ctx.lineTo(canvasW, axisY);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      if (systemMode === 'single') {
-        renderSingleSystem();
-      } else {
-        renderMultiSystem();
-      }
-
-      // Check snapshot timer in single mode
-      if (systemMode === 'single' && singleState.autoSnap && draggingTarget === 'obj') {
-        const now = Date.now();
-        if (now - lastSnapTime > 500) {
-          takeSnapshot();
-          lastSnapTime = now;
-        }
-      }
+      ctx.setLineDash([]);
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
-    function drawGrid() {
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1;
-      const step = 20;
-      for (let x = 0; x < canvasW; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvasH);
-        ctx.stroke();
-      }
-      for (let y = 0; y < canvasH; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvasW, y);
-        ctx.stroke();
-      }
-    }
-
-    // --- Render Single System ---
-    function renderSingleSystem() {
-      const p = calcSinglePhysics();
-      const { type, f, obj, opticX, screenX, eye, snapshots } = singleState;
-
-      // Draw Snapshots (Ghost Trails)
-      snapshots.forEach(s => drawGhostSnapshot(s));
-
-      // Draw Optical Element
-      drawOpticalElement(opticX, type, Math.abs(f));
-
-      // Draw Screen
-      drawScreen(screenX, p.imgX, p.isReal);
-
-      // Draw Object O
-      drawArrowObject(obj.x, axisY, obj.h, '#34d399', '物體 O');
-
-      // Draw Rays
-      singleState.rayMode = document.getElementById('rayMode').value;
-      const currentRayMode = singleState.rayMode;
-
-      if (currentRayMode === 'principal') {
-        drawPrincipalRays(obj, opticX, p, type, Math.abs(f));
-      } else if (currentRayMode === 'cone') {
-        drawDivergentConeRays(obj, opticX, p, type, Math.abs(f));
-      }
-
-      // 🎯 【關鍵升級處】：當 currentRayMode === 'none' (隱藏光路與像) 時，
-      // 主畫面上隱藏「實像/虛像」箭頭標示，讓學生與教師體驗用屏幕在空無一物的空間尋找清晰像點！
-      if (currentRayMode !== 'none') {
-        if (!p.isParallel) {
-          drawArrowObject(p.imgX, axisY, p.imgH, p.isReal ? '#34d399' : '#f472b6', p.isReal ? '實像 I' : '虛像 I', !p.isReal);
-        }
-      }
-
-      // Draw Observer Eye
-      const eyeInCone = checkEyeInLightCone(eye, opticX, p);
-      drawObserverEye(eye.x, eye.y, eyeInCone);
-
-      // Render Viewports (屏幕視窗依據物理像距距離，即時計算模糊與聚焦呈現)
-      renderScreenViewport(p);
-      renderEyeViewportSingle(p, eyeInCone);
-
-      // Update Live UI Data
-      updateSingleDataUI(p);
-    }
-
-    function drawOpticalElement(x, type, f) {
+    function drawRaySegment(ctx, x1, y1, x2, y2, color, dashed = false, arrowAt = 0.5, lineWidth = null, alpha = 1) {
       ctx.save();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#38bdf8';
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth !== null ? lineWidth : (dashed ? 1.5 : 2);
+      if (dashed) ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
 
-      const lensH = 160;
-
-      if (type === 'convex_lens') {
+      if (!dashed && arrowAt !== null) {
+        const mx = x1 + (x2 - x1) * arrowAt;
+        const my = y1 + (y2 - y1) * arrowAt;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const len = 6.5;
         ctx.beginPath();
-        ctx.ellipse(x, axisY, 12, lensH/2, 0, 0, Math.PI * 2);
+        ctx.moveTo(mx + len * Math.cos(angle), my + len * Math.sin(angle));
+        ctx.lineTo(mx - len * Math.cos(angle - Math.PI / 5), my - len * Math.sin(angle - Math.PI / 5));
+        ctx.lineTo(mx - len * Math.cos(angle + Math.PI / 5), my - len * Math.sin(angle + Math.PI / 5));
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawOpticalElement(ctx, cx, cy, halfH, type) {
+      ctx.save();
+      if (type === 'convex_lens') {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - halfH);
+        ctx.quadraticCurveTo(cx + 22, cy, cx, cy + halfH);
+        ctx.quadraticCurveTo(cx - 22, cy, cx, cy - halfH);
         ctx.fill();
         ctx.stroke();
       } else if (type === 'concave_lens') {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(x - 12, axisY - lensH/2);
-        ctx.lineTo(x + 12, axisY - lensH/2);
-        ctx.quadraticCurveTo(x + 3, axisY, x + 12, axisY + lensH/2);
-        ctx.lineTo(x - 12, axisY + lensH/2);
-        ctx.quadraticCurveTo(x - 3, axisY, x - 12, axisY - lensH/2);
-        ctx.closePath();
+        ctx.moveTo(cx - 14, cy - halfH);
+        ctx.lineTo(cx + 14, cy - halfH);
+        ctx.quadraticCurveTo(cx + 3, cy, cx + 14, cy + halfH);
+        ctx.lineTo(cx - 14, cy + halfH);
+        ctx.quadraticCurveTo(cx - 3, cy, cx - 14, cy - halfH);
         ctx.fill();
         ctx.stroke();
       } else if (type === 'concave_mirror') {
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(x - f * 2, axisY, f * 2, -Math.PI / 6, Math.PI / 6, false);
+        ctx.moveTo(cx - 10, cy - halfH);
+        ctx.quadraticCurveTo(cx + 18, cy, cx - 10, cy + halfH);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
-        ctx.lineWidth = 1;
-        for (let a = -Math.PI/6; a <= Math.PI/6; a += 0.05) {
-          const px = (x - f * 2) + f * 2 * Math.cos(a);
-          const py = axisY + f * 2 * Math.sin(a);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        for (let t = 0.08; t <= 0.92; t += 0.06) {
+          const y = cy - halfH + t * 2 * halfH;
+          const x = (1 - t) * (1 - t) * (cx - 10) + 2 * (1 - t) * t * (cx + 18) + t * t * (cx - 10);
           ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px + 8, py - 4);
+          ctx.moveTo(x + 2, y);
+          ctx.lineTo(x + 10, y - 6);
           ctx.stroke();
         }
       } else if (type === 'convex_mirror') {
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(x + f * 2, axisY, f * 2, Math.PI - Math.PI / 6, Math.PI + Math.PI / 6, false);
+        ctx.moveTo(cx + 10, cy - halfH);
+        ctx.quadraticCurveTo(cx - 18, cy, cx + 10, cy + halfH);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
-        ctx.lineWidth = 1;
-        for (let a = Math.PI - Math.PI/6; a <= Math.PI + Math.PI/6; a += 0.05) {
-          const px = (x + f * 2) + f * 2 * Math.cos(a);
-          const py = axisY + f * 2 * Math.sin(a);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.2;
+        for (let t = 0.08; t <= 0.92; t += 0.06) {
+          const y = cy - halfH + t * 2 * halfH;
+          const x = (1 - t) * (1 - t) * (cx + 10) + 2 * (1 - t) * t * (cx - 18) + t * t * (cx + 10);
           ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px + 8, py - 4);
+          ctx.moveTo(x + 2, y);
+          ctx.lineTo(x + 10, y - 6);
           ctx.stroke();
         }
       }
+      ctx.restore();
+    }
 
-      // Draw Focal Points
-      ctx.fillStyle = '#e2e8f0';
+    // =========================================================================
+    // 分頁一：透鏡與面鏡成像 + 屏幕尋像 + 座標圖 + 10筆快照
+    // =========================================================================
+    const benchCanvas = document.getElementById('bench-canvas');
+    const benchCtx = benchCanvas.getContext('2d');
+    const benchContainer = document.getElementById('bench-canvas-container');
 
-      [x - f, x + f, x - 2*f, x + 2*f].forEach((fx, idx) => {
-        ctx.beginPath();
-        ctx.arc(fx, axisY, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = '10px sans-serif';
-        ctx.fillStyle = '#94a3b8';
-        const label = (idx === 0) ? 'F₁' : (idx === 1) ? "F₁'" : (idx === 2) ? '2F₁' : "2F₁'";
-        ctx.fillText(label, fx - 8, axisY + 16);
+    const graphCanvas = document.getElementById('graph-canvas');
+    const graphCtx = graphCanvas.getContext('2d');
+    const graphContainer = document.getElementById('graph-canvas-container');
+
+    const SNAPSHOT_PALETTE = [
+      '#0284c7', '#0891b2', '#0d9488', '#059669', '#65a30d',
+      '#ca8a04', '#d97706', '#ea580c', '#dc2626', '#9333ea'
+    ];
+
+    const benchState = {
+      type: 'convex_lens', // convex_lens, concave_lens, concave_mirror, convex_mirror
+      mode: 'ray',         // 'ray' | 'screen'
+      fMag: 50,            // 焦距大小 (cm)
+      doVal: 110,          // 物距 (cm, 永遠 > 0，位於 x = -doVal)
+      hoVal: 35,           // 物高 (cm, 拖曳畫布時固定不變)
+      screenX: 100,        // 屏幕位置 (世界座標 x, cm)
+      showPrincipalRays: true,
+      showMultiRays: false,
+      showExtensions: true,
+      showScreenAnswer: false,
+      autoSnapshot: true,
+      snapshots: [],       // 嚴格最多 10 筆 FIFO
+      nextSnapId: 1,
+      hoveredSnapId: null,
+      dragTarget: null,    // 'object' | 'screen' | null
+      lastSnapTime: 0,
+      lastSnapDo: null,
+      // 畫布轉換參數
+      width: 800,
+      height: 440,
+      cx: 400,
+      cy: 225,
+      pxPerCm: 1.85
+    };
+
+    function getSignedF() {
+      return (benchState.type === 'convex_lens' || benchState.type === 'concave_mirror')
+        ? benchState.fMag
+        : -benchState.fMag;
+    }
+
+    function isMirrorType() {
+      return benchState.type === 'concave_mirror' || benchState.type === 'convex_mirror';
+    }
+
+    function computeOptics(doVal, hoVal, f, isMirror) {
+      if (Math.abs(doVal - f) < 0.8) {
+        return {
+          isInfinity: true,
+          di: Infinity,
+          xImg: Infinity,
+          hi: Infinity,
+          m: Infinity,
+          isReal: false,
+          natureTags: ['成像於無窮遠', '不成像'],
+          natureText: '無窮遠（不成像）'
+        };
+      }
+      const di = (doVal * f) / (doVal - f);
+      const m = -di / doVal;
+      const hi = m * hoVal;
+      const isReal = di > 0;
+      // 透鏡：x_i = +d_i；面鏡：x_i = -d_i
+      const xImg = isMirror ? -di : di;
+
+      const orient = m < 0 ? '倒立' : '正立';
+      const absM = Math.abs(m);
+      let size = '等大';
+      if (absM > 1.03) size = '放大';
+      else if (absM < 0.97) size = '縮小';
+      const typeStr = isReal ? '實像' : '虛像';
+
+      return {
+        isInfinity: false,
+        di,
+        xImg,
+        hi,
+        m,
+        isReal,
+        natureTags: [orient, size, typeStr],
+        natureText: `${orient}${size}${typeStr}`
+      };
+    }
+
+    function cmToX(xCm) { return benchState.cx + xCm * benchState.pxPerCm; }
+    function cmToY(yCm) { return benchState.cy - yCm * benchState.pxPerCm; }
+    function xToCm(px) { return (px - benchState.cx) / benchState.pxPerCm; }
+
+    function resizeBenchAll() {
+      const rect = benchContainer.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const dpr = window.devicePixelRatio || 1;
+        benchCanvas.width = rect.width * dpr;
+        benchCanvas.height = rect.height * dpr;
+        benchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        benchState.width = rect.width;
+        benchState.height = rect.height;
+        benchState.cx = rect.width * 0.5;
+        benchState.cy = rect.height * 0.53;
+        // 讓畫布左右大約涵蓋 ±225 cm
+        benchState.pxPerCm = Math.max(1.1, Math.min(2.2, rect.width / 450));
+      }
+
+      const gRect = graphContainer.getBoundingClientRect();
+      if (gRect.width > 0 && gRect.height > 0) {
+        const dpr = window.devicePixelRatio || 1;
+        graphCanvas.width = gRect.width * dpr;
+        graphCanvas.height = gRect.height * dpr;
+        graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      drawBench();
+      drawGraph();
+    }
+
+    function setOpticalType(type) {
+      benchState.type = type;
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        if (btn.dataset.type === type) {
+          btn.className = 'opt-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'opt-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      // 切換面鏡時自動將紙屏移到左側合理位置；透鏡時移到右側
+      benchState.screenX = isMirrorType() ? -95 : 100;
+      clearSnapshots();
+      drawBench();
+      drawGraph();
+    }
+
+    function setBenchMode(mode) {
+      benchState.mode = mode;
+      const btnRay = document.getElementById('mode-btn-ray');
+      const btnScr = document.getElementById('mode-btn-screen');
+      const rayBar = document.getElementById('ray-options-bar');
+      const scrBar = document.getElementById('screen-options-bar');
+      const previewCard = document.getElementById('screen-preview-card');
+      const instText = document.getElementById('bench-instruction-text');
+
+      if (mode === 'ray') {
+        btnRay.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        btnScr.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        rayBar.classList.remove('hidden');
+        rayBar.classList.add('flex');
+        scrBar.classList.add('hidden');
+        scrBar.classList.remove('flex');
+        previewCard.classList.add('hidden');
+        instText.innerHTML = '水平拖曳<strong>藍色物體</strong>可改變物距（物高已鎖定固定，請由下方滑桿調整）。';
+      } else {
+        btnScr.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        btnRay.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        rayBar.classList.add('hidden');
+        rayBar.classList.remove('flex');
+        scrBar.classList.remove('hidden');
+        scrBar.classList.add('flex');
+        previewCard.classList.remove('hidden');
+        instText.innerHTML = '<strong>屏幕尋像模式：</strong>水平拖曳<strong>白色紙屏</strong>尋找清晰實像，觀察右下角預覽窗的模糊變化。';
+      }
+      drawBench();
+    }
+
+    function resetBench() {
+      benchState.fMag = 50;
+      benchState.doVal = 110;
+      benchState.hoVal = 35;
+      benchState.screenX = isMirrorType() ? -95 : 100;
+      syncSliders();
+      clearSnapshots();
+      drawBench();
+      drawGraph();
+    }
+
+    function syncSliders() {
+      document.getElementById('slider-do').value = Math.round(benchState.doVal);
+      document.getElementById('slider-do-label').textContent = `${Math.round(benchState.doVal)} cm`;
+      document.getElementById('slider-ho').value = Math.round(benchState.hoVal);
+      document.getElementById('slider-ho-label').textContent = `${Math.round(benchState.hoVal)} cm`;
+      document.getElementById('slider-f').value = Math.round(benchState.fMag);
+      document.getElementById('slider-f-label').textContent = `${Math.round(benchState.fMag)} cm`;
+    }
+
+    // ---------- 快照邏輯（嚴格最多 10 筆 FIFO） ----------
+    let toastTimer = null;
+    function showSnapshotToast(num) {
+      const toast = document.getElementById('snapshot-toast');
+      document.getElementById('snapshot-toast-num').textContent = num;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 850);
+    }
+
+    function recordSnapshot(force = false) {
+      if (!force && benchState.lastSnapDo !== null && Math.abs(benchState.doVal - benchState.lastSnapDo) < 1.5) {
+        return;
+      }
+      const f = getSignedF();
+      const opt = computeOptics(benchState.doVal, benchState.hoVal, f, isMirrorType());
+      const id = benchState.nextSnapId++;
+      const color = SNAPSHOT_PALETTE[(id - 1) % SNAPSHOT_PALETTE.length];
+
+      benchState.snapshots.push({
+        id,
+        doVal: benchState.doVal,
+        hoVal: benchState.hoVal,
+        ...opt,
+        color
       });
 
-      ctx.restore();
-    }
-
-    function drawArrowObject(x, y, h, color, label, isDashed = false) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 3;
-
-      if (isDashed) ctx.setLineDash([5, 4]);
-
-      const topY = y - h;
-
-      // Shaft
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, topY);
-      ctx.stroke();
-
-      // Arrow Head
-      ctx.setLineDash([]);
-      const headSize = Math.min(10, Math.abs(h) * 0.3);
-      const dir = h >= 0 ? 1 : -1;
-      ctx.beginPath();
-      ctx.moveTo(x, topY);
-      ctx.lineTo(x - headSize / 1.5, topY + headSize * dir);
-      ctx.lineTo(x + headSize / 1.5, topY + headSize * dir);
-      ctx.closePath();
-      ctx.fill();
-
-      // Label
-      if (label) {
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(label, x - 15, topY - 8 * dir);
+      // 嚴格限制最多保存 10 筆
+      while (benchState.snapshots.length > 10) {
+        benchState.snapshots.shift();
       }
 
-      ctx.restore();
+      benchState.lastSnapTime = performance.now();
+      benchState.lastSnapDo = benchState.doVal;
+      showSnapshotToast(id);
+      updateSnapshotTable();
+      drawBench();
+      drawGraph();
     }
 
-    function drawScreen(x, imgX, isReal) {
-      ctx.save();
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 4;
+    function takeManualSnapshot() { recordSnapshot(true); }
 
-      ctx.beginPath();
-      ctx.moveTo(x, axisY - 80);
-      ctx.lineTo(x, axisY + 80);
-      ctx.stroke();
+    function clearSnapshots() {
+      benchState.snapshots = [];
+      benchState.nextSnapId = 1;
+      benchState.hoveredSnapId = null;
+      benchState.lastSnapDo = null;
+      updateSnapshotTable();
+      drawBench();
+      drawGraph();
+    }
 
-      // Base
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(x - 12, axisY + 80, 24, 6);
-
-      // Precision highlight if matching imgX
-      if (isReal && Math.abs(x - imgX) < 8) {
-        ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x - 4, axisY - 84, 8, 168);
+    function updateSnapshotTable() {
+      const count = benchState.snapshots.length;
+      document.getElementById('snapshot-count').textContent = count;
+      document.getElementById('snapshot-table-count').textContent = count;
+      const tbody = document.getElementById('snapshot-table-body');
+      if (count === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">尚無快照紀錄。水平拖曳藍色物體（每 0.5 秒自動拍一張），或點擊「手動快照」。</td></tr>`;
+        return;
       }
-
-      ctx.font = '10px sans-serif';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillText('屏幕 (Screen)', x - 28, axisY + 102);
-
-      ctx.restore();
+      tbody.innerHTML = benchState.snapshots.map(s => {
+        const isHovered = benchState.hoveredSnapId === s.id;
+        return `
+          <tr class="cursor-pointer transition-colors ${isHovered ? 'bg-amber-50' : 'hover:bg-slate-50'}"
+              onmouseenter="highlightSnap(${s.id})"
+              onmouseleave="highlightSnap(null)"
+              onclick="highlightSnap(${isHovered ? 'null' : s.id})">
+            <td class="py-2 px-2.5 font-bold flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${s.color}"></span>
+              #${s.id}
+            </td>
+            <td class="py-2 px-2.5 font-mono">${s.doVal.toFixed(0)} cm</td>
+            <td class="py-2 px-2.5 font-mono">${s.isInfinity ? '∞' : s.di.toFixed(1) + ' cm'}</td>
+            <td class="py-2 px-2.5 font-mono">${s.isInfinity ? '--' : s.hi.toFixed(1) + ' cm'}</td>
+            <td class="py-2 px-2.5 font-mono">${s.isInfinity ? '--' : s.m.toFixed(2) + 'x'}</td>
+            <td class="py-2 px-2.5 font-medium text-slate-700">${s.natureText}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    function drawObserverEye(x, y, inCone) {
-      ctx.save();
-      ctx.translate(x, y);
-
-      // Eye ball
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = inCone ? '#fbbf24' : '#64748b';
-      ctx.lineWidth = 2;
-
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Iris & Pupil
-      ctx.fillStyle = inCone ? '#38bdf8' : '#94a3b8';
-      ctx.beginPath();
-      ctx.arc(-4, 0, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#000';
-      ctx.beginPath();
-      ctx.arc(-4, 0, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Eyelashes
-      ctx.strokeStyle = inCone ? '#fbbf24' : '#94a3b8';
-      ctx.beginPath();
-      ctx.arc(2, 0, 20, Math.PI * 0.7, Math.PI * 1.3);
-      ctx.stroke();
-
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillStyle = inCone ? '#fbbf24' : '#94a3b8';
-      ctx.fillText('觀察者', -18, 28);
-
-      ctx.restore();
+    function highlightSnap(id) {
+      benchState.hoveredSnapId = id;
+      updateSnapshotTable();
+      drawBench();
+      drawGraph();
     }
 
+    // ---------- 繪製分頁一光學畫布 ----------
+    function drawBench() {
+      const ctx = benchCtx;
+      const { width, height, cx, cy, pxPerCm } = benchState;
+      ctx.clearRect(0, 0, width, height);
 
-    // --- Single Principal & Cone Rays ---
-    function drawPrincipalRays(obj, opticX, p, type, f) {
+      // 1. 網格與刻度（每 25 cm 一格）
       ctx.save();
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+      const stepPx = 25 * pxPerCm;
+      for (let x = cx; x < width; x += stepPx) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let x = cx - stepPx; x > 0; x -= stepPx) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = cy; y < height; y += stepPx) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+      for (let y = cy - stepPx; y > 0; y -= stepPx) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+      ctx.restore();
+
+      // 2. 主軸
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
-
-      const objTopX = obj.x;
-      const objTopY = axisY - obj.h;
-      const imgTopX = p.imgX;
-      const imgTopY = axisY - p.imgH;
-
-      // Ray 1: Parallel to axis then through focal point
-      ctx.strokeStyle = '#38bdf8';
       ctx.beginPath();
-      ctx.moveTo(objTopX, objTopY);
-      ctx.lineTo(opticX, objTopY);
-
-      if (type === 'convex_lens') {
-        ctx.lineTo(canvasW, objTopY + (canvasW - opticX) * ((imgTopY - objTopY) / (p.imgX - opticX)));
-        ctx.stroke();
-
-        if (!p.isReal) {
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(opticX, objTopY);
-          ctx.lineTo(imgTopX, imgTopY);
-          ctx.stroke();
-        }
-      } else if (type === 'concave_lens') {
-        const focalX = opticX - f;
-        const slope = (objTopY - axisY) / (opticX - focalX);
-        ctx.lineTo(canvasW, objTopY + slope * (canvasW - opticX));
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(opticX, objTopY);
-        ctx.lineTo(focalX, axisY);
-        ctx.stroke();
-      } else if (type === 'concave_mirror' || type === 'convex_mirror') {
-        ctx.lineTo(opticX, objTopY);
-        ctx.lineTo(0, objTopY + (0 - opticX) * ((imgTopY - objTopY) / (p.imgX - opticX)));
-        ctx.stroke();
-
-        if (!p.isReal) {
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(opticX, objTopY);
-          ctx.lineTo(imgTopX, imgTopY);
-          ctx.stroke();
-        }
-      }
-
-      // Ray 2: Through optical center / vertex
-      ctx.setLineDash([]);
-      ctx.strokeStyle = '#34d399';
-      ctx.beginPath();
-      ctx.moveTo(objTopX, objTopY);
-
-      if (p.isLens) {
-        ctx.lineTo(canvasW, objTopY + (canvasW - objTopX) * ((axisY - objTopY) / (opticX - objTopX)));
-        ctx.stroke();
-
-        if (!p.isReal) {
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(opticX, axisY);
-          ctx.lineTo(imgTopX, imgTopY);
-          ctx.stroke();
-        }
-      } else {
-        ctx.lineTo(opticX, axisY);
-        ctx.lineTo(0, axisY + (0 - opticX) * (-(axisY - objTopY) / (opticX - objTopX)));
-        ctx.stroke();
-
-        if (!p.isReal) {
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(opticX, axisY);
-          ctx.lineTo(imgTopX, imgTopY);
-          ctx.stroke();
-        }
-      }
-
+      ctx.moveTo(0, cy);
+      ctx.lineTo(width, cy);
+      ctx.stroke();
       ctx.restore();
+
+      // 3. 光學元件
+      const elemHalfH = Math.min(height * 0.42, 165);
+      drawOpticalElement(ctx, cx, cy, elemHalfH, benchState.type);
+
+      // 4. 焦點 F 與兩倍焦距 2F 標示
+      const fMag = benchState.fMag;
+      const markers = [
+        { x: -fMag, label: 'F' },
+        { x: -2 * fMag, label: '2F' },
+        { x: fMag, label: "F'" },
+        { x: 2 * fMag, label: "2F'" }
+      ];
+      ctx.save();
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      markers.forEach(m => {
+        const mx = cmToX(m.x);
+        if (mx > 16 && mx < width - 16) {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(mx, cy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#334155';
+          ctx.fillText(m.label, mx, cy + 18);
+        }
+      });
+      ctx.fillStyle = '#475569';
+      ctx.fillText('O', cx + 10, cy + 16);
+      ctx.restore();
+
+      // 5. 快照殘影（光路分析模式或屏幕模式顯示解答時繪製）
+      const showAnalysis = (benchState.mode === 'ray') || benchState.showScreenAnswer;
+      if (showAnalysis) {
+        const totalSnaps = benchState.snapshots.length;
+        benchState.snapshots.forEach((snap, idx) => {
+          const isHovered = benchState.hoveredSnapId === snap.id;
+          const alpha = isHovered ? 1.0 : (0.28 + (idx / Math.max(1, totalSnaps - 1)) * 0.45);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const ox = cmToX(-snap.doVal);
+          const oy = cmToY(snap.hoVal);
+
+          drawArrow(ctx, ox, cy, ox, oy, snap.color, isHovered ? 3.5 : 2, 8, false);
+          ctx.font = isHovered ? 'bold 12px Inter, sans-serif' : '600 10px Inter, sans-serif';
+          ctx.fillStyle = snap.color;
+          ctx.textAlign = 'center';
+          ctx.fillText(`#${snap.id}`, ox, oy - 7);
+
+          if (!snap.isInfinity) {
+            const ix = cmToX(snap.xImg);
+            const iy = cmToY(snap.hi);
+            if (ix > 8 && ix < width - 8) {
+              drawArrow(ctx, ix, cy, ix, iy, snap.color, isHovered ? 3.5 : 2, 8, !snap.isReal);
+              ctx.fillText(`#${snap.id}'`, ix, iy + (snap.hi >= 0 ? -7 : 14));
+            }
+          }
+          ctx.restore();
+        });
+      }
+
+      // 6. 計算目前成像
+      const f = getSignedF();
+      const opt = computeOptics(benchState.doVal, benchState.hoVal, f, isMirrorType());
+      const objX = cmToX(-benchState.doVal);
+      const objY = cmToY(benchState.hoVal);
+
+      // 7. 繪製光線（多光束 + 三條主要光線）
+      if (showAnalysis) {
+        if (benchState.showMultiRays) {
+          drawMultiRayFan(ctx, objX, objY, opt, elemHalfH * 0.86);
+        }
+        if (benchState.showPrincipalRays) {
+          drawPrincipalRays(ctx, objX, objY, opt, f);
+        }
+      }
+
+      // 8. 繪製目前成像（實像或虛像，以及超出畫布時的邊緣方向指示牌）
+      if (showAnalysis) {
+        if (!opt.isInfinity) {
+          const imgX = cmToX(opt.xImg);
+          const imgY = cmToY(opt.hi);
+          const imgColor = opt.isReal ? '#e11d48' : '#9333ea';
+          if (imgX >= 10 && imgX <= width - 10) {
+            drawArrow(ctx, imgX, cy, imgX, imgY, imgColor, 3.8, 12, !opt.isReal, !opt.isReal);
+            ctx.save();
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.fillStyle = imgColor;
+            ctx.textAlign = 'center';
+            const labelY = opt.hi >= 0 ? Math.max(18, imgY - 12) : Math.min(height - 10, imgY + 18);
+            ctx.fillText(opt.isReal ? '實像' : '虛像', imgX, labelY);
+            ctx.restore();
+          } else {
+            // 超出畫布範圍：顯示方向指示牌
+            const onLeft = imgX < 10;
+            const badgeText = onLeft
+              ? `← ${opt.isReal ? '實像' : '虛像'}位於左側遠處 (dᵢ = ${opt.di.toFixed(0)} cm)`
+              : `${opt.isReal ? '實像' : '虛像'}位於右側遠處 (dᵢ = ${opt.di.toFixed(0)} cm) →`;
+            ctx.save();
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            const tw = ctx.measureText(badgeText).width + 24;
+            const bx = onLeft ? 12 : width - tw - 12;
+            const by = 14;
+            ctx.fillStyle = opt.isReal ? 'rgba(225, 29, 72, 0.12)' : 'rgba(147, 51, 234, 0.12)';
+            ctx.strokeStyle = imgColor;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw, 30, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = imgColor;
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeText, bx + tw / 2, by + 19);
+            ctx.restore();
+          }
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(cx + 16, 14, 180, 30, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#b45309';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('成像於無窮遠（不成像）', cx + 106, 33);
+          ctx.restore();
+        }
+      }
+
+      // 9. 屏幕尋像模式：繪製可水平拖曳的白色實驗紙屏
+      if (benchState.mode === 'screen') {
+        const sx = cmToX(benchState.screenX);
+        const scrHalfH = Math.min(height * 0.36, 130);
+        ctx.save();
+        // 紙屏底座
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(sx - 18, cy + scrHalfH, 36, 12, 4);
+        ctx.fill();
+        // 紙屏主體（微立體白板）
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = benchState.dragTarget === 'screen' ? '#4f46e5' : '#475569';
+        ctx.lineWidth = benchState.dragTarget === 'screen' ? 3 : 2;
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.15)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.roundRect(sx - 6, cy - scrHalfH, 12, scrHalfH * 2, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 紙屏頂部拖曳標籤
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↔ 拖曳紙屏尋像', sx, cy - scrHalfH - 10);
+        ctx.restore();
+
+        updateScreenPreview(opt);
+      }
+
+      // 10. 繪製目前物體（藍色箭頭 + 水平拖曳提示）
+      ctx.save();
+      ctx.fillStyle = benchState.dragTarget === 'object' ? 'rgba(79, 70, 229, 0.22)' : 'rgba(79, 70, 229, 0.10)';
+      ctx.beginPath();
+      ctx.arc(objX, (cy + objY) / 2, 18, 0, Math.PI * 2);
+      ctx.fill();
+      drawArrow(ctx, objX, cy, objX, objY, '#4f46e5', 4, 12, false);
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#3730a3';
+      ctx.textAlign = 'center';
+      ctx.fillText('物體', objX, objY - 18);
+      ctx.font = '600 10px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#6366f1';
+      ctx.fillText('↔ 左右拖曳', objX, cy + 32);
+      ctx.restore();
+
+      // 11. 更新數值讀數
+      updateBenchReadout(opt, f);
     }
 
-    function drawDivergentConeRays(obj, opticX, p, type, f) {
-      ctx.save();
+    // 繪製多光束扇形路徑圖（9 條均勻射向孔徑的光線）
+    function drawMultiRayFan(ctx, objX, objY, opt, apertureHalfH) {
+      const { width, cx, cy } = benchState;
+      const isMirror = isMirrorType();
+      const targetX = isMirror ? 0 : width;
       const numRays = 9;
-      const lensH = 140;
-
-      const objTopX = obj.x;
-      const objTopY = axisY - obj.h;
 
       for (let i = 0; i < numRays; i++) {
-        const targetY = (axisY - lensH/2) + (lensH / (numRays - 1)) * i;
+        const frac = (i / (numRays - 1)) * 2 - 1; // -1 到 +1
+        const hitY = cy + frac * apertureHalfH;
 
-        // Incident Ray
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-        ctx.setLineDash([]);
-        ctx.lineWidth = 1.2;
+        // 入射光線
+        drawRaySegment(ctx, objX, objY, cx, hitY, '#f59e0b', false, null, 1.3, 0.55);
 
-        ctx.beginPath();
-        ctx.moveTo(objTopX, objTopY);
-        ctx.lineTo(opticX, targetY);
-        ctx.stroke();
+        if (opt.isInfinity) {
+          // 平行出射（斜率等於過光心/頂點光線）
+          const slope = isMirror ? -(cy - objY) / (cx - objX) : (cy - objY) / (cx - objX);
+          const endY = hitY + slope * (targetX - cx);
+          drawRaySegment(ctx, cx, hitY, targetX, endY, '#f59e0b', false, 0.5, 1.3, 0.55);
+        } else {
+          const imgX = cmToX(opt.xImg);
+          const imgY = cmToY(opt.hi);
+          if (Math.abs(imgX - cx) > 0.5) {
+            const slope = (imgY - hitY) / (imgX - cx);
+            const endY = hitY + slope * (targetX - cx);
+            drawRaySegment(ctx, cx, hitY, targetX, endY, '#f59e0b', false, 0.5, 1.3, 0.55);
 
-        // Refracted / Reflected Ray
-        if (!p.isParallel) {
-          ctx.strokeStyle = p.isReal ? 'rgba(52, 211, 153, 0.8)' : 'rgba(244, 114, 182, 0.8)';
-          ctx.beginPath();
-          ctx.moveTo(opticX, targetY);
-
-          if (p.isLens) {
-            const endX = canvasW;
-            const endY = targetY + (endX - opticX) * ((p.imgH === 0 ? axisY : (axisY - p.imgH)) - targetY) / (p.imgX - opticX);
-            ctx.lineTo(endX, endY);
-            ctx.stroke();
-
-            if (!p.isReal) {
-              ctx.setLineDash([3, 3]);
-              ctx.beginPath();
-              ctx.moveTo(opticX, targetY);
-              ctx.lineTo(p.imgX, axisY - p.imgH);
-              ctx.stroke();
-            }
-          } else { // Mirror
-            const endX = 0;
-            const endY = targetY + (endX - opticX) * ((axisY - p.imgH) - targetY) / (p.imgX - opticX);
-            ctx.lineTo(endX, endY);
-            ctx.stroke();
-
-            if (!p.isReal) {
-              ctx.setLineDash([3, 3]);
-              ctx.beginPath();
-              ctx.moveTo(opticX, targetY);
-              ctx.lineTo(p.imgX, axisY - p.imgH);
-              ctx.stroke();
+            // 若為虛像且開啟延長線，繪製精準交會於虛像頂端的反向虛線
+            if (!opt.isReal && benchState.showExtensions) {
+              drawRaySegment(ctx, cx, hitY, imgX, imgY, '#a855f7', true, null, 1.1, 0.45);
             }
           }
         }
       }
-
-      ctx.restore();
     }
 
-    function checkEyeInLightCone(eye, opticX, p) {
-      if (p.isLens) {
-        if (eye.x <= opticX) return false;
-        const dy = Math.abs(eye.y - axisY);
-        return dy < 100;
+    // 繪製三條主要光線
+    function drawPrincipalRays(ctx, objX, objY, opt, f) {
+      const { width, cx, cy, type } = benchState;
+      const fPx = Math.abs(f) * benchState.pxPerCm;
+      const imgX = opt.isInfinity ? null : cmToX(opt.xImg);
+      const imgY = opt.isInfinity ? null : cmToY(opt.hi);
+      const showExt = benchState.showExtensions;
+
+      const extendLine = (x1, y1, x2, y2, targetX) => {
+        if (Math.abs(x2 - x1) < 0.001) return { x: targetX, y: y2 };
+        const slope = (y2 - y1) / (x2 - x1);
+        return { x: targetX, y: y1 + slope * (targetX - x1) };
+      };
+
+      if (type === 'convex_lens') {
+        // 1. 平行主軸 -> 過右側 F'
+        drawRaySegment(ctx, objX, objY, cx, objY, '#ef4444');
+        const end1 = extendLine(cx, objY, cx + fPx, cy, width);
+        drawRaySegment(ctx, cx, objY, end1.x, end1.y, '#ef4444', false, 0.35);
+        if (!opt.isInfinity && !opt.isReal && showExt) {
+          drawRaySegment(ctx, cx, objY, imgX, imgY, '#9333ea', true);
+        }
+
+        // 2. 過光心 O 不偏折
+        const end2 = extendLine(objX, objY, cx, cy, width);
+        drawRaySegment(ctx, objX, objY, cx, cy, '#3b82f6');
+        drawRaySegment(ctx, cx, cy, end2.x, end2.y, '#3b82f6', false, 0.35);
+        if (!opt.isInfinity && !opt.isReal && showExt) {
+          drawRaySegment(ctx, objX, objY, imgX, imgY, '#9333ea', true);
+        }
+
+        // 3. 過左側 F -> 平行主軸
+        if (!opt.isInfinity) {
+          const hitY = extendLine(objX, objY, cx - fPx, cy, cx).y;
+          if (Math.abs(hitY - cy) < benchState.height * 0.9) {
+            drawRaySegment(ctx, objX, objY, cx, hitY, '#10b981');
+            drawRaySegment(ctx, cx, hitY, width, hitY, '#10b981', false, 0.35);
+            if (!opt.isReal && showExt) {
+              drawRaySegment(ctx, cx, hitY, imgX, imgY, '#9333ea', true);
+            }
+          }
+        }
+      } else if (type === 'concave_lens') {
+        // 1. 平行主軸 -> 發散（延長線過左側 F）
+        drawRaySegment(ctx, objX, objY, cx, objY, '#ef4444');
+        const end1 = extendLine(cx - fPx, cy, cx, objY, width);
+        drawRaySegment(ctx, cx, objY, end1.x, end1.y, '#ef4444', false, 0.45);
+        if (showExt) drawRaySegment(ctx, cx, objY, cx - fPx, cy, '#9333ea', true);
+
+        // 2. 過光心 O
+        const end2 = extendLine(objX, objY, cx, cy, width);
+        drawRaySegment(ctx, objX, objY, cx, cy, '#3b82f6');
+        drawRaySegment(ctx, cx, cy, end2.x, end2.y, '#3b82f6', false, 0.45);
+
+        // 3. 朝向右側 F' -> 折射平行主軸
+        const hitY = extendLine(objX, objY, cx + fPx, cy, cx).y;
+        drawRaySegment(ctx, objX, objY, cx, hitY, '#10b981');
+        drawRaySegment(ctx, cx, hitY, width, hitY, '#10b981', false, 0.45);
+        if (showExt) drawRaySegment(ctx, cx, hitY, imgX, imgY, '#9333ea', true);
+      } else if (type === 'concave_mirror') {
+        // 1. 平行主軸 -> 反射過左側 F
+        drawRaySegment(ctx, objX, objY, cx, objY, '#ef4444');
+        const end1 = extendLine(cx, objY, cx - fPx, cy, 0);
+        drawRaySegment(ctx, cx, objY, end1.x, end1.y, '#ef4444', false, 0.35);
+        if (!opt.isInfinity && !opt.isReal && showExt) {
+          drawRaySegment(ctx, cx, objY, imgX, imgY, '#9333ea', true);
+        }
+
+        // 2. 射向鏡頂 O -> 對稱反射
+        drawRaySegment(ctx, objX, objY, cx, cy, '#3b82f6');
+        const symY = cy + (cy - objY);
+        const end2 = extendLine(cx, cy, objX, symY, 0);
+        drawRaySegment(ctx, cx, cy, end2.x, end2.y, '#3b82f6', false, 0.35);
+        if (!opt.isInfinity && !opt.isReal && showExt) {
+          drawRaySegment(ctx, cx, cy, imgX, imgY, '#9333ea', true);
+        }
+
+        // 3. 過左側 F -> 反射平行主軸
+        if (!opt.isInfinity) {
+          const hitY = extendLine(objX, objY, cx - fPx, cy, cx).y;
+          if (Math.abs(hitY - cy) < benchState.height * 0.9) {
+            drawRaySegment(ctx, objX, objY, cx, hitY, '#10b981');
+            drawRaySegment(ctx, cx, hitY, 0, hitY, '#10b981', false, 0.35);
+            if (!opt.isReal && showExt) {
+              drawRaySegment(ctx, cx, hitY, imgX, imgY, '#9333ea', true);
+            }
+          }
+        }
+      } else if (type === 'convex_mirror') {
+        // 1. 平行主軸 -> 反射發散（延長線過右側 F'）
+        drawRaySegment(ctx, objX, objY, cx, objY, '#ef4444');
+        const end1 = extendLine(cx + fPx, cy, cx, objY, 0);
+        drawRaySegment(ctx, cx, objY, end1.x, end1.y, '#ef4444', false, 0.4);
+        if (showExt) drawRaySegment(ctx, cx, objY, cx + fPx, cy, '#9333ea', true);
+
+        // 2. 射向鏡頂 O -> 對稱反射
+        drawRaySegment(ctx, objX, objY, cx, cy, '#3b82f6');
+        const symY = cy + (cy - objY);
+        const end2 = extendLine(cx, cy, objX, symY, 0);
+        drawRaySegment(ctx, cx, cy, end2.x, end2.y, '#3b82f6', false, 0.4);
+        if (showExt) drawRaySegment(ctx, cx, cy, imgX, imgY, '#9333ea', true);
+
+        // 3. 朝向右側 F' -> 反射平行主軸
+        const hitY = extendLine(objX, objY, cx + fPx, cy, cx).y;
+        drawRaySegment(ctx, objX, objY, cx, hitY, '#10b981');
+        drawRaySegment(ctx, cx, hitY, 0, hitY, '#10b981', false, 0.4);
+        if (showExt) drawRaySegment(ctx, cx, hitY, imgX, imgY, '#9333ea', true);
+      }
+    }
+
+    // 更新屏幕尋像預覽窗
+    function updateScreenPreview(opt) {
+      const sx = benchState.screenX;
+      document.getElementById('screen-pos-badge').textContent = `x = ${sx > 0 ? '+' : ''}${sx.toFixed(0)} cm`;
+
+      const invalidMsg = document.getElementById('screen-invalid-msg');
+      const imgWrap = document.getElementById('screen-image-wrapper');
+      const sharpLabel = document.getElementById('screen-sharpness-label');
+      const sharpBar = document.getElementById('screen-sharpness-bar');
+
+      const isMirror = isMirrorType();
+      // 判斷紙屏是否位於實像可能抵達的一側
+      const onValidSide = isMirror ? (sx < -5) : (sx > 5);
+
+      if (opt.isInfinity || !opt.isReal || !onValidSide) {
+        invalidMsg.classList.remove('hidden');
+        sharpLabel.textContent = '無法承接';
+        sharpLabel.className = 'font-bold text-rose-400';
+        sharpBar.style.width = '0%';
+        sharpBar.className = 'h-full bg-rose-500';
+        return;
+      }
+
+      invalidMsg.classList.add('hidden');
+      const distErr = Math.abs(sx - opt.xImg);
+      // 模糊半徑（模擬光學模糊圈）
+      const blurPx = Math.min(22, distErr * 0.28);
+      const sharpness = Math.max(0, Math.min(100, 100 - distErr * 1.4));
+      // 實像皆為倒立，縮放比例隨放大率微調
+      const scale = Math.max(0.45, Math.min(1.55, Math.abs(opt.m) * 0.85));
+
+      imgWrap.style.filter = `blur(${blurPx.toFixed(1)}px)`;
+      imgWrap.style.transform = `rotate(180deg) scale(${scale.toFixed(2)})`;
+      sharpBar.style.width = `${sharpness.toFixed(0)}%`;
+
+      if (distErr <= 4.5) {
+        sharpLabel.textContent = '✓ 找到清晰實像！';
+        sharpLabel.className = 'font-bold text-emerald-400';
+        sharpBar.className = 'h-full bg-emerald-400';
+      } else if (distErr <= 22) {
+        sharpLabel.textContent = '接近中（微模糊）';
+        sharpLabel.className = 'font-bold text-amber-300';
+        sharpBar.className = 'h-full bg-amber-400';
       } else {
-        if (eye.x >= opticX) return false;
-        const dy = Math.abs(eye.y - axisY);
-        return dy < 100;
+        sharpLabel.textContent = '非常模糊';
+        sharpLabel.className = 'font-bold text-rose-400';
+        sharpBar.className = 'h-full bg-rose-400';
       }
     }
 
-
-    // --- Render Multi-Lens System ---
-    function renderMultiSystem() {
-      const p = calcMultiPhysics();
-      const { obj, l1, l2, eye } = multiState;
-
-      // 1. Draw Optics L1 and L2
-      drawOpticalElement(l1.x, 'convex_lens', Math.abs(l1.f));
-      drawOpticalElement(l2.x, l2.f < 0 ? 'concave_lens' : 'convex_lens', Math.abs(l2.f));
-
-      // Labels for Lens L1 and L2
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText('物鏡 L₁', l1.x - 20, axisY - 100);
-      ctx.fillStyle = '#c084fc';
-      ctx.fillText('目鏡 L₂', l2.x - 20, axisY - 100);
-
-      // 2. Draw Original Object O
-      drawArrowObject(obj.x, axisY, obj.h, '#34d399', '物體 O');
-
-      // 3. Draw Intermediate Image I1
-      if (!p.isParallel1) {
-        drawArrowObject(p.x_i1, axisY, p.h_i1, '#fbbf24', p.isReal1 ? '中間實像 I₁' : '中間虛像 I₁', !p.isReal1);
+    function updateBenchReadout(opt, f) {
+      document.getElementById('val-do').textContent = `${benchState.doVal.toFixed(0)} cm`;
+      document.getElementById('val-f').textContent = `${f > 0 ? '+' : ''}${f.toFixed(0)} cm`;
+      if (opt.isInfinity) {
+        document.getElementById('val-di').textContent = '∞';
+        document.getElementById('val-m').textContent = '--';
+        document.getElementById('val-formula').textContent = `1/${benchState.doVal.toFixed(0)} + 1/∞ = 1/${f.toFixed(0)}`;
+      } else {
+        document.getElementById('val-di').textContent = `${opt.di > 0 ? '+' : ''}${opt.di.toFixed(1)} cm`;
+        document.getElementById('val-m').textContent = `${opt.m > 0 ? '+' : ''}${opt.m.toFixed(2)}x`;
+        document.getElementById('val-formula').textContent =
+          `1/(${benchState.doVal.toFixed(0)}) + 1/(${opt.di.toFixed(1)}) = 1/(${f.toFixed(0)})`;
       }
 
-      // 4. Draw Final Image I2
-      if (!p.isParallel2) {
-        drawArrowObject(p.x_i2, axisY, p.h_i2, '#f472b6', p.isReal2 ? '最終實像 I₂' : '最終虛像 I₂', !p.isReal2);
-      }
-
-      // 5. Light Ray Propagation Path
-      drawMultiRayPaths(obj, l1, l2, p);
-
-      // 6. Observer Eye & Cone Detection
-      const eyeInCone = (eye.x > l2.x) && (Math.abs(eye.y - axisY) < 90);
-      drawObserverEye(eye.x, eye.y, eyeInCone);
-
-      // 7. Update Viewports & Data Cards
-      renderEyeViewportMulti(p, eyeInCone);
-      updateMultiDataUI(p);
+      const badgeBox = document.getElementById('image-nature-badges');
+      badgeBox.innerHTML = opt.natureTags.map(tag => {
+        let cls = 'bg-slate-100 text-slate-700';
+        if (tag === '實像') cls = 'bg-rose-100 text-rose-700';
+        else if (tag === '虛像') cls = 'bg-purple-100 text-purple-700';
+        else if (tag === '放大') cls = 'bg-emerald-100 text-emerald-700';
+        else if (tag === '縮小') cls = 'bg-sky-100 text-sky-700';
+        else if (tag.includes('無窮遠')) cls = 'bg-amber-100 text-amber-800';
+        return `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${cls}">${tag}</span>`;
+      }).join('');
     }
 
-    function drawMultiRayPaths(obj, l1, l2, p) {
-      ctx.save();
+    // =========================================================================
+    // 物距 (d₀) 對 像距 (dᵢ) 關係座標圖（標示 f 與 2f）
+    // =========================================================================
+    function drawGraph() {
+      const ctx = graphCtx;
+      const rect = graphContainer.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w === 0 || h === 0) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const f = getSignedF();
+      const fMag = benchState.fMag;
+      const padL = 52, padR = 18, padT = 18, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // 座標軸範圍：d_o ∈ [0, maxDo]，d_i ∈ [-maxDi, +maxDi]
+      const maxDo = Math.max(220, fMag * 4.2);
+      const maxDi = Math.max(220, fMag * 4.2);
+
+      const mapX = (doV) => padL + (doV / maxDo) * plotW;
+      const mapY = (diV) => padT + plotH * 0.5 - (diV / maxDi) * (plotH * 0.5);
+      const yZero = mapY(0);
+
+      // 1. 實像區 (d_i > 0) 與 虛像區 (d_i < 0) 背景分區
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.04)';
+      ctx.fillRect(padL, padT, plotW, plotH * 0.5);
+      ctx.fillStyle = 'rgba(147, 51, 234, 0.05)';
+      ctx.fillRect(padL, yZero, plotW, plotH * 0.5);
+
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.7)';
+      ctx.textAlign = 'right';
+      ctx.fillText('實像區 (dᵢ > 0)', padL + plotW - 6, padT + 15);
+      ctx.fillStyle = 'rgba(147, 51, 234, 0.75)';
+      ctx.fillText('虛像區 (dᵢ < 0)', padL + plotW - 6, padT + plotH - 8);
+
+      // 2. 座標軸主線
+      ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
-
-      const objTopX = obj.x;
-      const objTopY = axisY - obj.h;
-      const i1TopX = p.x_i1;
-      const i1TopY = axisY - p.h_i1;
-      const i2TopX = p.x_i2;
-      const i2TopY = axisY - p.h_i2;
-
-      // Stage 1 Rays (Object O to L1, then to I1)
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
       ctx.beginPath();
-      ctx.moveTo(objTopX, objTopY);
-      ctx.lineTo(l1.x, objTopY);
-      ctx.lineTo(l2.x, objTopY + (l2.x - l1.x) * ((i1TopY - objTopY) / (i1TopX - l1.x)));
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); // Y軸
+      ctx.moveTo(padL, yZero); ctx.lineTo(padL + plotW, yZero); // X軸 (d_i = 0)
       ctx.stroke();
 
+      // 3. 標示橫軸 f 與 2f 刻度線與公分數值
+      const xTicks = [
+        { val: fMag, lbl: f > 0 ? `f (${fMag})` : `|f| (${fMag})` },
+        { val: 2 * fMag, lbl: f > 0 ? `2f (${2 * fMag})` : `2|f| (${2 * fMag})` }
+      ];
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      xTicks.forEach(t => {
+        const tx = mapX(t.val);
+        if (tx <= padL + plotW) {
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(tx, padT); ctx.lineTo(tx, padT + plotH); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#334155';
+          ctx.fillText(t.lbl, tx, padT + plotH + 14);
+        }
+      });
+
+      // 4. 標示縱軸 +f, +2f, 0, -f, -2f
+      const yTicks = [
+        { val: 2 * fMag, lbl: '+2f' },
+        { val: fMag, lbl: '+f' },
+        { val: 0, lbl: '0' },
+        { val: -fMag, lbl: '-f' },
+        { val: -2 * fMag, lbl: '-2f' }
+      ];
+      ctx.textAlign = 'right';
+      yTicks.forEach(t => {
+        const ty = mapY(t.val);
+        if (ty >= padT && ty <= padT + plotH) {
+          if (t.val !== 0) {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(padL + plotW, ty); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.fillStyle = '#334155';
+          ctx.fillText(t.lbl, padL - 6, ty + 3);
+        }
+      });
+
+      // 軸標題
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('物距 d₀ (cm)', padL + plotW / 2, h - 6);
+
+      // 5. 漸近線
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([5, 4]);
+      if (f > 0) {
+        // d_o = f 與 d_i = f
+        const xf = mapX(fMag);
+        const yf = mapY(fMag);
+        ctx.beginPath(); ctx.moveTo(xf, padT); ctx.lineTo(xf, padT + plotH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, yf); ctx.lineTo(padL + plotW, yf); ctx.stroke();
+      } else {
+        // d_i = -|f|
+        const ynf = mapY(-fMag);
+        ctx.beginPath(); ctx.moveTo(padL, ynf); ctx.lineTo(padL + plotW, ynf); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 6. 繪製理論雙曲線 1/d_o + 1/d_i = 1/f
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(objTopX, objTopY);
-      ctx.lineTo(l1.x, axisY);
-      ctx.lineTo(l2.x, axisY + (l2.x - l1.x) * ((i1TopY - axisY) / (i1TopX - l1.x)));
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.2;
+      let started = false;
+      for (let d = 1; d <= maxDo; d += 1) {
+        if (Math.abs(d - f) < 1.2) { started = false; continue; }
+        const di = (d * f) / (d - f);
+        if (Math.abs(di) > maxDi * 1.15) { started = false; continue; }
+        const px = mapX(d);
+        const py = mapY(di);
+        if (!started) { ctx.beginPath(); ctx.moveTo(px, py); started = true; }
+        else { ctx.lineTo(px, py); }
+        if (d + 1 > maxDo || Math.abs((d + 1) - f) < 1.2) ctx.stroke();
+      }
       ctx.stroke();
 
-      // Stage 2 Rays (Through Lens 2 to Final Image I2)
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
-      const rayL2Y1 = objTopY + (l2.x - l1.x) * ((i1TopY - objTopY) / (i1TopX - l1.x));
+      // 標示特徵點 (2f, 2f)
+      if (f > 0) {
+        const x2f = mapX(2 * fMag);
+        const y2f = mapY(2 * fMag);
+        ctx.fillStyle = '#0f766e';
+        ctx.beginPath(); ctx.arc(x2f, y2f, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('(2f, 2f)', x2f + 6, y2f - 5);
+      }
 
-      ctx.beginPath();
-      ctx.moveTo(l2.x, rayL2Y1);
-      ctx.lineTo(canvasW, rayL2Y1 + (canvasW - l2.x) * ((i2TopY - rayL2Y1) / (i2TopX - l2.x)));
-      ctx.stroke();
-
-      if (!p.isReal2) {
-        ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-        ctx.setLineDash([4, 4]);
+      // 7. 繪製最多 10 筆快照點
+      benchState.snapshots.forEach(s => {
+        if (s.isInfinity || Math.abs(s.di) > maxDi) return;
+        const sx = mapX(s.doVal);
+        const sy = mapY(s.di);
+        const isHov = benchState.hoveredSnapId === s.id;
+        ctx.fillStyle = s.color;
         ctx.beginPath();
-        ctx.moveTo(l2.x, rayL2Y1);
-        ctx.lineTo(i2TopX, i2TopY);
+        ctx.arc(sx, sy, isHov ? 6 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        if (isHov) {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`#${s.id}`, sx, sy - 7);
+      });
+
+      // 8. 目前 (d_o, d_i) 醒目圓點與投影線
+      const curOpt = computeOptics(benchState.doVal, benchState.hoVal, f, isMirrorType());
+      if (!curOpt.isInfinity && Math.abs(curOpt.di) <= maxDi) {
+        const cxPt = mapX(benchState.doVal);
+        const cyPt = mapY(curOpt.di);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cxPt, yZero); ctx.lineTo(cxPt, cyPt);
+        ctx.moveTo(padL, cyPt); ctx.lineTo(cxPt, cyPt);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(cxPt, cyPt, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
-
       ctx.restore();
     }
 
-
-    // --- Viewports Rendering ---
-
-    function renderScreenViewport(p) {
-      screenCtx.clearRect(0, 0, screenCanvas.width, screenCanvas.height);
-      screenCtx.fillStyle = '#05070a';
-      screenCtx.fillRect(0, 0, screenCanvas.width, screenCanvas.height);
-
-      const tag = document.getElementById('screenBlurTag');
-
-      if (!p.isReal) {
-        tag.innerText = '無實像 (虛像無法捕捉)';
-        tag.className = 'status-badge badge-virtual';
-        screenCtx.fillStyle = '#64748b';
-        screenCtx.font = '12px sans-serif';
-        screenCtx.fillText('虛像無法在屏幕上會聚成像', 50, 65);
-        return;
-      }
-
-      // Calculate focal offset
-      const distErr = Math.abs(singleState.screenX - p.imgX);
-      const blurAmount = Math.min(20, distErr * 0.15);
-
-      if (distErr < 5) {
-        tag.innerText = '精確聚焦 (Clear)';
-        tag.className = 'status-badge badge-real';
-      } else {
-        tag.innerText = `散焦模糊 (Blur: ${distErr.toFixed(0)}px)`;
-        tag.className = 'status-badge';
-        tag.style.background = '#334155';
-      }
-
-      screenCtx.save();
-      screenCtx.filter = `blur(${blurAmount}px)`;
-
-      // Draw Screen Arrow Image
-      const cx = screenCanvas.width / 2;
-      const cy = screenCanvas.height / 2;
-      const scale = 0.8;
-      const h = p.imgH * scale;
-
-      screenCtx.strokeStyle = '#34d399';
-      screenCtx.lineWidth = 4;
-      screenCtx.beginPath();
-      screenCtx.moveTo(cx, cy + h/2);
-      screenCtx.lineTo(cx, cy - h/2);
-      screenCtx.stroke();
-
-      // Arrow head
-      screenCtx.fillStyle = '#34d399';
-      const dir = h >= 0 ? 1 : -1;
-      screenCtx.beginPath();
-      screenCtx.moveTo(cx, cy - h/2);
-      screenCtx.lineTo(cx - 8, cy - h/2 + 10 * dir);
-      screenCtx.lineTo(cx + 8, cy - h/2 + 10 * dir);
-      screenCtx.closePath();
-      screenCtx.fill();
-
-      screenCtx.restore();
-    }
-
-    function renderEyeViewportSingle(p, eyeInCone) {
-      eyeCtx.clearRect(0, 0, eyeCanvas.width, eyeCanvas.height);
-      eyeCtx.fillStyle = '#05070a';
-      eyeCtx.fillRect(0, 0, eyeCanvas.width, eyeCanvas.height);
-
-      const badge = document.getElementById('eyeStatusBadge');
-
-      if (!eyeInCone) {
-        badge.innerText = '未在視角內';
-        badge.className = 'status-badge badge-virtual';
-        eyeCtx.fillStyle = '#64748b';
-        eyeCtx.font = '12px sans-serif';
-        eyeCtx.fillText('請將眼睛移至光束出口範圍內', 45, 65);
-        return;
-      }
-
-      badge.innerText = p.isReal ? '看見實像' : '看見虛像';
-      badge.className = p.isReal ? 'status-badge badge-real' : 'status-badge badge-virtual';
-
-      const cx = eyeCanvas.width / 2;
-      const cy = eyeCanvas.height / 2;
-      const scale = 0.8;
-      const h = p.imgH * scale;
-
-      eyeCtx.save();
-      eyeCtx.strokeStyle = p.isReal ? '#34d399' : '#f472b6';
-      eyeCtx.lineWidth = 4;
-      eyeCtx.beginPath();
-      eyeCtx.moveTo(cx, cy + h/2);
-      eyeCtx.lineTo(cx, cy - h/2);
-      eyeCtx.stroke();
-
-      eyeCtx.fillStyle = p.isReal ? '#34d399' : '#f472b6';
-      const dir = h >= 0 ? 1 : -1;
-      eyeCtx.beginPath();
-      eyeCtx.moveTo(cx, cy - h/2);
-      eyeCtx.lineTo(cx - 8, cy - h/2 + 10 * dir);
-      eyeCtx.lineTo(cx + 8, cy - h/2 + 10 * dir);
-      eyeCtx.closePath();
-      eyeCtx.fill();
-      eyeCtx.restore();
-    }
-
-    function renderEyeViewportMulti(p, eyeInCone) {
-      eyeCtx.clearRect(0, 0, eyeCanvas.width, eyeCanvas.height);
-      eyeCtx.fillStyle = '#05070a';
-      eyeCtx.fillRect(0, 0, eyeCanvas.width, eyeCanvas.height);
-
-      const badge = document.getElementById('eyeStatusBadge');
-
-      if (!eyeInCone) {
-        badge.innerText = '未位於目鏡視角內';
-        badge.className = 'status-badge badge-virtual';
-        eyeCtx.fillStyle = '#64748b';
-        eyeCtx.font = '12px sans-serif';
-        eyeCtx.fillText('將眼睛移至目鏡 L₂ 右側', 55, 65);
-        return;
-      }
-
-      badge.innerText = '看見最終像 I₂';
-      badge.className = 'status-badge badge-virtual';
-
-      const cx = eyeCanvas.width / 2;
-      const cy = eyeCanvas.height / 2;
-      const scale = Math.min(1.2, 100 / Math.abs(p.h_i2 || 1));
-      const h = p.h_i2 * scale;
-
-      eyeCtx.save();
-      eyeCtx.strokeStyle = '#f472b6';
-      eyeCtx.lineWidth = 4;
-      eyeCtx.beginPath();
-      eyeCtx.moveTo(cx, cy + h/2);
-      eyeCtx.lineTo(cx, cy - h/2);
-      eyeCtx.stroke();
-
-      eyeCtx.fillStyle = '#f472b6';
-      const dir = h >= 0 ? 1 : -1;
-      eyeCtx.beginPath();
-      eyeCtx.moveTo(cx, cy - h/2);
-      eyeCtx.lineTo(cx - 8, cy - h/2 + 10 * dir);
-      eyeCtx.lineTo(cx + 8, cy - h/2 + 10 * dir);
-      eyeCtx.closePath();
-      eyeCtx.fill();
-      eyeCtx.restore();
-    }
-
-
-    // --- Live UI Data Updates ---
-
-    function updateSingleDataUI(p) {
-      const grid = document.getElementById('dataGrid');
-      grid.innerHTML = `
-        <div class="data-item"><div class="data-label">物距 do</div><div class="data-value">${p.doVal.toFixed(1)} px</div></div>
-        <div class="data-item"><div class="data-label">像距 di</div><div class="data-value">${p.isParallel ? '∞ (平行)' : p.diVal.toFixed(1) + ' px'}</div></div>
-        <div class="data-item"><div class="data-label">放大率 m</div><div class="data-value">${p.isParallel ? '∞' : p.m.toFixed(2)} x</div></div>
-        <div class="data-item"><div class="data-label">成像性質</div><div class="data-value" style="color:${p.isReal?'var(--accent-green)':'var(--accent-pink)'}">
-          ${p.isParallel ? '不成像' : (p.isReal ? '正立/倒立實像' : '正立/倒立虛像')}
-        </div></div>
-      `;
-    }
-
-    function updateMultiDataUI(p) {
-      const grid = document.getElementById('dataGrid');
-      grid.innerHTML = `
-        <div class="data-item"><div class="data-label">L₁ 一次物距 do1</div><div class="data-value">${p.do1.toFixed(1)} px</div></div>
-        <div class="data-item"><div class="data-label">L₁ 一次像距 di1</div><div class="data-value">${p.di1.toFixed(1)} px</div></div>
-        <div class="data-item"><div class="data-label">L₂ 二次物距 do2</div><div class="data-value">${p.do2.toFixed(1)} px</div></div>
-        <div class="data-item"><div class="data-label">L₂ 最終像距 di2</div><div class="data-value">${p.di2.toFixed(1)} px</div></div>
-        <div class="data-item"><div class="data-label">總放大率 Mtotal</div><div class="data-value" style="color:var(--accent-pink)">${p.mTotal.toFixed(2)} x</div></div>
-        <div class="data-item"><div class="data-label">最終像性質</div><div class="data-value" style="color:var(--accent-purple)">
-          ${p.h_i2 < 0 ? '倒立' : '正立'} ${p.isReal2 ? '實像' : '虛像'}
-        </div></div>
-      `;
-    }
-
-
-    // --- Snapshot Management ---
-
-    function takeSnapshot() {
-      const p = calcSinglePhysics();
-      if (p.isParallel) return;
-
-      const snapshot = {
-        time: new Date().toLocaleTimeString(),
-        doVal: p.doVal,
-        diVal: p.diVal,
-        m: p.m,
-        isReal: p.isReal,
-        objX: singleState.obj.x,
-        imgX: p.imgX,
-        imgH: p.imgH
-      };
-
-      singleState.snapshots.unshift(snapshot);
-      if (singleState.snapshots.length > 8) singleState.snapshots.pop();
-
-      updateSnapshotTable();
-    }
-
-    function updateSnapshotTable() {
-      const tbody = document.getElementById('snapshotTableBody');
-      const countTag = document.getElementById('snapCountTag');
-      countTag.innerText = singleState.snapshots.length + ' 筆';
-
-      if (singleState.snapshots.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted)">無記錄，請開啟動態快照並移動物體</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = singleState.snapshots.map(s => `
-        <tr>
-          <td>${s.doVal.toFixed(0)}</td>
-          <td>${s.diVal.toFixed(0)}</td>
-          <td>${s.m.toFixed(2)}x</td>
-          <td><span class="status-badge ${s.isReal?'badge-real':'badge-virtual'}">${s.isReal?'實像':'虛像'}</span></td>
-        </tr>
-      `).join('');
-    }
-
-    function drawGhostSnapshot(s) {
-      ctx.save();
-      ctx.globalAlpha = 0.35;
-
-      drawArrowObject(s.objX, axisY, singleState.obj.h, '#94a3b8', null);
-      drawArrowObject(s.imgX, axisY, s.imgH, s.isReal ? '#34d399' : '#f472b6', null, !s.isReal);
-
-      ctx.strokeStyle = '#64748b';
-      ctx.setLineDash([2, 4]);
-      ctx.beginPath();
-      ctx.moveTo(s.objX, axisY - singleState.obj.h);
-      ctx.lineTo(s.imgX, axisY - s.imgH);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-
-    // --- Mouse & Touch Dragging Handlers ---
-
-    function getMousePos(e) {
+    // ---------- 分頁一 Pointer Events（物高鎖定，僅水平拖曳物體或紙屏） ----------
+    function getPointerPos(canvas, e) {
       const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
-      };
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
 
-    canvas.addEventListener('mousedown', onDragStart);
-    canvas.addEventListener('touchstart', onDragStart, { passive: false });
-    window.addEventListener('mousemove', onDragMove);
-    window.addEventListener('touchmove', onDragMove, { passive: false });
-    window.addEventListener('mouseup', onDragEnd);
-    window.addEventListener('touchend', onDragEnd);
+    benchCanvas.addEventListener('pointerdown', (e) => {
+      const pos = getPointerPos(benchCanvas, e);
+      const objX = cmToX(-benchState.doVal);
+      const scrX = cmToX(benchState.screenX);
 
-    function onDragStart(e) {
-      if (e.cancelable && e.type === 'touchstart') e.preventDefault();
-      const pos = getMousePos(e);
-
-      if (systemMode === 'single') {
-        if (Math.abs(pos.x - singleState.obj.x) < 35) {
-          draggingTarget = 'obj';
-          return;
-        }
-        if (Math.abs(pos.x - singleState.screenX) < 30) {
-          draggingTarget = 'screen';
-          return;
-        }
-        if (Math.hypot(pos.x - singleState.eye.x, pos.y - singleState.eye.y) < 36) {
-          draggingTarget = 'eye';
-          return;
-        }
-      } else {
-        if (Math.abs(pos.x - multiState.obj.x) < 35) {
-          draggingTarget = 'obj';
-          return;
-        }
-        if (Math.abs(pos.x - multiState.l1.x) < 35) {
-          draggingTarget = 'l1';
-          return;
-        }
-        if (Math.abs(pos.x - multiState.l2.x) < 35) {
-          draggingTarget = 'l2';
-          return;
-        }
-        if (Math.hypot(pos.x - multiState.eye.x, pos.y - multiState.eye.y) < 36) {
-          draggingTarget = 'eye';
-          return;
-        }
-      }
-    }
-
-    function onDragMove(e) {
-      if (!draggingTarget) return;
-      const pos = getMousePos(e);
-
-      if (systemMode === 'single') {
-        if (draggingTarget === 'obj') {
-          singleState.obj.x = Math.max(20, Math.min(singleState.opticX - 10, pos.x));
-        } else if (draggingTarget === 'screen') {
-          singleState.screenX = Math.max(singleState.opticX + 10, Math.min(canvasW - 20, pos.x));
-        } else if (draggingTarget === 'eye') {
-          singleState.eye.x = pos.x;
-          singleState.eye.y = pos.y;
-        }
-      } else {
-        if (draggingTarget === 'obj') {
-          multiState.obj.x = Math.max(10, Math.min(multiState.l1.x - 10, pos.x));
-        } else if (draggingTarget === 'l1') {
-          multiState.l1.x = Math.max(multiState.obj.x + 10, Math.min(multiState.l2.x - 30, pos.x));
-        } else if (draggingTarget === 'l2') {
-          multiState.l2.x = Math.max(multiState.l1.x + 30, Math.min(canvasW - 50, pos.x));
-        } else if (draggingTarget === 'eye') {
-          multiState.eye.x = pos.x;
-          multiState.eye.y = pos.y;
-        }
+      // 優先檢查屏幕（若在屏幕尋像模式）
+      if (benchState.mode === 'screen' && Math.abs(pos.x - scrX) < 34) {
+        benchState.dragTarget = 'screen';
+        benchCanvas.setPointerCapture(e.pointerId);
+        drawBench();
+        return;
       }
 
-      render();
+      // 檢查物體（水平熱區 38px）
+      if (Math.abs(pos.x - objX) < 38) {
+        benchState.dragTarget = 'object';
+        benchCanvas.setPointerCapture(e.pointerId);
+        benchState.lastSnapTime = performance.now();
+        if (benchState.autoSnapshot) recordSnapshot(false);
+        drawBench();
+      }
+    });
+
+    benchCanvas.addEventListener('pointermove', (e) => {
+      const pos = getPointerPos(benchCanvas, e);
+      if (!benchState.dragTarget) {
+        const nearObj = Math.abs(pos.x - cmToX(-benchState.doVal)) < 32;
+        const nearScr = benchState.mode === 'screen' && Math.abs(pos.x - cmToX(benchState.screenX)) < 32;
+        benchCanvas.style.cursor = (nearObj || nearScr) ? 'ew-resize' : 'default';
+        return;
+      }
+      benchCanvas.style.cursor = 'grabbing';
+
+      if (benchState.dragTarget === 'object') {
+        // 嚴格只更新物距 doVal，完全不動 hoVal
+        const newDo = Math.max(12, Math.min(210, -xToCm(pos.x)));
+        benchState.doVal = newDo;
+        document.getElementById('slider-do').value = Math.round(newDo);
+        document.getElementById('slider-do-label').textContent = `${Math.round(newDo)} cm`;
+
+        if (benchState.autoSnapshot && (performance.now() - benchState.lastSnapTime >= 500)) {
+          recordSnapshot(false);
+        }
+        drawBench();
+        drawGraph();
+      } else if (benchState.dragTarget === 'screen') {
+        const maxRange = (benchState.width * 0.48) / benchState.pxPerCm;
+        benchState.screenX = Math.max(-maxRange, Math.min(maxRange, xToCm(pos.x)));
+        drawBench();
+      }
+    });
+
+    function endBenchDrag() {
+      if (benchState.dragTarget) {
+        benchState.dragTarget = null;
+        benchCanvas.style.cursor = 'default';
+        drawBench();
+      }
     }
+    benchCanvas.addEventListener('pointerup', endBenchDrag);
+    benchCanvas.addEventListener('pointercancel', endBenchDrag);
 
-    function onDragEnd() {
-      draggingTarget = null;
-    }
+    // 滑桿與開關監聽
+    document.getElementById('slider-do').addEventListener('input', (e) => {
+      benchState.doVal = parseFloat(e.target.value);
+      document.getElementById('slider-do-label').textContent = `${benchState.doVal} cm`;
+      drawBench(); drawGraph();
+    });
+    document.getElementById('slider-ho').addEventListener('input', (e) => {
+      benchState.hoVal = parseFloat(e.target.value);
+      document.getElementById('slider-ho-label').textContent = `${benchState.hoVal} cm`;
+      drawBench();
+    });
+    document.getElementById('slider-f').addEventListener('input', (e) => {
+      benchState.fMag = parseFloat(e.target.value);
+      document.getElementById('slider-f-label').textContent = `${benchState.fMag} cm`;
+      drawBench(); drawGraph();
+    });
+    document.getElementById('toggle-principal-rays').addEventListener('change', (e) => {
+      benchState.showPrincipalRays = e.target.checked; drawBench();
+    });
+    document.getElementById('toggle-multi-rays').addEventListener('change', (e) => {
+      benchState.showMultiRays = e.target.checked; drawBench();
+    });
+    document.getElementById('toggle-extensions').addEventListener('change', (e) => {
+      benchState.showExtensions = e.target.checked; drawBench();
+    });
+    document.getElementById('toggle-screen-answer').addEventListener('change', (e) => {
+      benchState.showScreenAnswer = e.target.checked; drawBench();
+    });
+    document.getElementById('auto-snapshot-toggle').addEventListener('change', (e) => {
+      benchState.autoSnapshot = e.target.checked;
+    });
 
+    // =========================================================================
+    // 分頁二：常見光學儀器（顯微鏡、望遠鏡、照相機、眼睛）
+    // =========================================================================
+    const instCanvas = document.getElementById('inst-canvas');
+    const instCtx = instCanvas.getContext('2d');
+    const instContainer = document.getElementById('inst-canvas-container');
 
-    // --- Initialization ---
-    window.onload = () => {
-      resizeCanvas();
-      switchSystemMode('single');
+    const instState = {
+      current: 'microscope',
+      width: 800,
+      height: 400,
+      isDragging: false,
+      micro: { objPos: 64, fo: 45, fe: 75 },
+      tele: { angleDeg: 6, fo: 210, fe: 55 },
+      cam: { objDist: 230, sensorDist: 92, f: 65, aperture: 28 },
+      eye: { objDist: 220, mode: 'normal', autoFocus: true, glasses: false }
     };
+
+    function resizeInstCanvas() {
+      const rect = instContainer.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      instCanvas.width = rect.width * dpr;
+      instCanvas.height = rect.height * dpr;
+      instCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      instState.width = rect.width;
+      instState.height = rect.height;
+      drawInstrument();
+    }
+
+    function setInstrument(name) {
+      instState.current = name;
+      document.querySelectorAll('.inst-btn').forEach(btn => {
+        if (btn.dataset.inst === name) {
+          btn.className = 'inst-btn p-3 rounded-2xl border-2 text-left transition-all bg-indigo-50 border-indigo-600 shadow-sm';
+          btn.querySelector('div:first-child').className = 'text-sm font-bold text-indigo-900';
+          btn.querySelector('div:last-child').className = 'text-xs text-indigo-700/80 mt-0.5';
+        } else {
+          btn.className = 'inst-btn p-3 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 hover:border-slate-300';
+          btn.querySelector('div:first-child').className = 'text-sm font-bold text-slate-800';
+          btn.querySelector('div:last-child').className = 'text-xs text-slate-500 mt-0.5';
+        }
+      });
+      renderInstrumentControls();
+      drawInstrument();
+    }
+
+    function renderInstrumentControls() {
+      const panel = document.getElementById('inst-controls-panel');
+      const theory = document.getElementById('inst-theory-text');
+      const title = document.getElementById('inst-canvas-title');
+      const hint = document.getElementById('inst-canvas-hint');
+
+      if (instState.current === 'microscope') {
+        title.textContent = '複式顯微鏡光路模擬';
+        hint.textContent = '可拖曳左側標本微調對焦';
+        panel.innerHTML = `
+          <h3 class="text-sm font-bold text-slate-900">顯微鏡參數控制</h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>標本與物鏡距離 p₀</span>
+                <span id="m-p0-val" class="font-bold text-indigo-700">${instState.micro.objPos} mm</span>
+              </div>
+              <input type="range" min="52" max="85" step="1" value="${instState.micro.objPos}"
+                oninput="instState.micro.objPos=+this.value; document.getElementById('m-p0-val').textContent=this.value+' mm'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>物鏡焦距 f₀（短焦距）</span>
+                <span id="m-fo-val" class="font-bold text-slate-800">${instState.micro.fo} mm</span>
+              </div>
+              <input type="range" min="35" max="50" step="1" value="${instState.micro.fo}"
+                oninput="instState.micro.fo=+this.value; document.getElementById('m-fo-val').textContent=this.value+' mm'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>目鏡焦距 fₑ（較長焦距）</span>
+                <span id="m-fe-val" class="font-bold text-slate-800">${instState.micro.fe} mm</span>
+              </div>
+              <input type="range" min="55" max="100" step="1" value="${instState.micro.fe}"
+                oninput="instState.micro.fe=+this.value; document.getElementById('m-fe-val').textContent=this.value+' mm'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+          </div>
+          <div id="micro-stats" class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs space-y-1 font-medium text-slate-700"></div>
+        `;
+        theory.innerHTML = `
+          <p><strong>第一次成像（物鏡）：</strong>微小標本置於物鏡的 <em>f₀</em> 與 <em>2f₀</em> 之間，經物鏡形成<strong>倒立、放大實像</strong>（中間像）。</p>
+          <p><strong>第二次成像（目鏡）：</strong>中間像落在目鏡焦點 <em>fₑ</em> 內，目鏡如同放大鏡，將其再次放大為<strong>倒立、放大虛像</strong>供人眼觀察。</p>
+        `;
+      } else if (instState.current === 'telescope') {
+        title.textContent = '折射式望遠鏡（克卜勒式）光路模擬';
+        hint.textContent = '調整焦距觀察出射視角放大效果';
+        panel.innerHTML = `
+          <h3 class="text-sm font-bold text-slate-900">望遠鏡參數控制</h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>遠方天體入射角 θ₀</span>
+                <span id="t-ang-val" class="font-bold text-indigo-700">${instState.tele.angleDeg}°</span>
+              </div>
+              <input type="range" min="2" max="10" step="0.5" value="${instState.tele.angleDeg}"
+                oninput="instState.tele.angleDeg=+this.value; document.getElementById('t-ang-val').textContent=this.value+'°'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>物鏡焦距 f₀（長焦距）</span>
+                <span id="t-fo-val" class="font-bold text-slate-800">${instState.tele.fo} mm</span>
+              </div>
+              <input type="range" min="140" max="260" step="5" value="${instState.tele.fo}"
+                oninput="instState.tele.fo=+this.value; document.getElementById('t-fo-val').textContent=this.value+' mm'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>目鏡焦距 fₑ（短焦距）</span>
+                <span id="t-fe-val" class="font-bold text-slate-800">${instState.tele.fe} mm</span>
+              </div>
+              <input type="range" min="35" max="90" step="5" value="${instState.tele.fe}"
+                oninput="instState.tele.fe=+this.value; document.getElementById('t-fe-val').textContent=this.value+' mm'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+          </div>
+          <div id="tele-stats" class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs space-y-1 font-medium text-slate-700"></div>
+        `;
+        theory.innerHTML = `
+          <p><strong>物鏡（長焦距）：</strong>將遠方天體射來的平行光束聚焦在焦平面上，形成倒立實像。</p>
+          <p><strong>目鏡（短焦距）：</strong>與物鏡共焦（鏡筒長 <em>L = f₀ + fₑ</em>），將光線再次變為平行光射入人眼，角放大率 <strong>M = f₀ / fₑ</strong>。</p>
+        `;
+      } else if (instState.current === 'camera') {
+        title.textContent = '照相機對焦與光圈模擬';
+        hint.textContent = '拖曳左側物體遠近，或點擊自動對焦 (AF)';
+        panel.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">相機對焦與光圈</h3>
+            <button onclick="cameraAutoFocus()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 active:scale-95 transition">自動對焦 (AF)</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>手動對焦（鏡頭至底片距離 d）</span>
+                <span id="c-d-val" class="font-bold text-indigo-700">${instState.cam.sensorDist} mm</span>
+              </div>
+              <input type="range" id="cam-d-slider" min="68" max="135" step="1" value="${instState.cam.sensorDist}"
+                oninput="instState.cam.sensorDist=+this.value; document.getElementById('c-d-val').textContent=this.value+' mm'; drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>光圈大小（進光口徑）</span>
+                <span id="c-ap-val" class="font-bold text-slate-800">f/${(65 / instState.cam.aperture * 1.4).toFixed(1)}</span>
+              </div>
+              <input type="range" min="10" max="42" step="2" value="${instState.cam.aperture}"
+                oninput="instState.cam.aperture=+this.value; document.getElementById('c-ap-val').textContent='f/'+(65/this.value*1.4).toFixed(1); drawInstrument();" class="w-full h-2 bg-slate-200 rounded-lg">
+            </div>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 text-center space-y-1.5">
+            <div class="flex justify-between items-center text-[11px] text-slate-300">
+              <span>感光元件預覽畫面</span>
+              <span id="cam-focus-badge" class="px-2 py-0.5 rounded font-bold">對焦中</span>
+            </div>
+            <div class="h-24 bg-sky-100 rounded-lg overflow-hidden flex items-center justify-center relative">
+              <div id="cam-preview-subject" class="transition-all duration-75 flex flex-col items-center">
+                <svg class="w-14 h-14 rotate-180" viewBox="0 0 64 64">
+                  <circle cx="50" cy="14" r="7" fill="#f59e0b"/>
+                  <polygon points="32,10 14,44 50,44" fill="#10b981"/>
+                  <rect x="28" y="44" width="8" height="12" fill="#92400e"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        `;
+        theory.innerHTML = `
+          <p><strong>成像原理：</strong>物體位於鏡頭 <em>2f</em> 之外，在感光元件上形成<strong>倒立、縮小實像</strong>。</p>
+          <p><strong>對焦與景深：</strong>未準確對焦時光線擴散成模糊圈，縮小光圈可減小模糊圈、增加景深。</p>
+        `;
+      } else if (instState.current === 'eye') {
+        title.textContent = '人類眼睛視覺調節與視力矯正';
+        hint.textContent = '拖曳左側物體觀察水晶體曲率變化';
+        panel.innerHTML = `
+          <h3 class="text-sm font-bold text-slate-900">視力模式與矯正</h3>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setEyeMode('normal')" class="py-1.5 rounded-lg text-xs font-bold border ${instState.eye.mode==='normal'?'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 text-slate-700 border-slate-200'}">正常眼</button>
+            <button onclick="setEyeMode('myopia')" class="py-1.5 rounded-lg text-xs font-bold border ${instState.eye.mode==='myopia'?'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 text-slate-700 border-slate-200'}">近視眼</button>
+            <button onclick="setEyeMode('hyperopia')" class="py-1.5 rounded-lg text-xs font-bold border ${instState.eye.mode==='hyperopia'?'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 text-slate-700 border-slate-200'}">遠視眼</button>
+          </div>
+          <div class="space-y-2.5 pt-1">
+            <label class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+              <span class="text-xs font-semibold text-slate-700">視覺自動調節（改變水晶體厚度）</span>
+              <input type="checkbox" ${instState.eye.autoFocus ? 'checked' : ''} onchange="instState.eye.autoFocus=this.checked; drawInstrument();" class="w-4 h-4 accent-indigo-600">
+            </label>
+            <label class="flex items-center justify-between bg-amber-50 p-2.5 rounded-xl border border-amber-200 cursor-pointer">
+              <span class="text-xs font-semibold text-amber-900">配戴矯正鏡片（近視凹 / 遠視凸）</span>
+              <input type="checkbox" ${instState.eye.glasses ? 'checked' : ''} onchange="instState.eye.glasses=this.checked; drawInstrument();" class="w-4 h-4 accent-amber-600">
+            </label>
+          </div>
+          <div id="eye-stats" class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs space-y-1 font-medium text-slate-700"></div>
+        `;
+        theory.innerHTML = `
+          <p><strong>視覺調節：</strong>看近物時睫狀肌收縮使<strong>水晶體變厚</strong>（焦距變短）；看遠物時水晶體變薄，使倒立實像精準落在視網膜上。</p>
+          <p><strong>視力矯正：</strong>近視像成在視網膜前，配戴<strong>凹透鏡</strong>；遠視像成在視網膜後，配戴<strong>凸透鏡</strong>。</p>
+        `;
+      }
+    }
+
+    function cameraAutoFocus() {
+      const { objDist, f } = instState.cam;
+      const idealQ = (objDist * f) / (objDist - f);
+      instState.cam.sensorDist = Math.round(Math.max(68, Math.min(135, idealQ)));
+      const slider = document.getElementById('cam-d-slider');
+      if (slider) slider.value = instState.cam.sensorDist;
+      const lbl = document.getElementById('c-d-val');
+      if (lbl) lbl.textContent = instState.cam.sensorDist + ' mm';
+      drawInstrument();
+    }
+
+    function setEyeMode(mode) {
+      instState.eye.mode = mode;
+      if (mode === 'normal') instState.eye.glasses = false;
+      renderInstrumentControls();
+      drawInstrument();
+    }
+
+    function drawInstrument() {
+      const ctx = instCtx;
+      const { width, height } = instState;
+      ctx.clearRect(0, 0, width, height);
+      if (instState.current === 'microscope') drawMicroscope(ctx, width, height);
+      else if (instState.current === 'telescope') drawTelescope(ctx, width, height);
+      else if (instState.current === 'camera') drawCamera(ctx, width, height);
+      else if (instState.current === 'eye') drawHumanEye(ctx, width, height);
+    }
+
+    function drawMicroscope(ctx, w, h) {
+      const cy = h * 0.52;
+      const xObjLens = w * 0.34;
+      const xEyeLens = w * 0.72;
+      const { objPos, fo, fe } = instState.micro;
+
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(w - 20, cy); ctx.stroke();
+
+      drawOpticalElement(ctx, xObjLens, cy, 80, 'convex_lens');
+      drawOpticalElement(ctx, xEyeLens, cy, 105, 'convex_lens');
+      ctx.fillStyle = '#0369a1'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('物鏡 (短焦距)', xObjLens, cy - 90);
+      ctx.fillText('目鏡 (較長焦距)', xEyeLens, cy - 115);
+
+      ctx.fillStyle = '#dc2626';
+      [xObjLens - fo, xObjLens + fo, xEyeLens - fe].forEach(fx => {
+        ctx.beginPath(); ctx.arc(fx, cy, 3, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#475569'; ctx.font = '11px Inter, sans-serif';
+      ctx.fillText('Fo', xObjLens - fo, cy + 16);
+      ctx.fillText("Fo'", xObjLens + fo, cy + 16);
+      ctx.fillText('Fe', xEyeLens - fe, cy + 16);
+
+      const xObj = xObjLens - objPos;
+      const hObj = 24;
+      drawArrow(ctx, xObj, cy, xObj, cy - hObj, '#4f46e5', 3.5, 9);
+      ctx.fillStyle = '#3730a3'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('標本', xObj, cy - hObj - 10);
+
+      const q1 = (objPos * fo) / (objPos - fo);
+      const m1 = -q1 / objPos;
+      const h1 = m1 * hObj;
+      const xImg1 = xObjLens + q1;
+
+      drawRaySegment(ctx, xObj, cy - hObj, xObjLens, cy - hObj, '#ef4444');
+      drawRaySegment(ctx, xObjLens, cy - hObj, xImg1, cy - h1, '#ef4444');
+      drawRaySegment(ctx, xObj, cy - hObj, xObjLens, cy, '#3b82f6');
+      drawRaySegment(ctx, xObjLens, cy, xImg1, cy - h1, '#3b82f6');
+
+      drawArrow(ctx, xImg1, cy, xImg1, cy - h1, '#e11d48', 3, 9);
+      ctx.fillStyle = '#be123c';
+      ctx.fillText('中間實像', xImg1, cy - h1 + 16);
+
+      const p2 = xEyeLens - xImg1;
+      let m2Text = '--', totalMText = '--';
+      if (p2 > 5 && p2 < fe - 2) {
+        const q2 = (p2 * fe) / (p2 - fe);
+        const m2 = -q2 / p2;
+        const h2 = m2 * h1;
+        const xImg2 = xEyeLens + q2;
+
+        drawRaySegment(ctx, xImg1, cy - h1, xEyeLens, cy - h1, '#f59e0b');
+        const slope1 = (cy - (cy - h1)) / ((xEyeLens + fe) - xEyeLens);
+        drawRaySegment(ctx, xEyeLens, cy - h1, w - 20, (cy - h1) + slope1 * (w - 20 - xEyeLens), '#f59e0b');
+        drawRaySegment(ctx, xEyeLens, cy - h1, xImg2, cy - h2, '#9333ea', true);
+
+        drawRaySegment(ctx, xImg1, cy - h1, xEyeLens, cy, '#10b981');
+        const slope2 = (cy - (cy - h1)) / (xEyeLens - xImg1);
+        drawRaySegment(ctx, xEyeLens, cy, w - 20, cy + slope2 * (w - 20 - xEyeLens), '#10b981');
+        drawRaySegment(ctx, xEyeLens, cy, xImg2, cy - h2, '#9333ea', true);
+
+        if (xImg2 > 10) {
+          drawArrow(ctx, xImg2, cy, xImg2, cy - h2, '#9333ea', 3.5, 11, true, true);
+          ctx.fillStyle = '#7e22ce';
+          ctx.fillText('最終放大虛像', xImg2, cy - h2 + 18);
+        }
+        m2Text = `${Math.abs(m2).toFixed(1)}x`;
+        totalMText = `${Math.abs(m1 * m2).toFixed(1)}x`;
+      }
+
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('👁️ 觀察者', w - 45, cy - 35);
+
+      const stats = document.getElementById('micro-stats');
+      if (stats) {
+        stats.innerHTML = `
+          <div>物鏡放大倍率 |M₀|：<strong class="text-indigo-700">${Math.abs(m1).toFixed(1)}x</strong></div>
+          <div>目鏡放大倍率 |Mₑ|：<strong class="text-emerald-700">${m2Text}</strong></div>
+          <div>總放大倍率 M：<strong class="text-rose-600 text-sm">${totalMText}</strong></div>
+        `;
+      }
+    }
+
+    function drawTelescope(ctx, w, h) {
+      const cy = h * 0.5;
+      const { angleDeg, fo, fe } = instState.tele;
+      const scale = Math.min(1.2, (w * 0.62) / (fo + fe));
+      const foPx = fo * scale;
+      const fePx = fe * scale;
+      const xObjLens = w * 0.22;
+      const xFocal = xObjLens + foPx;
+      const xEyeLens = xFocal + fePx;
+
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(w - 20, cy); ctx.stroke();
+
+      drawOpticalElement(ctx, xObjLens, cy, 110, 'convex_lens');
+      drawOpticalElement(ctx, xEyeLens, cy, 70, 'convex_lens');
+      ctx.fillStyle = '#0369a1'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('物鏡 (長焦距 f₀)', xObjLens, cy - 120);
+      ctx.fillText('目鏡 (短焦距 fₑ)', xEyeLens, cy - 82);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(xFocal, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#475569'; ctx.font = '11px Inter, sans-serif';
+      ctx.fillText("F₀' = Fₑ", xFocal, cy + 16);
+
+      const rad0 = (angleDeg * Math.PI) / 180;
+      const yImg = cy + Math.tan(rad0) * foPx;
+      const radE = Math.atan((yImg - cy) / fePx);
+      const colors = ['#ef4444', '#3b82f6', '#10b981'];
+
+      [-55, 0, 55].forEach((dy, i) => {
+        const yHitObj = cy + dy;
+        const yStart = yHitObj - Math.tan(rad0) * (xObjLens - 20);
+        drawRaySegment(ctx, 20, yStart, xObjLens, yHitObj, colors[i]);
+        const slopeMid = (yImg - yHitObj) / (xFocal - xObjLens);
+        const yHitEye = yImg + slopeMid * (xEyeLens - xFocal);
+        drawRaySegment(ctx, xObjLens, yHitObj, xEyeLens, yHitEye, colors[i]);
+        const yEnd = yHitEye - Math.tan(radE) * (w - 25 - xEyeLens);
+        drawRaySegment(ctx, xEyeLens, yHitEye, w - 25, yEnd, colors[i]);
+      });
+
+      drawArrow(ctx, xFocal, cy, xFocal, yImg, '#e11d48', 3, 8);
+      ctx.fillStyle = '#4f46e5'; ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`θ₀ = ${angleDeg.toFixed(1)}°`, xObjLens - 65, cy - 75);
+      const degE = (radE * 180) / Math.PI;
+      ctx.fillStyle = '#e11d48';
+      ctx.fillText(`θₑ = ${degE.toFixed(1)}°`, xEyeLens + 65, cy - 75);
+
+      const stats = document.getElementById('tele-stats');
+      if (stats) {
+        stats.innerHTML = `
+          <div>角放大率 M = f₀ / fₑ：<strong class="text-indigo-700 text-sm">${(fo / fe).toFixed(2)}x</strong></div>
+          <div>鏡筒長度 L = f₀ + fₑ：<strong class="text-slate-800">${fo + fe} mm</strong></div>
+          <div>視角變化：<strong class="text-rose-600">${angleDeg.toFixed(1)}° → ${degE.toFixed(1)}°</strong></div>
+        `;
+      }
+    }
+
+    function drawCamera(ctx, w, h) {
+      const cy = h * 0.52;
+      const xLens = w * 0.56;
+      const { objDist, sensorDist, f, aperture } = instState.cam;
+      const xObj = xLens - objDist;
+      const xSensor = xLens + sensorDist;
+
+      ctx.save();
+      ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(xLens, cy - 95, sensorDist + 16, 190, 8); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(xSensor + 20, cy); ctx.stroke();
+
+      drawOpticalElement(ctx, xLens, cy, 55, 'convex_lens');
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(xLens - 4, cy - 95, 8, 95 - aperture);
+      ctx.fillRect(xLens - 4, cy + aperture, 8, 95 - aperture);
+
+      ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(xSensor, cy - 75); ctx.lineTo(xSensor, cy + 75); ctx.stroke();
+      ctx.fillStyle = '#0f766e'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('感光元件', xSensor, cy - 82);
+
+      const hObj = 70;
+      drawArrow(ctx, xObj, cy, xObj, cy - hObj, '#4f46e5', 4, 11);
+      ctx.fillStyle = '#3730a3'; ctx.fillText('拍攝物體', xObj, cy - hObj - 14);
+
+      const q = (objDist * f) / (objDist - f);
+      const xImg = xLens + q;
+      const hImg = (-q / objDist) * hObj;
+
+      [cy - aperture * 0.85, cy, cy + aperture * 0.85].forEach((yHit, idx) => {
+        const col = idx === 1 ? '#3b82f6' : '#f59e0b';
+        drawRaySegment(ctx, xObj, cy - hObj, xLens, yHit, col);
+        const slope = ((cy - hImg) - yHit) / (xImg - xLens);
+        drawRaySegment(ctx, xLens, yHit, xSensor, yHit + slope * (xSensor - xLens), col, false, 0.5);
+      });
+
+      const defocus = Math.abs(xSensor - xImg);
+      const blurPx = (defocus * aperture) / Math.max(20, q) * 0.45;
+      const preview = document.getElementById('cam-preview-subject');
+      const badge = document.getElementById('cam-focus-badge');
+      if (preview && badge) {
+        preview.style.filter = `blur(${blurPx.toFixed(1)}px)`;
+        if (blurPx < 1.2) {
+          badge.textContent = '已準確對焦';
+          badge.className = 'px-2 py-0.5 rounded font-bold bg-emerald-500/20 text-emerald-300';
+        } else {
+          badge.textContent = xImg < xSensor ? '未對焦（像在底片前）' : '未對焦（像在底片後）';
+          badge.className = 'px-2 py-0.5 rounded font-bold bg-rose-500/20 text-rose-300';
+        }
+      }
+    }
+
+    function drawHumanEye(ctx, w, h) {
+      const cy = h * 0.52;
+      const xEyeCenter = w * 0.72;
+      const eyeR = 78;
+      const xLens = xEyeCenter - 52;
+      const { objDist, mode, autoFocus, glasses } = instState.eye;
+      const xObj = Math.max(40, xLens - objDist);
+      const xRetina = xEyeCenter + eyeR - 4;
+      const retinaDist = xRetina - xLens;
+
+      ctx.save();
+      ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(xEyeCenter, cy, eyeR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(xEyeCenter, cy, eyeR - 4, -Math.PI * 0.35, Math.PI * 0.35); ctx.stroke();
+      ctx.fillStyle = '#ea580c'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('視網膜', xRetina + 22, cy + 4);
+      ctx.restore();
+
+      const idealF = (objDist * retinaDist) / (objDist + retinaDist);
+      let baseF = autoFocus ? idealF : 84;
+      let defectOffset = mode === 'myopia' ? -18 : (mode === 'hyperopia' ? 22 : 0);
+      const effectiveF = glasses ? baseF : (baseF + defectOffset);
+      const lensThickness = Math.max(8, Math.min(22, 1300 / effectiveF));
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xLens, cy - 36);
+      ctx.quadraticCurveTo(xLens + lensThickness, cy, xLens, cy + 36);
+      ctx.quadraticCurveTo(xLens - lensThickness, cy, xLens, cy - 36);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      if (glasses && mode !== 'normal') {
+        const xGlass = xLens - 36;
+        drawOpticalElement(ctx, xGlass, cy, 52, mode === 'myopia' ? 'concave_lens' : 'convex_lens');
+        ctx.fillStyle = '#b45309'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(mode === 'myopia' ? '凹透鏡矯正' : '凸透鏡矯正', xGlass, cy - 60);
+      }
+
+      const hObj = 55;
+      drawArrow(ctx, xObj, cy, xObj, cy - hObj, '#4f46e5', 4, 11);
+      ctx.fillStyle = '#3730a3'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('物體', xObj, cy - hObj - 14);
+
+      const q = (objDist * effectiveF) / (objDist - effectiveF);
+      const xImg = xLens + q;
+      const hImg = (-q / objDist) * hObj;
+
+      [-26, 0, 26].forEach((dy, i) => {
+        const col = i === 1 ? '#3b82f6' : '#10b981';
+        drawRaySegment(ctx, xObj, cy - hObj, xLens, cy + dy, col);
+        const slope = ((cy - hImg) - (cy + dy)) / (xImg - xLens);
+        const xEnd = Math.min(xRetina + 25, Math.max(xRetina, xImg));
+        drawRaySegment(ctx, xLens, cy + dy, xEnd, (cy + dy) + slope * (xEnd - xLens), col, false, 0.5);
+      });
+
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath(); ctx.arc(xImg, cy - hImg, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      const stats = document.getElementById('eye-stats');
+      if (stats) {
+        const diff = xImg - xRetina;
+        let status = '<span class="text-emerald-700 font-bold">清晰成像於視網膜上</span>';
+        if (diff < -5) status = '<span class="text-rose-600 font-bold">模糊（像成在視網膜前）</span>';
+        else if (diff > 5) status = '<span class="text-rose-600 font-bold">模糊（像成在視網膜後）</span>';
+        stats.innerHTML = `
+          <div>成像狀態：${status}</div>
+          <div>水晶體狀態：<strong>${lensThickness > 15 ? '變厚（看近）' : '變薄（看遠）'}</strong></div>
+        `;
+      }
+    }
+
+    // 分頁二互動拖曳
+    instCanvas.addEventListener('pointerdown', (e) => {
+      if (instState.current === 'microscope' || instState.current === 'camera' || instState.current === 'eye') {
+        instState.isDragging = true;
+        instCanvas.setPointerCapture(e.pointerId);
+        handleInstDrag(getPointerPos(instCanvas, e));
+      }
+    });
+    instCanvas.addEventListener('pointermove', (e) => {
+      if (!instState.isDragging) return;
+      handleInstDrag(getPointerPos(instCanvas, e));
+    });
+    instCanvas.addEventListener('pointerup', () => { instState.isDragging = false; });
+    instCanvas.addEventListener('pointercancel', () => { instState.isDragging = false; });
+
+    function handleInstDrag(pos) {
+      const w = instState.width;
+      if (instState.current === 'microscope') {
+        const newPos = Math.round(Math.max(52, Math.min(85, w * 0.34 - pos.x)));
+        instState.micro.objPos = newPos;
+        const lbl = document.getElementById('m-p0-val');
+        if (lbl) lbl.textContent = newPos + ' mm';
+      } else if (instState.current === 'camera') {
+        const xLens = w * 0.56;
+        instState.cam.objDist = Math.max(115, Math.min(xLens - 30, xLens - pos.x));
+      } else if (instState.current === 'eye') {
+        const xLens = w * 0.72 - 52;
+        instState.eye.objDist = Math.max(120, Math.min(xLens - 35, xLens - pos.x));
+      }
+      drawInstrument();
+    }
+
+    // =========================================================================
+    // 初始化與視窗縮放監聽
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (activeMainTab === 'bench') resizeBenchAll();
+      else resizeInstCanvas();
+    });
+
+    window.addEventListener('load', () => {
+      syncSliders();
+      resizeBenchAll();
+      renderInstrumentControls();
+    });
   </script>
 </body>
 </html>
