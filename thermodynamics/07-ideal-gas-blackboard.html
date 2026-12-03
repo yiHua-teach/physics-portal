@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>理想氣體模擬黑板 | Ideal Gas Simulation Blackboard</title>
+    <meta name="description" content="互動式熱力學黑板模擬，支援單/雙室隔板、自由活塞、絕熱/導熱轉換與即時 P-V-T-U 狀態軌跡圖。">
+    <meta name="portal-badge" content="NEW">
+<style>
+  :root {
+    --bg-board: #1b2621;
+    --bg-panel: #141d19;
+    --bg-card: #1f2d27;
+    --bg-input: #111815;
+    --chalk-white: #f0f4f1;
+    --chalk-muted: #9eb3a8;
+    --chalk-yellow: #ffd166;
+    --chalk-cyan: #4ecdc4;
+    --chalk-coral: #ff6b6b;
+    --chalk-green: #80ed99;
+    --border-chalk: rgba(240, 244, 241, 0.22);
+    --border-strong: rgba(240, 244, 241, 0.45);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --radius: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-board);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(78, 205, 196, 0.03) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px);
+    color: var(--chalk-white);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 頂部工具列 */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--bg-panel);
+    border-bottom: 2px dashed var(--border-chalk);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 2px solid var(--chalk-yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--chalk-yellow);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    background: rgba(255, 209, 102, 0.08);
+  }
+
+  .brand h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--chalk-white);
+  }
+
+  .brand .subtitle {
+    font-size: 0.75rem;
+    color: var(--chalk-muted);
+    font-family: var(--font-mono);
+  }
+
+  .toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 按鈕與輸入控制項 */
+  button, select {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--chalk-white);
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-chalk);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover, select:hover {
+    border-color: var(--chalk-white);
+    background: #273831;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: rgba(78, 205, 196, 0.18);
+    border-color: var(--chalk-cyan);
+    color: var(--chalk-cyan);
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    background: rgba(78, 205, 196, 0.3);
+    color: #fff;
+  }
+
+  .btn-warn {
+    background: rgba(255, 209, 102, 0.16);
+    border-color: var(--chalk-yellow);
+    color: var(--chalk-yellow);
+    font-weight: 600;
+  }
+
+  .btn-warn:hover {
+    background: rgba(255, 209, 102, 0.28);
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: rgba(255, 107, 107, 0.16);
+    border-color: var(--chalk-coral);
+    color: var(--chalk-coral);
+    font-weight: 600;
+  }
+
+  .btn-danger:hover {
+    background: rgba(255, 107, 107, 0.28);
+    color: #fff;
+  }
+
+  .btn-speed.active {
+    background: var(--chalk-yellow);
+    color: #141d19;
+    border-color: var(--chalk-yellow);
+    font-weight: 700;
+  }
+
+  .btn-sm {
+    padding: 5px 9px;
+    font-size: 0.78rem;
+  }
+
+  /* 主佈局 */
+  .workspace {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1024px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 面板卡片 */
+  .panel {
+    background: var(--bg-panel);
+    border: 1.5px solid var(--border-chalk);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  .panel-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--chalk-yellow);
+    border-bottom: 1px dashed var(--border-chalk);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 左側參數設定區 */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chamber-box {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 10px;
+    border-left: 3px solid var(--chalk-cyan);
+    margin-bottom: 8px;
+  }
+
+  .chamber-box.chamber-b {
+    border-left-color: var(--chalk-coral);
+  }
+
+  .chamber-box.env-box {
+    border-left-color: var(--chalk-yellow);
+  }
+
+  .chamber-header {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .control-row {
+    margin-bottom: 8px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--chalk-muted);
+    margin-bottom: 3px;
+  }
+
+  .control-label span.val {
+    font-family: var(--font-mono);
+    color: var(--chalk-white);
+    font-weight: 600;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--chalk-yellow);
+    cursor: pointer;
+    height: 5px;
+    background: var(--bg-input);
+    border-radius: 4px;
+  }
+
+  .toggle-group {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 5px 6px;
+    font-size: 0.76rem;
+    text-align: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-chalk);
+    color: var(--chalk-muted);
+  }
+
+  .toggle-btn.active {
+    background: rgba(255, 209, 102, 0.2);
+    border-color: var(--chalk-yellow);
+    color: var(--chalk-yellow);
+    font-weight: 700;
+  }
+
+  .live-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  /* 右側主工作區 */
+  .main-area {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  /* 模擬黑板 Canvas 容器 */
+  .sim-container {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: var(--bg-board);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  @media (max-width: 640px) {
+    .sim-container {
+      height: 300px;
+    }
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sim-toolbar-overlay {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .eq-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-chalk);
+    color: var(--chalk-muted);
+  }
+
+  .badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #556b60;
+  }
+
+  .badge.active {
+    border-color: var(--chalk-green);
+    color: var(--chalk-green);
+    background: rgba(128, 237, 153, 0.1);
+  }
+
+  .badge.active .dot {
+    background: var(--chalk-green);
+    box-shadow: 0 0 8px var(--chalk-green);
+  }
+
+  /* 狀態對照表 */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+  }
+
+  table.data-table th, table.data-table td {
+    padding: 6px 8px;
+    text-align: right;
+    border-bottom: 1px dashed var(--border-chalk);
+  }
+
+  table.data-table th {
+    color: var(--chalk-muted);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  table.data-table th:first-child, table.data-table td:first-child {
+    text-align: left;
+    font-family: var(--font-sans);
+  }
+
+  .text-cyan { color: var(--chalk-cyan); }
+  .text-coral { color: var(--chalk-coral); }
+  .text-yellow { color: var(--chalk-yellow); }
+  .text-green { color: var(--chalk-green); }
+
+  /* 圖表區 */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .chart-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+  }
+
+  .chart-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--chalk-white);
+  }
+
+  .chart-canvas-wrap {
+    width: 100%;
+    height: 260px;
+    background: var(--bg-board);
+    border: 1.5px solid var(--border-chalk);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .hint-bar {
+    font-size: 0.76rem;
+    color: var(--chalk-muted);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* 訊息提示框 (取代 alert) */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #23332c;
+    border: 1.5px solid var(--chalk-yellow);
+    color: var(--chalk-white);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+    z-index: 100;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- 頂部工具列 -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">PV</div>
+    <div>
+      <h1>理想氣體模擬黑板</h1>
+      <div class="subtitle">PV = nRT &nbsp;|&nbsp; ΔU = Q - W &nbsp;|&nbsp; 熱力學互動實驗室</div>
+    </div>
+  </div>
+
+  <div class="toolbar-controls">
+    <select id="presetSelect" title="選擇經典物理實驗預設情境">
+      <option value="piston_isobaric">預設 1：單室活塞等壓/絕熱膨脹</option>
+      <option value="two_chamber_thermal">預設 2：雙室導熱平衡 (固定隔板)</option>
+      <option value="two_chamber_adiabatic_move">預設 3：雙室可動絕熱隔板</option>
+      <option value="free_expansion">預設 4：真空自由膨脹 (抽離隔板)</option>
+      <option value="gas_mixing">預設 5：雙氣體擴散混合</option>
+    </select>
+
+    <button id="btnPlayPause" class="btn-primary">▶ 開始模擬</button>
+    <button id="btnReset">↺ 重設起始</button>
+
+    <div style="display:flex; gap:4px;">
+      <button class="btn-speed btn-sm active" data-speed="1">1x</button>
+      <button class="btn-speed btn-sm" data-speed="2">2x</button>
+      <button class="btn-speed btn-sm" data-speed="5">5x</button>
+    </div>
+
+    <button id="btnFastForward" class="btn-warn">⏭ 快進至最終平衡</button>
+  </div>
+</header>
+
+<!-- 主工作區 -->
+<main class="workspace">
+
+  <!-- 左側：起始條件與環境控制面板 -->
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-title">
+        <span>⚙ 起始條件設定</span>
+        <span style="font-size:0.72rem; color:var(--chalk-muted);">變更會重設模擬</span>
+      </div>
+
+      <!-- 左室 A -->
+      <div class="chamber-box">
+        <div class="chamber-header text-cyan">
+          <span>左室 (A) 氣體</span>
+          <select id="gasTypeA" class="btn-sm" style="padding:2px 6px;">
+            <option value="3">單原子 (f=3)</option>
+            <option value="5">雙原子 (f=5)</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>莫耳數 n<sub>A</sub></span><span class="val" id="val_nA">2.0 mol</span></div>
+          <input type="range" id="in_nA" min="0.5" max="5.0" step="0.1" value="2.0">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>初始溫度 T<sub>A</sub></span><span class="val" id="val_TA">500 K</span></div>
+          <input type="range" id="in_TA" min="100" max="800" step="10" value="500">
+        </div>
+      </div>
+
+      <!-- 右室 B -->
+      <div class="chamber-box chamber-b">
+        <div class="chamber-header text-coral">
+          <span>右室 (B) 氣體</span>
+          <select id="gasTypeB" class="btn-sm" style="padding:2px 6px;">
+            <option value="3">單原子 (f=3)</option>
+            <option value="5" selected>雙原子 (f=5)</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>莫耳數 n<sub>B</sub> (0為真空)</span><span class="val" id="val_nB">1.5 mol</span></div>
+          <input type="range" id="in_nB" min="0.0" max="5.0" step="0.1" value="1.5">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>初始溫度 T<sub>B</sub></span><span class="val" id="val_TB">250 K</span></div>
+          <input type="range" id="in_TB" min="100" max="800" step="10" value="250">
+        </div>
+      </div>
+
+      <!-- 幾何與隔板/活塞屬性 -->
+      <div class="chamber-box env-box">
+        <div class="chamber-header text-yellow"><span>容器、隔板與活塞</span></div>
+
+        <div class="control-row">
+          <div class="control-label"><span>初始隔板位置 V<sub>A</sub></span><span class="val" id="val_Vp">30.0 L</span></div>
+          <input type="range" id="in_Vp" min="10" max="70" step="1" value="30">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>初始活塞位置 V<sub>tot</sub></span><span class="val" id="val_Vpist">60.0 L</span></div>
+          <input type="range" id="in_Vpist" min="25" max="95" step="1" value="60">
+        </div>
+
+        <div class="control-row">
+          <div class="control-label"><span>隔板狀態</span></div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tgPartExist">存在</button>
+            <button class="toggle-btn" id="tgPartRemove">移除</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-label"><span>隔板移動性</span></div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tgPartFixed">固定鎖定</button>
+            <button class="toggle-btn" id="tgPartFree">自由滑動</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-label"><span>隔板熱傳導</span></div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tgPartAdiabatic">絕熱壁</button>
+            <button class="toggle-btn" id="tgPartConductive">導熱壁</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-label"><span>活塞移動性</span></div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tgPistFixed">固定鎖定</button>
+            <button class="toggle-btn" id="tgPistFree">自由移動</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-label"><span>外界壓力 P<sub>ext</sub></span><span class="val" id="val_Pext">1.5 atm</span></div>
+          <input type="range" id="in_Pext" min="0.5" max="5.0" step="0.1" value="1.5">
+        </div>
+
+        <div class="control-row">
+          <div class="control-label"><span>容器外壁條件</span></div>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tgWallAdiabatic">絕熱外壁</button>
+            <button class="toggle-btn" id="tgWallIsothermal">恆溫熱庫</button>
+          </div>
+        </div>
+
+        <div class="control-row" id="row_Tenv" style="opacity:0.45;">
+          <div class="control-label"><span>環境熱庫溫度 T<sub>env</sub></span><span class="val" id="val_Tenv">300 K</span></div>
+          <input type="range" id="in_Tenv" min="100" max="800" step="10" value="300">
+        </div>
+      </div>
+    </div>
+
+    <!-- 模擬中即時互動操作 -->
+    <div class="panel">
+      <div class="panel-title"><span>⚡ 模擬中即時操作</span></div>
+      <div class="live-actions">
+        <button id="actRemovePart" class="btn-danger btn-sm">🔓 瞬間抽離隔板</button>
+        <button id="actTogglePartMove" class="btn-sm">↔ 切換隔板滑動</button>
+        <button id="actTogglePistMove" class="btn-sm">⇄ 切換活塞自由</button>
+        <button id="actToggleVectors" class="btn-sm">↗ 速度向量: 關</button>
+        <button id="actHeatA" class="btn-warn btn-sm">🔥 點火加熱 (A)</button>
+        <button id="actCoolA" class="btn-primary btn-sm">❄ 冰敷降溫 (A)</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右側：主模擬黑板、數據對照表與即時圖表 -->
+  <section class="main-area">
+
+    <!-- 主模擬黑板區 -->
+    <div class="panel">
+      <div class="sim-toolbar-overlay">
+        <div class="eq-badges">
+          <span class="badge" id="badgeMech"><span class="dot"></span>力學平衡</span>
+          <span class="badge" id="badgeTherm"><span class="dot"></span>熱平衡</span>
+          <span class="badge" id="badgeFull"><span class="dot"></span>完全平衡</span>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--chalk-yellow);">
+          模擬時間 t = <span id="simTimeDisp">0.00</span> s
+        </div>
+      </div>
+
+      <div class="sim-container" id="simContainer">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <div class="hint-bar">
+        <span>💡 提示：暫停或初始狀態下，可直接用滑鼠或觸控拖曳「隔板」與「活塞」調整初始體積。</span>
+        <span>R = 0.08206 L·atm/(mol·K)</span>
+      </div>
+    </div>
+
+    <!-- 起始 vs 目前 vs 理論平衡 對照表 -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>📊 狀態數據對照表 (起始 vs 即時 vs 理論最終平衡)</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>氣室 / 狀態</th>
+              <th>P (atm)</th>
+              <th>V (L)</th>
+              <th>T (K)</th>
+              <th>U (L·atm)</th>
+              <th>n (mol)</th>
+            </tr>
+          </thead>
+          <tbody id="stateTableBody">
+            <!-- 由 JS 動態更新 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 雙即時圖表分析區 -->
+    <div class="charts-grid">
+      <!-- 圖表一：隨時間變化圖 -->
+      <div class="panel">
+        <div class="panel-title"><span>📈 隨時間變化圖 (Time-Series)</span></div>
+        <div class="chart-controls">
+          <label><input type="checkbox" id="chkShowP" checked> <span class="text-yellow">P (atm)</span></label>
+          <label><input type="checkbox" id="chkShowT" checked> <span class="text-coral">T (K)</span></label>
+          <label><input type="checkbox" id="chkShowV"> <span class="text-cyan">V (L)</span></label>
+          <span style="margin-left:auto; color:var(--chalk-muted); font-size:0.72rem;">實線: A室 / 虛線: B室</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="timeChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 圖表二：自訂互為變數關係圖 -->
+      <div class="panel">
+        <div class="panel-title"><span>🧭 自訂變數關係圖 (X-Y 狀態軌跡)</span></div>
+        <div class="chart-controls">
+          <span>X軸:</span>
+          <select id="xyAxisX" class="btn-sm" style="padding:2px 6px;">
+            <option value="V" selected>體積 V (L)</option>
+            <option value="P">壓力 P (atm)</option>
+            <option value="T">溫度 T (K)</option>
+            <option value="U">內能 U (L·atm)</option>
+            <option value="t">時間 t (s)</option>
+          </select>
+          <span>Y軸:</span>
+          <select id="xyAxisY" class="btn-sm" style="padding:2px 6px;">
+            <option value="P" selected>壓力 P (atm)</option>
+            <option value="V">體積 V (L)</option>
+            <option value="T">溫度 T (K)</option>
+            <option value="U">內能 U (L·atm)</option>
+            <option value="t">時間 t (s)</option>
+          </select>
+          <select id="xyChamber" class="btn-sm" style="padding:2px 6px; margin-left:auto;">
+            <option value="both" selected>A 與 B 室</option>
+            <option value="A">僅左室 A</option>
+            <option value="B">僅右室 B</option>
+          </select>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="xyChartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- 浮動提示框 -->
+<div id="toast"></div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. 物理常數與系統狀態定義
+  // =========================================================
+  const R = 0.08206;        // 理想氣體常數 L·atm/(mol·K)
+  const V_MAX = 100.0;      // 容器最大總體積 (L)
+  const V_MIN_CHAMBER = 6.0;// 單室最小體積 (L)
+
+  // 模擬設定 (起始條件)
+  const config = {
+    nA: 2.0,
+    TA: 500,
+    fA: 3,
+    nB: 1.5,
+    TB: 250,
+    fB: 5,
+    Vp_init: 30.0,
+    Vpist_init: 60.0,
+    partExist: true,
+    partFree: false,
+    partConductive: false,
+    pistFree: false,
+    Pext: 1.5,
+    wallIsothermal: false,
+    Tenv: 300
+  };
+
+  // 即時模擬狀態
+  const state = {
+    running: false,
+    speed: 1,
+    t: 0,
+    showVectors: false,
+
+    // 幾何與運動
+    Vp: 30.0,
+    vPart: 0,
+    Vpist: 60.0,
+    vPist: 0,
+
+    // 氣體狀態 (若隔板移除，A 與 B 合併，數值同步為混合態)
+    partExist: true,
+    partFree: false,
+    partConductive: false,
+    pistFree: false,
+    wallIsothermal: false,
+    Pext: 1.5,
+    Tenv: 300,
+
+    nA: 2.0, fA: 3, TA: 500, PA: 0, VA: 30, UA: 0,
+    nB: 1.5, fB: 5, TB: 250, PB: 0, VB: 30, UB: 0,
+
+    // 起始狀態快照
+    initSnap: null,
+    // 理論最終平衡態
+    eqSnap: null,
+
+    // 平衡狀態旗標
+    mechEq: false,
+    thermEq: false,
+    fullEq: false,
+
+    // 歷史軌跡資料
+    history: [],
+    lastRecordT: -1
+  };
+
+  // 微觀粒子陣列
+  let particles = [];
+
+  // 拖曳互動狀態
+  let dragTarget = null; // 'part' | 'pist' | null
+
+  // =========================================================
+  // 2. DOM 元素參照
+  // =========================================================
+  const el = {
+    presetSelect: document.getElementById('presetSelect'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    btnReset: document.getElementById('btnReset'),
+    btnFastForward: document.getElementById('btnFastForward'),
+    speedBtns: document.querySelectorAll('.btn-speed'),
+
+    in_nA: document.getElementById('in_nA'), val_nA: document.getElementById('val_nA'),
+    in_TA: document.getElementById('in_TA'), val_TA: document.getElementById('val_TA'),
+    gasTypeA: document.getElementById('gasTypeA'),
+
+    in_nB: document.getElementById('in_nB'), val_nB: document.getElementById('val_nB'),
+    in_TB: document.getElementById('in_TB'), val_TB: document.getElementById('val_TB'),
+    gasTypeB: document.getElementById('gasTypeB'),
+
+    in_Vp: document.getElementById('in_Vp'), val_Vp: document.getElementById('val_Vp'),
+    in_Vpist: document.getElementById('in_Vpist'), val_Vpist: document.getElementById('val_Vpist'),
+    in_Pext: document.getElementById('in_Pext'), val_Pext: document.getElementById('val_Pext'),
+    in_Tenv: document.getElementById('in_Tenv'), val_Tenv: document.getElementById('val_Tenv'),
+    row_Tenv: document.getElementById('row_Tenv'),
+
+    tgPartExist: document.getElementById('tgPartExist'),
+    tgPartRemove: document.getElementById('tgPartRemove'),
+    tgPartFixed: document.getElementById('tgPartFixed'),
+    tgPartFree: document.getElementById('tgPartFree'),
+    tgPartAdiabatic: document.getElementById('tgPartAdiabatic'),
+    tgPartConductive: document.getElementById('tgPartConductive'),
+    tgPistFixed: document.getElementById('tgPistFixed'),
+    tgPistFree: document.getElementById('tgPistFree'),
+    tgWallAdiabatic: document.getElementById('tgWallAdiabatic'),
+    tgWallIsothermal: document.getElementById('tgWallIsothermal'),
+
+    actRemovePart: document.getElementById('actRemovePart'),
+    actTogglePartMove: document.getElementById('actTogglePartMove'),
+    actTogglePistMove: document.getElementById('actTogglePistMove'),
+    actToggleVectors: document.getElementById('actToggleVectors'),
+    actHeatA: document.getElementById('actHeatA'),
+    actCoolA: document.getElementById('actCoolA'),
+
+    badgeMech: document.getElementById('badgeMech'),
+    badgeTherm: document.getElementById('badgeTherm'),
+    badgeFull: document.getElementById('badgeFull'),
+    simTimeDisp: document.getElementById('simTimeDisp'),
+    stateTableBody: document.getElementById('stateTableBody'),
+
+    simCanvas: document.getElementById('simCanvas'),
+    timeChartCanvas: document.getElementById('timeChartCanvas'),
+    xyChartCanvas: document.getElementById('xyChartCanvas'),
+
+    chkShowP: document.getElementById('chkShowP'),
+    chkShowT: document.getElementById('chkShowT'),
+    chkShowV: document.getElementById('chkShowV'),
+    xyAxisX: document.getElementById('xyAxisX'),
+    xyAxisY: document.getElementById('xyAxisY'),
+    xyChamber: document.getElementById('xyChamber'),
+    toast: document.getElementById('toast')
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+  }
+
+  // =========================================================
+  // 3. 物理核心：衍生量計算與理論最終平衡求解器
+  // =========================================================
+  function updateDerivedQuantities() {
+    if (state.partExist) {
+      state.VA = state.Vp;
+      state.VB = Math.max(0.1, state.Vpist - state.Vp);
+      state.PA = state.nA > 0 ? (state.nA * R * state.TA) / state.VA : 0;
+      state.PB = state.nB > 0 ? (state.nB * R * state.TB) / state.VB : 0;
+      state.UA = 0.5 * state.fA * state.nA * R * state.TA;
+      state.UB = 0.5 * state.fB * state.nB * R * state.TB;
+    } else {
+      const nTot = state.nA + state.nB;
+      state.VA = state.Vpist;
+      state.VB = state.Vpist;
+      const Pmix = nTot > 0 ? (nTot * R * state.TA) / state.Vpist : 0;
+      state.PA = Pmix;
+      state.PB = Pmix;
+      state.TB = state.TA;
+      state.UA = 0.5 * state.fA * state.nA * R * state.TA;
+      state.UB = 0.5 * state.fB * state.nB * R * state.TB;
+    }
+  }
+
+  /**
+   * 根據目前狀態與約束條件，以無動畫快速數值收斂計算精確的理論最終平衡態
+   * 這樣能確保所有複合條件（如絕熱可動隔板+可動活塞）皆嚴格符合 ΔU = Q - W
+   */
+  function computeTheoreticalEquilibrium() {
+    // 複製一份獨立的純熱力學狀態進行快速收斂
+    const s = {
+      Vp: state.Vp,
+      vPart: 0,
+      Vpist: state.Vpist,
+      vPist: 0,
+      partExist: state.partExist,
+      partFree: state.partFree,
+      partConductive: state.partConductive,
+      pistFree: state.pistFree,
+      wallIsothermal: state.wallIsothermal,
+      Pext: state.Pext,
+      Tenv: state.Tenv,
+      nA: state.nA, fA: state.fA, TA: state.TA,
+      nB: state.nB, fB: state.fB, TB: state.TB
+    };
+
+    // 若抽離隔板，先做混合
+    if (!s.partExist) {
+      const cA = 0.5 * s.fA * s.nA * R;
+      const cB = 0.5 * s.fB * s.nB * R;
+      const Tmix = (cA + cB) > 0 ? (cA * s.TA + cB * s.TB) / (cA + cB) : s.Tenv;
+      s.TA = Tmix;
+      s.TB = Tmix;
+    }
+
+    // 快速迭代收斂至平衡
+    const dt = 0.02;
+    for (let i = 0; i < 6000; i++) {
+      stepThermodynamics(s, dt);
+      if (i % 50 === 0 && checkEquilibrium(s).fullEq) break;
+    }
+
+    const VA = s.partExist ? s.Vp : s.Vpist;
+    const VB = s.partExist ? (s.Vpist - s.Vp) : s.Vpist;
+    const nTot = s.nA + s.nB;
+    const PA = s.partExist ? (s.nA > 0 ? s.nA * R * s.TA / VA : 0) : (nTot * R * s.TA / VA);
+    const PB = s.partExist ? (s.nB > 0 ? s.nB * R * s.TB / VB : 0) : PA;
+    const UA = 0.5 * s.fA * s.nA * R * s.TA;
+    const UB = 0.5 * s.fB * s.nB * R * s.TB;
+
+    return { PA, VA, TA: s.TA, UA, PB, VB, TB: s.TB, UB, Vpist: s.Vpist };
+  }
+
+  /**
+   * 核心熱力學耦合微分方程單步積分
+   * 嚴格遵守 ΔU = Q - W，並將阻尼耗散能量回傳氣體以確保絕熱系統能量守恆
+   */
+  function stepThermodynamics(s, dt) {
+    const mPart = 0.8;
+    const cPart = 1.6;
+    const mPist = 1.0;
+    const cPist = 1.8;
+    const kPart = 1.8; // 隔板導熱係數
+    const kEnv = 1.2;  // 外壁恆溫熱傳係數
+
+    const cA = 0.5 * s.fA * s.nA * R;
+    const cB = 0.5 * s.fB * s.nB * R;
+    const cTot = cA + cB;
+
+    if (!s.partExist) {
+      // --- 單一混合室模式 ---
+      const nTot = s.nA + s.nB;
+      const V = s.Vpist;
+      const P = nTot > 0 ? (nTot * R * s.TA) / V : 0;
+
+      let dU = 0;
+
+      // 活塞運動
+      if (s.pistFree) {
+        const F = P - s.Pext;
+        const acc = (F - cPist * s.vPist) / mPist;
+        s.vPist += acc * dt;
+        let dV = s.vPist * dt;
+
+        // 邊界限制
+        const nextV = s.Vpist + dV;
+        if (nextV < V_MIN_CHAMBER) {
+          dV = V_MIN_CHAMBER - s.Vpist;
+          s.Vpist = V_MIN_CHAMBER;
+          s.vPist = 0;
+        } else if (nextV > V_MAX) {
+          dV = V_MAX - s.Vpist;
+          s.Vpist = V_MAX;
+          s.vPist = 0;
+        } else {
+          s.Vpist = nextV;
+        }
+
+        // 氣體對外界做功 dW = P_ext * dV (加上活塞動能變化，阻尼耗散留在系統內)
+        // 為確保精確守恆：dU_gas = -P * dV + cPist * v^2 * dt
+        const dW_gas = P * dV;
+        const dE_damp = cPist * s.vPist * s.vPist * dt;
+        dU += (-dW_gas + dE_damp);
+      } else {
+        s.vPist = 0;
+      }
+
+      // 外壁恆溫熱交換
+      if (s.wallIsothermal && cTot > 0) {
+        const dQ_env = kEnv * (s.Tenv - s.TA) * dt;
+        dU += dQ_env;
+      }
+
+      if (cTot > 0) {
+        s.TA = Math.max(20, s.TA + dU / cTot);
+        s.TB = s.TA;
+      }
+      return;
+    }
+
+    // --- 雙室模式 (隔板存在) ---
+    const VA = s.Vp;
+    const VB = Math.max(0.1, s.Vpist - s.Vp);
+    const PA = s.nA > 0 ? (s.nA * R * s.TA) / VA : 0;
+    const PB = s.nB > 0 ? (s.nB * R * s.TB) / VB : 0;
+
+    let dUA = 0;
+    let dUB = 0;
+
+    // 1. 隔板運動
+    if (s.partFree) {
+      const Fpart = PA - PB;
+      const acc = (Fpart - cPart * s.vPart) / mPart;
+      s.vPart += acc * dt;
+      let dVp = s.vPart * dt;
+
+      const minVp = s.nA > 0 ? V_MIN_CHAMBER : 0.5;
+      const maxVp = s.Vpist - (s.nB > 0 ? V_MIN_CHAMBER : 0.5);
+      const nextVp = s.Vp + dVp;
+
+      if (nextVp < minVp) {
+        dVp = minVp - s.Vp;
+        s.Vp = minVp;
+        s.vPart = 0;
+      } else if (nextVp > maxVp) {
+        dVp = maxVp - s.Vp;
+        s.Vp = maxVp;
+        s.vPart = 0;
+      } else {
+        s.Vp = nextVp;
+      }
+
+      // 做功與阻尼耗散回傳
+      dUA -= PA * dVp;
+      dUB += PB * dVp;
+      const dE_damp = cPart * s.vPart * s.vPart * dt;
+      if (cTot > 0) {
+        dUA += dE_damp * (cA / cTot);
+        dUB += dE_damp * (cB / cTot);
+      }
+    } else {
+      s.vPart = 0;
+    }
+
+    // 2. 活塞運動 (受右室壓力 PB 與外界壓力 Pext 作用)
+    if (s.pistFree) {
+      const Fpist = PB - s.Pext;
+      const acc = (Fpist - cPist * s.vPist) / mPist;
+      s.vPist += acc * dt;
+      let dVpist = s.vPist * dt;
+
+      const minPist = s.Vp + (s.nB > 0 ? V_MIN_CHAMBER : 2.0);
+      const nextPist = s.Vpist + dVpist;
+
+      if (nextPist < minPist) {
+        dVpist = minPist - s.Vpist;
+        s.Vpist = minPist;
+        s.vPist = 0;
+      } else if (nextPist > V_MAX) {
+        dVpist = V_MAX - s.Vpist;
+        s.Vpist = V_MAX;
+        s.vPist = 0;
+      } else {
+        s.Vpist = nextPist;
+      }
+
+      dUB -= PB * dVpist;
+      const dE_damp = cPist * s.vPist * s.vPist * dt;
+      if (cB > 0) dUB += dE_damp;
+    } else {
+      s.vPist = 0;
+    }
+
+    // 3. 隔板導熱
+    if (s.partConductive && cA > 0 && cB > 0) {
+      const dQ = kPart * (s.TA - s.TB) * dt;
+      dUA -= dQ;
+      dUB += dQ;
+    }
+
+    // 4. 外壁恆溫熱庫
+    if (s.wallIsothermal) {
+      if (cA > 0) dUA += kEnv * (s.Tenv - s.TA) * dt;
+      if (cB > 0) dUB += kEnv * (s.Tenv - s.TB) * dt;
+    }
+
+    if (cA > 0) s.TA = Math.max(20, s.TA + dUA / cA);
+    if (cB > 0) s.TB = Math.max(20, s.TB + dUB / cB);
+  }
+
+  function checkEquilibrium(s) {
+    let mechEq = true;
+    let thermEq = true;
+
+    const VA = s.partExist ? s.Vp : s.Vpist;
+    const VB = s.partExist ? Math.max(0.1, s.Vpist - s.Vp) : s.Vpist;
+    const nTot = s.nA + s.nB;
+    const PA = s.partExist ? (s.nA > 0 ? s.nA * R * s.TA / VA : 0) : (nTot * R * s.TA / VA);
+    const PB = s.partExist ? (s.nB > 0 ? s.nB * R * s.TB / VB : 0) : PA;
+
+    // 力學平衡判斷
+    if (s.partExist && s.partFree) {
+      if (Math.abs(PA - PB) > 0.015 || Math.abs(s.vPart) > 0.02) mechEq = false;
+    }
+    if (s.pistFree) {
+      const Pright = s.partExist ? PB : PA;
+      const atWall = (s.Vpist >= V_MAX - 0.05 && Pright > s.Pext) || (s.Vpist <= V_MIN_CHAMBER + 0.05 && Pright < s.Pext);
+      if (!atWall && (Math.abs(Pright - s.Pext) > 0.015 || Math.abs(s.vPist) > 0.02)) {
+        mechEq = false;
+      }
+    }
+
+    // 熱平衡判斷
+    if (s.partExist && s.partConductive && s.nA > 0 && s.nB > 0) {
+      if (Math.abs(s.TA - s.TB) > 0.5) thermEq = false;
+    }
+    if (s.wallIsothermal) {
+      if (s.nA > 0 && Math.abs(s.TA - s.Tenv) > 0.5) thermEq = false;
+      if (s.nB > 0 && Math.abs(s.TB - s.Tenv) > 0.5) thermEq = false;
+    }
+
+    return { mechEq, thermEq, fullEq: mechEq && thermEq };
+  }
+
+  // =========================================================
+  // 4. 微觀粒子系統
+  // =========================================================
+  function initParticles() {
+    particles = [];
+    const countA = Math.min(110, Math.round(state.nA * 24));
+    const countB = Math.min(110, Math.round(state.nB * 24));
+
+    for (let i = 0; i < countA; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speedFactor = 0.55 + Math.random() * 0.9;
+      particles.push({
+        type: 'A',
+        x: Math.random() * (state.partExist ? state.Vp : state.Vpist),
+        y: 0.05 + Math.random() * 0.9,
+        vx: Math.cos(angle),
+        vy: Math.sin(angle),
+        speedFactor
+      });
+    }
+
+    for (let i = 0; i < countB; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speedFactor = 0.55 + Math.random() * 0.9;
+      const startX = state.partExist ? state.Vp : 0;
+      const spanX = state.partExist ? (state.Vpist - state.Vp) : state.Vpist;
+      particles.push({
+        type: 'B',
+        x: startX + Math.random() * Math.max(1, spanX),
+        y: 0.05 + Math.random() * 0.9,
+        vx: Math.cos(angle),
+        vy: Math.sin(angle),
+        speedFactor
+      });
+    }
+  }
+
+  function updateParticles(dt) {
+    const speedScale = 1.65;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const T = (state.partExist && p.type === 'B') ? state.TB : state.TA;
+      const vMag = Math.sqrt(Math.max(20, T)) * 0.48 * p.speedFactor * speedScale;
+
+      p.x += p.vx * vMag * dt;
+      p.y += p.vy * (vMag * 0.018) * dt;
+
+      // 上下壁面碰撞
+      if (p.y < 0.04) { p.y = 0.04; p.vy = Math.abs(p.vy); }
+      if (p.y > 0.96) { p.y = 0.96; p.vy = -Math.abs(p.vy); }
+
+      // 左右邊界與隔板碰撞
+      if (state.partExist) {
+        if (p.type === 'A') {
+          if (p.x < 0.6) { p.x = 0.6; p.vx = Math.abs(p.vx); }
+          if (p.x > state.Vp - 0.6) { p.x = state.Vp - 0.6; p.vx = -Math.abs(p.vx); }
+        } else {
+          if (p.x < state.Vp + 0.6) { p.x = state.Vp + 0.6; p.vx = Math.abs(p.vx); }
+          if (p.x > state.Vpist - 0.6) { p.x = state.Vpist - 0.6; p.vx = -Math.abs(p.vx); }
+        }
+      } else {
+        if (p.x < 0.6) { p.x = 0.6; p.vx = Math.abs(p.vx); }
+        if (p.x > state.Vpist - 0.6) { p.x = state.Vpist - 0.6; p.vx = -Math.abs(p.vx); }
+      }
+    }
+  }
+
+  // =========================================================
+  // 5. 系統重設、預設情境與歷史紀錄
+  // =========================================================
+  function recordHistory(force = false) {
+    if (!force && state.t - state.lastRecordT < 0.06) return;
+    state.lastRecordT = state.t;
+    state.history.push({
+      t: state.t,
+      PA: state.PA, VA: state.VA, TA: state.TA, UA: state.UA,
+      PB: state.PB, VB: state.VB, TB: state.TB, UB: state.UB
+    });
+    if (state.history.length > 600) {
+      state.history.shift();
+    }
+  }
+
+  function resetSimulation() {
+    state.running = false;
+    el.btnPlayPause.textContent = '▶ 開始模擬';
+    state.t = 0;
+    state.vPart = 0;
+    state.vPist = 0;
+
+    state.nA = config.nA;
+    state.TA = config.TA;
+    state.fA = config.fA;
+    state.nB = config.nB;
+    state.TB = config.TB;
+    state.fB = config.fB;
+
+    state.Vp = Math.min(config.Vp_init, config.Vpist_init - V_MIN_CHAMBER);
+    state.Vpist = Math.max(config.Vpist_init, state.Vp + V_MIN_CHAMBER);
+
+    state.partExist = config.partExist;
+    state.partFree = config.partFree;
+    state.partConductive = config.partConductive;
+    state.pistFree = config.pistFree;
+    state.Pext = config.Pext;
+    state.wallIsothermal = config.wallIsothermal;
+    state.Tenv = config.Tenv;
+
+    if (!state.partExist) {
+      const cA = 0.5 * state.fA * state.nA * R;
+      const cB = 0.5 * state.fB * state.nB * R;
+      const Tmix = (cA + cB) > 0 ? (cA * state.TA + cB * state.TB) / (cA + cB) : state.Tenv;
+      state.TA = Tmix;
+      state.TB = Tmix;
+    }
+
+    updateDerivedQuantities();
+    state.initSnap = {
+      PA: state.PA, VA: state.VA, TA: state.TA, UA: state.UA,
+      PB: state.PB, VB: state.VB, TB: state.TB, UB: state.UB
+    };
+    state.eqSnap = computeTheoreticalEquilibrium();
+
+    state.history = [];
+    state.lastRecordT = -1;
+    recordHistory(true);
+    initParticles();
+    updateUI();
+  }
+
+  const PRESETS = {
+    piston_isobaric: {
+      name: '單室活塞等壓/絕熱膨脹',
+      nA: 2.0, TA: 500, fA: 3, nB: 0.0, TB: 300, fB: 3,
+      Vp_init: 30, Vpist_init: 35,
+      partExist: false, partFree: false, partConductive: false,
+      pistFree: true, Pext: 1.2, wallIsothermal: false, Tenv: 300
+    },
+    two_chamber_thermal: {
+      name: '雙室導熱平衡 (固定隔板)',
+      nA: 2.0, TA: 650, fA: 3, nB: 2.0, TB: 200, fB: 5,
+      Vp_init: 35, Vpist_init: 70,
+      partExist: true, partFree: false, partConductive: true,
+      pistFree: false, Pext: 1.5, wallIsothermal: false, Tenv: 300
+    },
+    two_chamber_adiabatic_move: {
+      name: '雙室可動絕熱隔板',
+      nA: 3.0, TA: 550, fA: 3, nB: 1.5, TB: 300, fB: 5,
+      Vp_init: 30, Vpist_init: 80,
+      partExist: true, partFree: true, partConductive: false,
+      pistFree: false, Pext: 1.5, wallIsothermal: false, Tenv: 300
+    },
+    free_expansion: {
+      name: '真空自由膨脹 (請點擊抽離隔板)',
+      nA: 2.5, TA: 450, fA: 3, nB: 0.0, TB: 300, fB: 3,
+      Vp_init: 35, Vpist_init: 75,
+      partExist: true, partFree: false, partConductive: false,
+      pistFree: false, Pext: 1.0, wallIsothermal: false, Tenv: 300
+    },
+    gas_mixing: {
+      name: '雙氣體擴散混合 (點擊抽離隔板)',
+      nA: 2.0, TA: 600, fA: 3, nB: 2.0, TB: 250, fB: 5,
+      Vp_init: 40, Vpist_init: 80,
+      partExist: true, partFree: false, partConductive: false,
+      pistFree: false, Pext: 1.5, wallIsothermal: false, Tenv: 300
+    }
+  };
+
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    Object.assign(config, p);
+    syncControlsFromConfig();
+    resetSimulation();
+    showToast(`已載入預設：${p.name}`);
+  }
+
+  // =========================================================
+  // 6. UI 同步與數據表格更新
+  // =========================================================
+  function syncControlsFromConfig() {
+    el.in_nA.value = config.nA; el.val_nA.textContent = `${config.nA.toFixed(1)} mol`;
+    el.in_TA.value = config.TA; el.val_TA.textContent = `${config.TA} K`;
+    el.gasTypeA.value = String(config.fA);
+
+    el.in_nB.value = config.nB; el.val_nB.textContent = `${config.nB.toFixed(1)} mol`;
+    el.in_TB.value = config.TB; el.val_TB.textContent = `${config.TB} K`;
+    el.gasTypeB.value = String(config.fB);
+
+    el.in_Vp.value = config.Vp_init; el.val_Vp.textContent = `${config.Vp_init.toFixed(1)} L`;
+    el.in_Vpist.value = config.Vpist_init; el.val_Vpist.textContent = `${config.Vpist_init.toFixed(1)} L`;
+    el.in_Pext.value = config.Pext; el.val_Pext.textContent = `${config.Pext.toFixed(1)} atm`;
+    el.in_Tenv.value = config.Tenv; el.val_Tenv.textContent = `${config.Tenv} K`;
+
+    el.tgPartExist.classList.toggle('active', config.partExist);
+    el.tgPartRemove.classList.toggle('active', !config.partExist);
+    el.tgPartFixed.classList.toggle('active', !config.partFree);
+    el.tgPartFree.classList.toggle('active', config.partFree);
+    el.tgPartAdiabatic.classList.toggle('active', !config.partConductive);
+    el.tgPartConductive.classList.toggle('active', config.partConductive);
+    el.tgPistFixed.classList.toggle('active', !config.pistFree);
+    el.tgPistFree.classList.toggle('active', config.pistFree);
+    el.tgWallAdiabatic.classList.toggle('active', !config.wallIsothermal);
+    el.tgWallIsothermal.classList.toggle('active', config.wallIsothermal);
+    el.row_Tenv.style.opacity = config.wallIsothermal ? '1' : '0.45';
+  }
+
+  function updateUI() {
+    const eq = checkEquilibrium(state);
+    state.mechEq = eq.mechEq;
+    state.thermEq = eq.thermEq;
+    state.fullEq = eq.fullEq;
+
+    el.badgeMech.classList.toggle('active', eq.mechEq);
+    el.badgeTherm.classList.toggle('active', eq.thermEq);
+    el.badgeFull.classList.toggle('active', eq.fullEq);
+    el.simTimeDisp.textContent = state.t.toFixed(2);
+
+    const iS = state.initSnap;
+    const eS = state.eqSnap;
+    const fmt = (v, d = 2) => (isFinite(v) ? v.toFixed(d) : '—');
+
+    if (state.partExist) {
+      el.stateTableBody.innerHTML = `
+        <tr>
+          <td class="text-cyan">左室 A (起始)</td>
+          <td>${fmt(iS.PA)}</td><td>${fmt(iS.VA,1)}</td><td>${fmt(iS.TA,1)}</td><td>${fmt(iS.UA,1)}</td><td>${state.nA.toFixed(1)}</td>
+        </tr>
+        <tr style="background:rgba(78,205,196,0.08);">
+          <td class="text-cyan"><strong>左室 A (即時)</strong></td>
+          <td><strong>${fmt(state.PA)}</strong></td><td><strong>${fmt(state.VA,1)}</strong></td><td><strong>${fmt(state.TA,1)}</strong></td><td><strong>${fmt(state.UA,1)}</strong></td><td>${state.nA.toFixed(1)}</td>
+        </tr>
+        <tr>
+          <td class="text-yellow">左室 A (理論平衡)</td>
+          <td class="text-yellow">${fmt(eS.PA)}</td><td class="text-yellow">${fmt(eS.VA,1)}</td><td class="text-yellow">${fmt(eS.TA,1)}</td><td class="text-yellow">${fmt(eS.UA,1)}</td><td>${state.nA.toFixed(1)}</td>
+        </tr>
+        <tr>
+          <td class="text-coral">右室 B (起始)</td>
+          <td>${fmt(iS.PB)}</td><td>${fmt(iS.VB,1)}</td><td>${fmt(iS.TB,1)}</td><td>${fmt(iS.UB,1)}</td><td>${state.nB.toFixed(1)}</td>
+        </tr>
+        <tr style="background:rgba(255,107,107,0.08);">
+          <td class="text-coral"><strong>右室 B (即時)</strong></td>
+          <td><strong>${fmt(state.PB)}</strong></td><td><strong>${fmt(state.VB,1)}</strong></td><td><strong>${fmt(state.TB,1)}</strong></td><td><strong>${fmt(state.UB,1)}</strong></td><td>${state.nB.toFixed(1)}</td>
+        </tr>
+        <tr>
+          <td class="text-yellow">右室 B (理論平衡)</td>
+          <td class="text-yellow">${fmt(eS.PB)}</td><td class="text-yellow">${fmt(eS.VB,1)}</td><td class="text-yellow">${fmt(eS.TB,1)}</td><td class="text-yellow">${fmt(eS.UB,1)}</td><td>${state.nB.toFixed(1)}</td>
+        </tr>
+      `;
+    } else {
+      const nTot = state.nA + state.nB;
+      el.stateTableBody.innerHTML = `
+        <tr>
+          <td class="text-cyan">混合全室 (起始)</td>
+          <td>${fmt(iS.PA)}</td><td>${fmt(iS.VA,1)}</td><td>${fmt(iS.TA,1)}</td><td>${fmt(iS.UA + iS.UB,1)}</td><td>${nTot.toFixed(1)}</td>
+        </tr>
+        <tr style="background:rgba(78,205,196,0.1);">
+          <td class="text-cyan"><strong>混合全室 (即時)</strong></td>
+          <td><strong>${fmt(state.PA)}</strong></td><td><strong>${fmt(state.VA,1)}</strong></td><td><strong>${fmt(state.TA,1)}</strong></td><td><strong>${fmt(state.UA + state.UB,1)}</strong></td><td>${nTot.toFixed(1)}</td>
+        </tr>
+        <tr>
+          <td class="text-yellow">混合全室 (理論平衡)</td>
+          <td class="text-yellow">${fmt(eS.PA)}</td><td class="text-yellow">${fmt(eS.VA,1)}</td><td class="text-yellow">${fmt(eS.TA,1)}</td><td class="text-yellow">${fmt(eS.UA + eS.UB,1)}</td><td>${nTot.toFixed(1)}</td>
+        </tr>
+      `;
+    }
+  }
+
+  // =========================================================
+  // 7. Canvas 高解析度自適應工具
+  // =========================================================
+  function setupHiDPICanvas(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(100, Math.floor(rect.width));
+    const h = Math.max(100, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // 取得氣缸在主 Canvas 上的幾何座標
+  function getCylinderMetrics(w, h) {
+    const padL = 36;
+    const padR = 76;
+    const padT = 56;
+    const padB = 56;
+    const cylW = Math.max(120, w - padL - padR);
+    const cylH = Math.max(100, h - padT - padB);
+    return { x: padL, y: padT, w: cylW, h: cylH };
+  }
+
+  // =========================================================
+  // 8. 繪製主模擬黑板 (氣缸、粒子、隔板、活塞、刻度)
+  // =========================================================
+  function drawSimulation() {
+    const { ctx, w, h } = setupHiDPICanvas(el.simCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const cyl = getCylinderMetrics(w, h);
+    const vToX = (v) => cyl.x + (v / V_MAX) * cyl.w;
+    const xPart = vToX(state.Vp);
+    const xPist = vToX(state.Vpist);
+
+    // 1. 氣室背景溫度色暈
+    if (state.partExist) {
+      ctx.fillStyle = `rgba(78, 205, 196, ${Math.min(0.16, 0.04 + state.TA / 5000)})`;
+      ctx.fillRect(cyl.x, cyl.y, xPart - cyl.x, cyl.h);
+      if (state.nB > 0) {
+        ctx.fillStyle = `rgba(255, 107, 107, ${Math.min(0.16, 0.04 + state.TB / 5000)})`;
+        ctx.fillRect(xPart, cyl.y, xPist - xPart, cyl.h);
+      }
+    } else {
+      ctx.fillStyle = `rgba(78, 205, 196, ${Math.min(0.14, 0.04 + state.TA / 5500)})`;
+      ctx.fillRect(cyl.x, cyl.y, xPist - cyl.x, cyl.h);
+    }
+
+    // 2. 繪製微觀粒子
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const px = vToX(p.x);
+      const py = cyl.y + p.y * cyl.h;
+
+      ctx.beginPath();
+      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = p.type === 'A' ? '#4ecdc4' : '#ff6b6b';
+      ctx.fill();
+
+      if (state.showVectors) {
+        const T = (state.partExist && p.type === 'B') ? state.TB : state.TA;
+        const len = Math.sqrt(T) * 0.55 * p.speedFactor;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + p.vx * len, py + p.vy * len);
+        ctx.strokeStyle = p.type === 'A' ? 'rgba(78,205,196,0.55)' : 'rgba(255,107,107,0.55)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // 3. 繪製氣缸外壁 (絕熱粗雙線 vs 恆溫發光導熱壁)
+    ctx.save();
+    if (state.wallIsothermal) {
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 4;
+      ctx.shadowColor = 'rgba(255, 209, 102, 0.5)';
+      ctx.shadowBlur = 10;
+    } else {
+      ctx.strokeStyle = '#f0f4f1';
+      ctx.lineWidth = 3.5;
+    }
+    ctx.beginPath();
+    ctx.moveTo(cyl.x + cyl.w, cyl.y);
+    ctx.lineTo(cyl.x, cyl.y);
+    ctx.lineTo(cyl.x, cyl.y + cyl.h);
+    ctx.lineTo(cyl.x + cyl.w, cyl.y + cyl.h);
+    ctx.stroke();
+    ctx.restore();
+
+    // 外壁標示文字
+    ctx.font = '12px sans-serif';
+    ctx.fillStyle = state.wallIsothermal ? '#ffd166' : '#9eb3a8';
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      state.wallIsothermal ? `外壁：恆溫熱庫 (T_env = ${state.Tenv} K)` : '外壁：絕熱壁 (Q_env = 0)',
+      cyl.x, cyl.y - 34
+    );
+
+    // 4. 繪製隔板 (若存在)
+    if (state.partExist) {
+      ctx.save();
+      if (state.partConductive) {
+        // 導熱金屬亮線
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(xPart, cyl.y + 2);
+        ctx.lineTo(xPart, cyl.y + cyl.h - 2);
+        ctx.stroke();
+      } else {
+        // 絕熱厚虛線
+        ctx.fillStyle = '#2d3b34';
+        ctx.fillRect(xPart - 4, cyl.y + 2, 8, cyl.h - 4);
+        ctx.strokeStyle = '#f0f4f1';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xPart, cyl.y + 2);
+        ctx.lineTo(xPart, cyl.y + cyl.h - 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 隔板鎖定/滑動圖示
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = state.partFree ? '#80ed99' : '#ffd166';
+      ctx.fillText(state.partFree ? '↔ 可滑動' : '🔒 鎖定', xPart, cyl.y - 10);
+      ctx.fillStyle = state.partConductive ? '#ffd166' : '#9eb3a8';
+      ctx.fillText(state.partConductive ? '導熱' : '絕熱', xPart, cyl.y + cyl.h + 38);
+    }
+
+    // 5. 繪製活塞
+    const pistW = 14;
+    ctx.fillStyle = state.pistFree ? '#ffd166' : '#7f9489';
+    ctx.fillRect(xPist, cyl.y + 2, pistW, cyl.h - 4);
+    ctx.strokeStyle = '#141d19';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(xPist, cyl.y + 2, pistW, cyl.h - 4);
+
+    // 活塞連桿
+    ctx.fillStyle = '#9eb3a8';
+    ctx.fillRect(xPist + pistW, cyl.y + cyl.h / 2 - 5, Math.max(18, cyl.x + cyl.w - xPist + 14), 10);
+
+    // 活塞狀態文字
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = state.pistFree ? '#80ed99' : '#9eb3a8';
+    ctx.fillText(state.pistFree ? '⇄ 自由活塞' : '🔒 鎖定活塞', xPist + pistW / 2, cyl.y - 10);
+
+    // 外界大氣壓箭頭視覺化
+    if (state.pistFree) {
+      const arrowX = xPist + pistW + 36;
+      const arrowY = cyl.y + cyl.h / 2 - 26;
+      ctx.strokeStyle = '#ffd166';
+      ctx.fillStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(arrowX, arrowY);
+      ctx.lineTo(xPist + pistW + 6, arrowY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xPist + pistW + 6, arrowY);
+      ctx.lineTo(xPist + pistW + 13, arrowY - 4);
+      ctx.lineTo(xPist + pistW + 13, arrowY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = '11px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`P_ext=${state.Pext.toFixed(1)}`, xPist + pistW + 6, arrowY - 8);
+    }
+
+    // 6. 刻度標尺 (底部)
+    ctx.strokeStyle = 'rgba(240,244,241,0.35)';
+    ctx.fillStyle = '#9eb3a8';
+    ctx.lineWidth = 1;
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    for (let v = 0; v <= V_MAX; v += 10) {
+      const tx = vToX(v);
+      ctx.beginPath();
+      ctx.moveTo(tx, cyl.y + cyl.h);
+      ctx.lineTo(tx, cyl.y + cyl.h + (v % 20 === 0 ? 8 : 4));
+      ctx.stroke();
+      if (v % 20 === 0) {
+        ctx.fillText(`${v}L`, tx, cyl.y + cyl.h + 20);
+      }
+    }
+
+    // 7. 氣室內即時讀數標示
+    ctx.textAlign = 'center';
+    if (state.partExist) {
+      const cxA = (cyl.x + xPart) / 2;
+      if (xPart - cyl.x > 65) {
+        drawChamberLabel(ctx, cxA, cyl.y + 24, '左室 A', state.PA, state.VA, state.TA, '#4ecdc4');
+      }
+      const cxB = (xPart + xPist) / 2;
+      if (xPist - xPart > 65) {
+        drawChamberLabel(ctx, cxB, cyl.y + 24, state.nB > 0 ? '右室 B' : '右室 B (真空)', state.PB, state.VB, state.TB, '#ff6b6b');
+      }
+    } else {
+      const cx = (cyl.x + xPist) / 2;
+      drawChamberLabel(ctx, cx, cyl.y + 24, '混合氣室', state.PA, state.VA, state.TA, '#4ecdc4');
+    }
+  }
+
+  function drawChamberLabel(ctx, cx, cy, title, P, V, T, color) {
+    ctx.fillStyle = 'rgba(20, 29, 25, 0.72)';
+    ctx.fillRect(cx - 56, cy - 14, 112, 54);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 56, cy - 14, 112, 54);
+
+    ctx.fillStyle = color;
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(title, cx, cy);
+    ctx.fillStyle = '#f0f4f1';
+    ctx.font = '10.5px monospace';
+    ctx.fillText(`P:${P.toFixed(2)} atm`, cx, cy + 14);
+    ctx.fillText(`T:${T.toFixed(0)}K V:${V.toFixed(1)}L`, cx, cy + 28);
+  }
+
+  // =========================================================
+  // 9. 繪製雙圖表 (Time-Series 與 X-Y 狀態軌跡圖)
+  // =========================================================
+  function drawTimeChart() {
+    const { ctx, w, h } = setupHiDPICanvas(el.timeChartCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { l: 42, r: 16, t: 18, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    // 座標軸
+    ctx.strokeStyle = 'rgba(240,244,241,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    const hist = state.history;
+    if (hist.length < 2) return;
+
+    const tMin = hist[0].t;
+    const tMax = Math.max(tMin + 2, hist[hist.length - 1].t);
+    const mapX = (t) => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+
+    const series = [];
+    if (el.chkShowP.checked) series.push({ keyA: 'PA', keyB: 'PB', color: '#ffd166', max: 8, label: 'P' });
+    if (el.chkShowT.checked) series.push({ keyA: 'TA', keyB: 'TB', color: '#ff6b6b', max: 850, label: 'T' });
+    if (el.chkShowV.checked) series.push({ keyA: 'VA', keyB: 'VB', color: '#4ecdc4', max: 100, label: 'V' });
+
+    series.forEach((s) => {
+      // 動態範圍
+      let maxVal = 0.001;
+      for (const pt of hist) {
+        maxVal = Math.max(maxVal, pt[s.keyA], state.partExist ? pt[s.keyB] : 0);
+      }
+      maxVal *= 1.15;
+      const mapY = (val) => pad.t + ph - (val / maxVal) * ph;
+
+      // 繪製 A (實線)
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      hist.forEach((pt, idx) => {
+        const x = mapX(pt.t);
+        const y = mapY(pt[s.keyA]);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 繪製 B (虛線)
+      if (state.partExist && state.nB > 0) {
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        hist.forEach((pt, idx) => {
+          const x = mapX(pt.t);
+          const y = mapY(pt[s.keyB]);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    // X 軸時間標籤
+    ctx.fillStyle = '#9eb3a8';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${tMin.toFixed(1)}s`, pad.l, h - 8);
+    ctx.fillText(`${((tMin + tMax) / 2).toFixed(1)}s`, pad.l + pw / 2, h - 8);
+    ctx.fillText(`${tMax.toFixed(1)}s`, pad.l + pw - 8, h - 8);
+  }
+
+  function drawXYChart() {
+    const { ctx, w, h } = setupHiDPICanvas(el.xyChartCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { l: 48, r: 20, t: 18, b: 32 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const axX = el.xyAxisX.value;
+    const axY = el.xyAxisY.value;
+    const mode = el.xyChamber.value;
+
+    const getVal = (pt, axis, ch) => {
+      if (axis === 't') return pt.t;
+      return pt[axis + ch];
+    };
+
+    const hist = state.history;
+    if (hist.length === 0) return;
+
+    const showA = mode === 'both' || mode === 'A';
+    const showB = (mode === 'both' || mode === 'B') && state.partExist && state.nB > 0;
+
+    // 計算範圍 (包含歷史點與理論平衡點)
+    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+    const includePt = (x, y) => {
+      if (!isFinite(x) || !isFinite(y)) return;
+      if (x < xMin) xMin = x;
+      if (x > xMax) xMax = x;
+      if (y < yMin) yMin = y;
+      if (y > yMax) yMax = y;
+    };
+
+    for (const pt of hist) {
+      if (showA) includePt(getVal(pt, axX, 'A'), getVal(pt, axY, 'A'));
+      if (showB) includePt(getVal(pt, axX, 'B'), getVal(pt, axY, 'B'));
+    }
+    if (state.eqSnap && axX !== 't' && axY !== 't') {
+      if (showA) includePt(state.eqSnap[axX + 'A'], state.eqSnap[axY + 'A']);
+      if (showB) includePt(state.eqSnap[axX + 'B'], state.eqSnap[axY + 'B']);
+    }
+
+    if (xMax - xMin < 0.5) { xMin -= 1; xMax += 1; }
+    if (yMax - yMin < 0.5) { yMin -= 1; yMax += 1; }
+    const xPad = (xMax - xMin) * 0.12;
+    const yPad = (yMax - yMin) * 0.12;
+    xMin = Math.max(0, xMin - xPad); xMax += xPad;
+    yMin = Math.max(0, yMin - yPad); yMax += yPad;
+
+    const mapX = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+    const mapY = (v) => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    // 網格與座標軸
+    ctx.strokeStyle = 'rgba(240,244,241,0.12)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gx = pad.l + (pw * i) / 4;
+      const gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(240,244,241,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+
+    // 繪製軌跡函數
+    const drawTrace = (ch, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      hist.forEach((pt, idx) => {
+        const x = mapX(getVal(pt, axX, ch));
+        const y = mapY(getVal(pt, axY, ch));
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 起點 (Start)
+      const sPt = hist[0];
+      const sx = mapX(getVal(sPt, axX, ch));
+      const sy = mapY(getVal(sPt, axY, ch));
+      ctx.fillStyle = '#f0f4f1';
+      ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+
+      // 即時點 (Now)
+      const nPt = hist[hist.length - 1];
+      const nx = mapX(getVal(nPt, axX, ch));
+      const ny = mapY(getVal(nPt, axY, ch));
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(nx, ny, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // 理論平衡點 (Eq)
+      if (state.eqSnap && axX !== 't' && axY !== 't') {
+        const ex = mapX(state.eqSnap[axX + ch]);
+        const ey = mapY(state.eqSnap[axY + ch]);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ex - 5, ey - 5); ctx.lineTo(ex + 5, ey + 5);
+        ctx.moveTo(ex + 5, ey - 5); ctx.lineTo(ex - 5, ey + 5);
+        ctx.stroke();
+      }
+    };
+
+    if (showA) drawTrace('A', '#4ecdc4');
+    if (showB) drawTrace('B', '#ff6b6b');
+
+    // 座標軸刻度與名稱
+    ctx.fillStyle = '#9eb3a8';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(xMin.toFixed(1), pad.l, h - 14);
+    ctx.fillText(xMax.toFixed(1), pad.l + pw - 8, h - 14);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText(axX, pad.l + pw / 2, h - 5);
+
+    ctx.fillStyle = '#9eb3a8';
+    ctx.textAlign = 'right';
+    ctx.fillText(yMax.toFixed(1), pad.l - 5, pad.t + 8);
+    ctx.fillText(yMin.toFixed(1), pad.l - 5, pad.t + ph);
+  }
+
+  // =========================================================
+  // 10. 主動畫迴圈
+  // =========================================================
+  let lastTime = performance.now();
+  function animate(now) {
+    const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (state.running) {
+      const simDt = rawDt * state.speed;
+      const subSteps = 16;
+      const subDt = simDt / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        stepThermodynamics(state, subDt);
+      }
+      state.t += simDt;
+      updateDerivedQuantities();
+      recordHistory();
+      updateUI();
+    }
+
+    // 粒子在暫停時仍保持微弱熱運動，或隨模擬速度運行
+    updateParticles(state.running ? rawDt * Math.min(2.5, state.speed) : rawDt * 0.35);
+
+    drawSimulation();
+    drawTimeChart();
+    drawXYChart();
+
+    requestAnimationFrame(animate);
+  }
+
+  // =========================================================
+  // 11. 事件監聽與互動綁定
+  // =========================================================
+  el.presetSelect.addEventListener('change', (e) => applyPreset(e.target.value));
+
+  el.btnPlayPause.addEventListener('click', () => {
+    state.running = !state.running;
+    el.btnPlayPause.textContent = state.running ? '⏸ 暫停模擬' : '▶ 繼續模擬';
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    resetSimulation();
+    showToast('已重設回起始條件');
+  });
+
+  el.speedBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.speed = Number(btn.dataset.speed);
+      el.speedBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  el.btnFastForward.addEventListener('click', () => {
+    // 快速積分至平衡並補上軌跡點
+    const dt = 0.04;
+    for (let i = 0; i < 4000; i++) {
+      stepThermodynamics(state, dt);
+      state.t += dt;
+      if (i % 15 === 0) {
+        updateDerivedQuantities();
+        recordHistory(true);
+      }
+      if (i % 40 === 0 && checkEquilibrium(state).fullEq) break;
+    }
+    updateDerivedQuantities();
+    recordHistory(true);
+    updateUI();
+    showToast('已快進至最終熱力學平衡狀態');
+  });
+
+  // 左側滑桿與選項綁定
+  const bindSlider = (input, key, fmtFn) => {
+    input.addEventListener('input', () => {
+      config[key] = parseFloat(input.value);
+      syncControlsFromConfig();
+      resetSimulation();
+    });
+  };
+  bindSlider(el.in_nA, 'nA');
+  bindSlider(el.in_TA, 'TA');
+  bindSlider(el.in_nB, 'nB');
+  bindSlider(el.in_TB, 'TB');
+  bindSlider(el.in_Vp, 'Vp_init');
+  bindSlider(el.in_Vpist, 'Vpist_init');
+  bindSlider(el.in_Pext, 'Pext');
+  bindSlider(el.in_Tenv, 'Tenv');
+
+  el.gasTypeA.addEventListener('change', () => { config.fA = Number(el.gasTypeA.value); resetSimulation(); });
+  el.gasTypeB.addEventListener('change', () => { config.fB = Number(el.gasTypeB.value); resetSimulation(); });
+
+  const bindToggle = (btnTrue, btnFalse, key) => {
+    btnTrue.addEventListener('click', () => { config[key] = true; syncControlsFromConfig(); resetSimulation(); });
+    btnFalse.addEventListener('click', () => { config[key] = false; syncControlsFromConfig(); resetSimulation(); });
+  };
+  bindToggle(el.tgPartExist, el.tgPartRemove, 'partExist');
+  bindToggle(el.tgPartFree, el.tgPartFixed, 'partFree');
+  bindToggle(el.tgPartConductive, el.tgPartAdiabatic, 'partConductive');
+  bindToggle(el.tgPistFree, el.tgPistFixed, 'pistFree');
+  bindToggle(el.tgWallIsothermal, el.tgWallAdiabatic, 'wallIsothermal');
+
+  // 模擬中即時互動按鈕
+  el.actRemovePart.addEventListener('click', () => {
+    if (!state.partExist) { showToast('隔板已經移除了'); return; }
+    state.partExist = false;
+    const cA = 0.5 * state.fA * state.nA * R;
+    const cB = 0.5 * state.fB * state.nB * R;
+    const Tmix = (cA + cB) > 0 ? (cA * state.TA + cB * state.TB) / (cA + cB) : state.Tenv;
+    state.TA = Tmix;
+    state.TB = Tmix;
+    updateDerivedQuantities();
+    state.eqSnap = computeTheoreticalEquilibrium();
+    recordHistory(true);
+    updateUI();
+    showToast('已瞬間抽離隔板！氣體開始自由擴散混合');
+  });
+
+  el.actTogglePartMove.addEventListener('click', () => {
+    if (!state.partExist) { showToast('目前無隔板'); return; }
+    state.partFree = !state.partFree;
+    state.eqSnap = computeTheoreticalEquilibrium();
+    updateUI();
+    showToast(state.partFree ? '隔板已釋放為「自由滑動」' : '隔板已「鎖定」');
+  });
+
+  el.actTogglePistMove.addEventListener('click', () => {
+    state.pistFree = !state.pistFree;
+    state.eqSnap = computeTheoreticalEquilibrium();
+    updateUI();
+    showToast(state.pistFree ? '活塞已釋放為「自由移動」' : '活塞已「鎖定」');
+  });
+
+  el.actToggleVectors.addEventListener('click', () => {
+    state.showVectors = !state.showVectors;
+    el.actToggleVectors.textContent = `↗ 速度向量: ${state.showVectors ? '開' : '關'}`;
+  });
+
+  el.actHeatA.addEventListener('click', () => {
+    state.TA = Math.min(1200, state.TA + 60);
+    if (!state.partExist) state.TB = state.TA;
+    updateDerivedQuantities();
+    state.eqSnap = computeTheoreticalEquilibrium();
+    recordHistory(true);
+    updateUI();
+    showToast('🔥 已對左室 A 點火加熱 (+60 K)');
+  });
+
+  el.actCoolA.addEventListener('click', () => {
+    state.TA = Math.max(50, state.TA - 60);
+    if (!state.partExist) state.TB = state.TA;
+    updateDerivedQuantities();
+    state.eqSnap = computeTheoreticalEquilibrium();
+    recordHistory(true);
+    updateUI();
+    showToast('❄ 已對左室 A 冰敷降溫 (-60 K)');
+  });
+
+  // 滑鼠/觸控拖曳隔板與活塞
+  function getPointerX(e) {
+    const rect = el.simCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    return clientX - rect.left;
+  }
+
+  function handlePointerDown(e) {
+    if (state.running) return;
+    const rect = el.simCanvas.getBoundingClientRect();
+    const cyl = getCylinderMetrics(rect.width, rect.height);
+    const px = getPointerX(e);
+    const xPart = cyl.x + (state.Vp / V_MAX) * cyl.w;
+    const xPist = cyl.x + (state.Vpist / V_MAX) * cyl.w;
+
+    if (state.partExist && Math.abs(px - xPart) < 16) {
+      dragTarget = 'part';
+    } else if (Math.abs(px - (xPist + 7)) < 18) {
+      dragTarget = 'pist';
+    }
+  }
+
+  function handlePointerMove(e) {
+    if (!dragTarget) return;
+    e.preventDefault();
+    const rect = el.simCanvas.getBoundingClientRect();
+    const cyl = getCylinderMetrics(rect.width, rect.height);
+    const px = getPointerX(e);
+    const v = Math.max(V_MIN_CHAMBER, Math.min(V_MAX, ((px - cyl.x) / cyl.w) * V_MAX));
+
+    if (dragTarget === 'part') {
+      config.Vp_init = Math.min(v, config.Vpist_init - V_MIN_CHAMBER);
+    } else if (dragTarget === 'pist') {
+      config.Vpist_init = Math.max(v, (config.partExist ? config.Vp_init : 0) + V_MIN_CHAMBER);
+    }
+    syncControlsFromConfig();
+    resetSimulation();
+  }
+
+  function handlePointerUp() {
+    dragTarget = null;
+  }
+
+  el.simCanvas.addEventListener('mousedown', handlePointerDown);
+  window.addEventListener('mousemove', handlePointerMove);
+  window.addEventListener('mouseup', handlePointerUp);
+  el.simCanvas.addEventListener('touchstart', handlePointerDown, { passive: true });
+  window.addEventListener('touchmove', handlePointerMove, { passive: false });
+  window.addEventListener('touchend', handlePointerUp);
+
+  // 啟動初始化
+  window.onload = () => {
+    applyPreset('two_chamber_adiabatic_move');
+    el.presetSelect.value = 'two_chamber_adiabatic_move';
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>

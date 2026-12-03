@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>萬有引力黑板互動式動畫 | Universal Gravitation Blackboard</title>
+    <meta name="description" content="RK4 高精度萬有引力黑板模擬，支援初速箭頭拖曳、重力場線、等位面與即時 K/U/E 能量監測。">
+    <meta name="portal-badge" content="NEW">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Kalam for chalkboard math -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --chalk-white: #f4f5f0;
+            --chalk-yellow: #ffd166;
+            --chalk-blue: #72efdd;
+            --chalk-red: #ff758f;
+            --chalk-green: #80ed99;
+            --board-dark: #15261c;
+            --board-mid: #1d3527;
+            --wood-frame: #5c3a21;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #111c16;
+            color: var(--chalk-white);
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .font-chalk {
+            font-family: 'Kalam', 'Noto Sans TC', cursive;
+        }
+
+        /* Wooden chalkboard frame */
+        .chalkboard-frame {
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65), inset 0 0 12px rgba(0, 0, 0, 0.8);
+            border: 8px solid #4a2e19;
+            border-image: linear-gradient(135deg, #6b4426 0%, #3d2412 50%, #5c3a21 100%) 1;
+            background: radial-gradient(circle at 45% 45%, #203b2b 0%, #16291e 65%, #0f1d15 100%);
+        }
+
+        /* Custom Range Sliders styled like chalk */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(244, 245, 240, 0.18);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--chalk-white);
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(244, 245, 240, 0.6);
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        /* Custom Scrollbar for control panel */
+        .panel-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .panel-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .panel-scroll::-webkit-scrollbar-thumb {
+            background: rgba(244, 245, 240, 0.25);
+            border-radius: 3px;
+        }
+
+        /* Chalkboard subtle button style */
+        .chalk-btn {
+            background: rgba(244, 245, 240, 0.08);
+            border: 1px solid rgba(244, 245, 240, 0.22);
+            transition: all 0.15s ease;
+        }
+        .chalk-btn:hover {
+            background: rgba(244, 245, 240, 0.16);
+            border-color: rgba(244, 245, 240, 0.45);
+        }
+        .chalk-btn.active {
+            background: rgba(114, 239, 221, 0.22);
+            border-color: var(--chalk-blue);
+            color: var(--chalk-blue);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- ==================== LEFT / MAIN: INTERACTIVE BLACKBOARD ==================== -->
+    <main class="relative flex-1 h-full w-full chalkboard-frame overflow-hidden flex flex-col">
+        
+        <!-- Main Interactive Canvas -->
+        <canvas id="simCanvas" class="block w-full h-full cursor-crosshair touch-none"></canvas>
+
+        <!-- Faded Chalk Formulas Decoration (Top Left) -->
+        <div class="pointer-events-none absolute top-3 left-4 opacity-30 select-none hidden sm:block">
+            <div class="font-chalk text-sm md:text-base tracking-wide text-[#f4f5f0] leading-relaxed">
+                <div>F = G · (M·m) / r²</div>
+                <div>U = −G · (M·m) / r</div>
+                <div>K = ½ m v² &nbsp;|&nbsp; E = K + U</div>
+            </div>
+        </div>
+
+        <!-- Top Center: Playback & Mode Bar -->
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 bg-[#121f17]/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#f4f5f0]/20 shadow-lg max-w-[95vw] overflow-x-auto">
+            <button id="btnPlayPause" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#80ed99] text-[#0f1d15] font-bold text-xs sm:text-sm hover:bg-[#9ef5b2] transition shadow-sm whitespace-nowrap">
+                <span id="playIcon">▶</span> <span id="playText">開始模擬</span>
+            </button>
+            <button id="btnStep" title="單步前進" class="chalk-btn px-2.5 py-1.5 rounded-full text-xs sm:text-sm text-[#f4f5f0] whitespace-nowrap">
+                ⏭ 單步
+            </button>
+            <button id="btnReset" title="回到發射前初始狀態" class="chalk-btn px-2.5 py-1.5 rounded-full text-xs sm:text-sm text-[#ffd166] whitespace-nowrap">
+                ↺ 重置
+            </button>
+            <button id="btnClearTrail" title="清除軌道軌跡" class="chalk-btn px-2.5 py-1.5 rounded-full text-xs sm:text-sm text-[#f4f5f0]/80 whitespace-nowrap hidden sm:inline-flex">
+                🧹 清軌跡
+            </button>
+            <div class="h-4 w-px bg-[#f4f5f0]/20 mx-0.5 hidden sm:block"></div>
+            <button id="btnTogglePanelMobile" class="md:hidden chalk-btn px-2.5 py-1.5 rounded-full text-xs text-[#72efdd] whitespace-nowrap">
+                ⚙ 控制面板
+            </button>
+        </div>
+
+        <!-- Toast / Guide Banner -->
+        <div id="guideToast" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-10 bg-[#121f17]/80 border border-[#ffd166]/40 text-[#ffd166] text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-md transition-opacity duration-300 text-center max-w-[90%]">
+            💡 拖曳藍色箭頭調整初速與方向（預設 90° 垂直軌道），或直接點擊「開始模擬」
+        </div>
+
+        <!-- Bottom Left: Real-Time Energy HUD (Bar Chart + Live Sparkline) -->
+        <div id="energyHud" class="absolute bottom-3 left-3 z-20 bg-[#111e16]/88 backdrop-blur-md border border-[#f4f5f0]/20 rounded-xl p-2.5 sm:p-3 shadow-xl w-[300px] sm:w-[370px] max-w-[calc(100vw-24px)]">
+            <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-[#f4f5f0]">⚡ 即時能量監測</span>
+                    <span id="hudTargetLabel" class="text-[11px] px-1.5 py-0.5 rounded bg-[#72efdd]/20 text-[#72efdd]">衛星 m</span>
+                </div>
+                <span id="orbitTypeBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#ffd166]/20 text-[#ffd166] font-medium">束縛態 (E &lt; 0)</span>
+            </div>
+
+            <!-- Numeric Readouts -->
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] mb-2 font-mono">
+                <div class="bg-black/25 rounded px-1.5 py-1 border-l-2 border-[#80ed99]">
+                    <div class="text-[#80ed99]/80 text-[10px]">動能 K</div>
+                    <div id="valK" class="text-[#80ed99] font-bold">0.0</div>
+                </div>
+                <div class="bg-black/25 rounded px-1.5 py-1 border-l-2 border-[#ff758f]">
+                    <div class="text-[#ff758f]/80 text-[10px]">位能 U</div>
+                    <div id="valU" class="text-[#ff758f] font-bold">0.0</div>
+                </div>
+                <div class="bg-black/25 rounded px-1.5 py-1 border-l-2 border-[#ffd166]">
+                    <div class="text-[#ffd166]/80 text-[10px]">總能 E</div>
+                    <div id="valE" class="text-[#ffd166] font-bold">0.0</div>
+                </div>
+            </div>
+
+            <!-- Dual Charts: Bar Chart + Sparkline -->
+            <div class="flex gap-2 h-[76px]">
+                <!-- Zero-centered Energy Bar Chart -->
+                <canvas id="energyBarCanvas" class="w-[95px] h-full bg-black/25 rounded-lg border border-[#f4f5f0]/10"></canvas>
+                <!-- Live Time-Series Sparkline -->
+                <canvas id="energyGraphCanvas" class="flex-1 h-full bg-black/25 rounded-lg border border-[#f4f5f0]/10"></canvas>
+            </div>
+
+            <!-- Distance & Speed Footer -->
+            <div class="flex items-center justify-between mt-1.5 text-[11px] text-[#f4f5f0]/75 font-mono">
+                <span>距離 r = <strong id="valR" class="text-[#f4f5f0]">--</strong></span>
+                <span>速率 v = <strong id="valV" class="text-[#72efdd]">--</strong></span>
+                <span id="probeReadout" class="text-[10px] text-[#f4f5f0]/50 hidden sm:inline">Φ: -- | g: --</span>
+            </div>
+        </div>
+
+        <!-- Panel Collapse Button (Desktop) -->
+        <button id="btnCollapseDesktop" title="收合/展開控制面板" class="hidden md:flex absolute top-3 right-3 z-20 chalk-btn items-center justify-center w-8 h-8 rounded-lg text-sm text-[#f4f5f0]">
+            ⇥
+        </button>
+    </main>
+
+    <!-- ==================== RIGHT: CHALK-BOX CONTROL PANEL ==================== -->
+    <aside id="controlPanel" class="fixed md:relative right-0 top-0 h-full w-[310px] sm:w-[330px] bg-[#16211b] border-l-2 border-[#4a2e19] z-30 transform translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col shadow-2xl">
+        
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between px-4 py-3 bg-[#101814] border-b border-[#f4f5f0]/15">
+            <div>
+                <h1 class="text-base font-bold text-[#ffd166] tracking-wide">🌌 萬有引力黑板</h1>
+                <p class="text-[11px] text-[#f4f5f0]/60">RK4 高精度互動物理模擬</p>
+            </div>
+            <button id="btnClosePanelMobile" class="md:hidden chalk-btn px-2 py-1 rounded text-xs">✕</button>
+        </div>
+
+        <!-- Scrollable Controls -->
+        <div class="flex-1 overflow-y-auto panel-scroll p-3.5 space-y-4 text-xs">
+
+            <!-- 1. Teaching Presets -->
+            <section class="space-y-2">
+                <div class="font-bold text-[#f4f5f0]/90 flex items-center justify-between">
+                    <span>📚 教學範例場景</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-preset="circular" class="preset-btn chalk-btn px-2 py-1.5 rounded-lg text-left hover:text-[#ffd166]">🔵 圓形軌道 (M固定)</button>
+                    <button data-preset="elliptical" class="preset-btn chalk-btn px-2 py-1.5 rounded-lg text-left hover:text-[#ffd166]">🥚 橢圓軌道 (克卜勒)</button>
+                    <button data-preset="binary" class="preset-btn chalk-btn px-2 py-1.5 rounded-lg text-left hover:text-[#ffd166]">♊ 雙星互繞 (M不固定)</button>
+                    <button data-preset="dual" class="preset-btn chalk-btn px-2 py-1.5 rounded-lg text-left hover:text-[#ffd166]">♾️ 雙引力源 (多星場)</button>
+                    <button data-preset="escape" class="preset-btn chalk-btn px-2 py-1.5 rounded-lg text-left col-span-2 hover:text-[#ffd166]">🚀 脫離軌道 (雙曲線 / 拋物線)</button>
+                </div>
+            </section>
+
+            <hr class="border-[#f4f5f0]/10">
+
+            <!-- 2. Primary Star M Fixed Switch & COM Frame -->
+            <section class="space-y-2.5 bg-black/25 p-2.5 rounded-xl border border-[#ffd166]/25">
+                <div class="font-bold text-[#ffd166] flex items-center justify-between">
+                    <span>☀️ 主星球 M 狀態</span>
+                    <span id="mStatusTag" class="text-[10px] px-1.5 py-0.5 rounded bg-[#ffd166]/20 text-[#ffd166]">📌 固定</span>
+                </div>
+                
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-[#f4f5f0]/90">固定主星球 M（不受引力移動）</span>
+                    <input type="checkbox" id="chkFixM" checked class="w-4 h-4 accent-[#ffd166] rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-[#f4f5f0]/80">質心參考系（自動扣除總動量）</span>
+                    <input type="checkbox" id="chkComFrame" checked class="w-4 h-4 accent-[#72efdd] rounded cursor-pointer">
+                </label>
+            </section>
+
+            <!-- 3. Selected Planet & Initial Velocity Controls -->
+            <section class="space-y-2.5 bg-black/25 p-2.5 rounded-xl border border-[#72efdd]/25">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-[#72efdd]">🪐 選取星球屬性</span>
+                    <span id="selectedPlanetBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#72efdd]/20 text-[#72efdd]">衛星 m</span>
+                </div>
+
+                <!-- Mass Slider -->
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-[#f4f5f0]/80">質量 (Mass)</span>
+                        <span id="lblMass" class="font-mono text-[#ffd166] font-bold">2</span>
+                    </div>
+                    <input type="range" id="sliderMass" min="1" max="300" step="1" value="2" class="w-full">
+                </div>
+
+                <!-- Individual Fixed & Delete -->
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chkSelectedFixed" class="w-3.5 h-3.5 accent-[#ffd166]">
+                        <span class="text-[#f4f5f0]/85">📌 固定此星球</span>
+                    </label>
+                    <button id="btnDeletePlanet" class="px-2 py-1 rounded bg-[#ff758f]/20 text-[#ff758f] border border-[#ff758f]/40 hover:bg-[#ff758f]/30 text-[11px]">
+                        🗑 刪除星球
+                    </button>
+                </div>
+
+                <hr class="border-[#f4f5f0]/10 my-1">
+
+                <!-- Initial Velocity Magnitude -->
+                <div id="velocityControls" class="space-y-2">
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[#f4f5f0]/85">初速大小 v₀</span>
+                            <span id="lblSpeed" class="font-mono text-[#72efdd] font-bold">0.0 (1.00 v_c)</span>
+                        </div>
+                        <input type="range" id="sliderSpeed" min="0" max="260" step="0.5" value="95" class="w-full">
+                    </div>
+
+                    <!-- Launch Angle relative to radial -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[#f4f5f0]/85">發射角度（相對於徑向）</span>
+                            <span id="lblAngle" class="font-mono text-[#80ed99] font-bold">90.0° (垂直)</span>
+                        </div>
+                        <input type="range" id="sliderAngle" min="-180" max="180" step="1" value="90" class="w-full">
+                    </div>
+
+                    <!-- Quick Velocity Presets -->
+                    <div class="grid grid-cols-3 gap-1 pt-0.5">
+                        <button id="btnVc" class="chalk-btn py-1 rounded text-[11px] text-[#72efdd]">圓軌道 v_c</button>
+                        <button id="btnEllipSmall" class="chalk-btn py-1 rounded text-[11px]">0.75 v_c</button>
+                        <button id="btnEllipBig" class="chalk-btn py-1 rounded text-[11px]">1.25 v_c</button>
+                        <button id="btnVe" class="chalk-btn py-1 rounded text-[11px] text-[#ff758f] col-span-2">脫離速度 v_e (√2 v_c)</button>
+                        <button id="btnPerp90" class="chalk-btn py-1 rounded text-[11px] text-[#80ed99]">重設 90°</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Add New Planet Tool -->
+            <section class="space-y-2">
+                <div class="font-bold text-[#f4f5f0]/90 flex items-center justify-between">
+                    <span>➕ 放置新星球</span>
+                    <button id="btnAddMode" class="chalk-btn px-2.5 py-1 rounded-full text-[11px]">點選黑板放置：關</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-addmass="2" class="add-mass-btn chalk-btn active py-1 rounded text-[11px]">微型 m (2)</button>
+                    <button data-addmass="25" class="add-mass-btn chalk-btn py-1 rounded text-[11px]">中型 (25)</button>
+                    <button data-addmass="100" class="add-mass-btn chalk-btn py-1 rounded text-[11px]">恆星 M (100)</button>
+                </div>
+            </section>
+
+            <hr class="border-[#f4f5f0]/10">
+
+            <!-- 5. Visual Layers (Field Lines, Equipotentials, Vectors) -->
+            <section class="space-y-2">
+                <div class="font-bold text-[#f4f5f0]/90">🎨 黑板物理圖層</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chkFieldLines" checked class="w-3.5 h-3.5 accent-[#ffd166]">
+                        <span>重力場線</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chkEquipotential" checked class="w-3.5 h-3.5 accent-[#72efdd]">
+                        <span>等位面 (線)</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chkTrails" checked class="w-3.5 h-3.5 accent-[#f4f5f0]">
+                        <span>軌道軌跡</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="chkVectors" checked class="w-3.5 h-3.5 accent-[#80ed99]">
+                        <span>速度與受力</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer col-span-2">
+                        <input type="checkbox" id="chkCOM" checked class="w-3.5 h-3.5 accent-[#ff758f]">
+                        <span>顯示系統質心 (COM)</span>
+                    </label>
+                </div>
+            </section>
+
+            <hr class="border-[#f4f5f0]/10">
+
+            <!-- 6. Simulation Speed & Collision -->
+            <section class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-[#f4f5f0]/90">⏱ 模擬速度倍率</span>
+                    <span id="lblTimeScale" class="font-mono text-[#ffd166]">1.0x</span>
+                </div>
+                <input type="range" id="sliderTimeScale" min="0.25" max="3" step="0.25" value="1" class="w-full">
+
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-[#f4f5f0]/80">碰撞處理方式</span>
+                    <select id="selCollision" class="bg-[#0f1913] border border-[#f4f5f0]/25 rounded px-2 py-1 text-xs text-[#f4f5f0] outline-none">
+                        <option value="merge">合併 (完全非彈性)</option>
+                        <option value="bounce">反彈 (彈性碰撞)</option>
+                        <option value="pause">碰撞時暫停</option>
+                    </select>
+                </div>
+            </section>
+
+        </div>
+    </aside>
+
+<script>
+/**
+ * ============================================================================
+ * 萬有引力黑板互動式動畫 (Universal Gravitation Interactive Blackboard)
+ * - Physics Engine: RK4 (4th-order Runge-Kutta) with sub-stepping
+ * - Field Lines: RK2 backward integration from masses
+ * - Equipotential Contours: Marching Squares with linear interpolation
+ * - Energy HUD: Zero-centered Bar Chart + Live Sparkline
+ * ============================================================================
+ */
+
+(() => {
+    // --- Constants & Configuration ---
+    const G = 20000;                  // Gravitational constant (canvas units)
+    const SOFTENING_PHYS = 2.0;       // Small softening for physics stability
+    const SOFTENING_FIELD = 12.0;     // Softening for field/potential visualization
+    const VEL_ARROW_SCALE = 0.85;     // Visual length multiplier for velocity arrow
+    const MAX_TRAIL_POINTS = 600;
+    const MAX_ENERGY_HISTORY = 180;
+
+    // --- DOM Elements ---
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const barCanvas = document.getElementById('energyBarCanvas');
+    const barCtx = barCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('energyGraphCanvas');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    // Offscreen canvases for performance (Chalk texture & Field/Equipotential cache)
+    const dustCanvas = document.createElement('canvas');
+    const fieldCanvas = document.createElement('canvas');
+    const fieldCtx = fieldCanvas.getContext('2d');
+
+    // --- Application State ---
+    let width = 0, height = 0;
+    let isRunning = false;
+    let timeScale = 1.0;
+    let simTime = 0;
+    let fieldDirty = true;
+
+    let bodies = [];
+    let initialSnapshot = []; // Saved state for Reset
+    let selectedBodyId = null;
+    let nextBodyId = 1;
+
+    // Interaction state
+    let addMode = false;
+    let addMassValue = 2;
+    let draggingBody = null;
+    let draggingVelArrow = null;
+    let isSnapped90 = false;
+    let mousePos = { x: 0, y: 0, inside: false };
+
+    // Visual layer toggles
+    const layers = {
+        fieldLines: true,
+        equipotential: true,
+        trails: true,
+        vectors: true,
+        com: true
+    };
+
+    let comFrameEnabled = true;
+    let collisionMode = 'merge';
+
+    // Energy history for sparkline
+    let energyHistory = [];
+
+    // --- Helper: Planet Radius from Mass ---
+    function massToRadius(m) {
+        return Math.max(7, Math.min(34, 5.5 + Math.pow(m, 0.36) * 3.8));
+    }
+
+    function massToColor(m, isPrimary = false) {
+        if (isPrimary || m >= 80) return '#ffd166'; // Chalk Yellow
+        if (m >= 20) return '#ff9f68';              // Chalk Orange
+        return '#72efdd';                           // Chalk Blue
+    }
+
+    // --- Create a Body ---
+    function createBody({ x, y, vx = 0, vy = 0, mass = 2, fixed = false, name = '', color = null }) {
+        const id = nextBodyId++;
+        const isPrimary = mass >= 80;
+        return {
+            id,
+            name: name || (isPrimary ? `M${id}` : `m${id}`),
+            x, y, vx, vy,
+            ax: 0, ay: 0,
+            mass,
+            radius: massToRadius(mass),
+            fixed,
+            color: color || massToColor(mass, isPrimary),
+            trail: []
+        };
+    }
+
+    // --- Snapshot for Reset ---
+    function saveInitialSnapshot() {
+        initialSnapshot = bodies.map(b => ({
+            id: b.id,
+            name: b.name,
+            x: b.x, y: b.y,
+            vx: b.vx, vy: b.vy,
+            mass: b.mass,
+            fixed: b.fixed,
+            color: b.color
+        }));
+    }
+
+    function restoreInitialSnapshot() {
+        isRunning = false;
+        simTime = 0;
+        energyHistory = [];
+        bodies = initialSnapshot.map(s => ({
+            ...s,
+            ax: 0, ay: 0,
+            radius: massToRadius(s.mass),
+            trail: []
+        }));
+        if (bodies.length > 0 && !bodies.find(b => b.id === selectedBodyId)) {
+            selectedBodyId = bodies[bodies.length - 1].id;
+        }
+        fieldDirty = true;
+        updatePlayButtonUI();
+        syncPanelFromSelected();
+        showToast('已重置為發射前初始狀態');
+    }
+
+    // --- Primary Star Helper ---
+    function getPrimaryBody(excludeId = null) {
+        let best = null;
+        for (const b of bodies) {
+            if (b.id === excludeId) continue;
+            if (!best || b.mass > best.mass) best = b;
+        }
+        return best;
+    }
+
+    // --- Circular & Escape Velocity Helpers ---
+    function getOrbitalSpeeds(body) {
+        const primary = getPrimaryBody(body.id);
+        if (!primary) return { vc: 80, ve: 113, r: 200, radialAngle: 0 };
+        const dx = body.x - primary.x;
+        const dy = body.y - primary.y;
+        const r = Math.max(10, Math.hypot(dx, dy));
+        // If primary is not fixed, reduced mass orbital speed for circular orbit around COM:
+        // v_c = sqrt(G * M^2 / ((M + m) * r)) for relative, or simply sqrt(G * M / r) when M fixed
+        const M = primary.mass;
+        const vc = primary.fixed
+            ? Math.sqrt((G * M) / r)
+            : Math.sqrt((G * M * M) / ((M + body.mass) * r));
+        const ve = Math.sqrt((2 * G * M) / r);
+        const radialAngle = Math.atan2(dy, dx);
+        return { vc, ve, r, radialAngle, primary };
+    }
+
+    // --- Balance System Momentum (COM Frame) ---
+    function balanceSystemMomentum() {
+        if (!comFrameEnabled) return;
+        const freeBodies = bodies.filter(b => !b.fixed);
+        if (freeBodies.length < 2) return;
+        let totalM = 0, px = 0, py = 0;
+        for (const b of freeBodies) {
+            totalM += b.mass;
+            px += b.mass * b.vx;
+            py += b.mass * b.vy;
+        }
+        if (totalM <= 0) return;
+        const vcmX = px / totalM;
+        const vcmY = py / totalM;
+        for (const b of freeBodies) {
+            b.vx -= vcmX;
+            b.vy -= vcmY;
+        }
+    }
+
+    // --- Load Teaching Presets ---
+    function loadPreset(presetName) {
+        isRunning = false;
+        simTime = 0;
+        energyHistory = [];
+        bodies = [];
+        nextBodyId = 1;
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const baseR = Math.min(width, height) * 0.28;
+
+        if (presetName === 'circular') {
+            const M = createBody({ x: cx, y: cy, mass: 120, fixed: true, name: '主星 M', color: '#ffd166' });
+            const r = Math.min(220, baseR);
+            const vc = Math.sqrt((G * M.mass) / r);
+            // Strictly 90° perpendicular (upward on screen: vy = -vc)
+            const m = createBody({ x: cx + r, y: cy, vx: 0, vy: -vc, mass: 2, fixed: false, name: '衛星 m', color: '#72efdd' });
+            bodies.push(M, m);
+            selectedBodyId = m.id;
+            showToast('圓形軌道：初速垂直於連線 (90°)，v₀ = v_c');
+        } else if (presetName === 'elliptical') {
+            const M = createBody({ x: cx - 40, y: cy, mass: 120, fixed: true, name: '主星 M', color: '#ffd166' });
+            const r = Math.min(230, baseR * 1.05);
+            const vc = Math.sqrt((G * M.mass) / r);
+            const m = createBody({ x: M.x + r, y: cy, vx: 0, vy: -vc * 0.72, mass: 2, fixed: false, name: '衛星 m', color: '#72efdd' });
+            bodies.push(M, m);
+            selectedBodyId = m.id;
+            showToast('橢圓軌道：觀察近日點加速（K增U減）與總能 E 守恆');
+        } else if (presetName === 'binary') {
+            const d = Math.min(200, baseR * 0.9);
+            const m1 = 100, m2 = 60;
+            const r1 = d * (m2 / (m1 + m2));
+            const r2 = d * (m1 / (m1 + m2));
+            const v1 = Math.sqrt((G * m2 * m2) / ((m1 + m2) * d));
+            const v2 = Math.sqrt((G * m1 * m1) / ((m1 + m2) * d));
+            const star1 = createBody({ x: cx - r1, y: cy, vx: 0, vy: v1, mass: m1, fixed: false, name: '主星 M', color: '#ffd166' });
+            const star2 = createBody({ x: cx + r2, y: cy, vx: 0, vy: -v2, mass: m2, fixed: false, name: '伴星 m', color: '#72efdd' });
+            bodies.push(star1, star2);
+            selectedBodyId = star2.id;
+            showToast('雙星互繞：M 與 m 皆不固定，繞共同質心 (COM) 旋轉');
+        } else if (presetName === 'dual') {
+            const sep = Math.min(160, baseR * 0.72);
+            const M1 = createBody({ x: cx - sep, y: cy, mass: 100, fixed: true, name: '主星 M₁', color: '#ffd166' });
+            const M2 = createBody({ x: cx + sep, y: cy, mass: 100, fixed: true, name: '主星 M₂', color: '#ff9f68' });
+            const m = createBody({ x: cx, y: cy - sep * 0.75, vx: 95, vy: 20, mass: 2, fixed: false, name: '探測器 m', color: '#72efdd' });
+            bodies.push(M1, M2, m);
+            selectedBodyId = m.id;
+            showToast('雙引力源場：觀察兩星間彎曲的重力線、等位面與引力鞍點');
+        } else if (presetName === 'escape') {
+            const M = createBody({ x: cx - 50, y: cy + 20, mass: 120, fixed: true, name: '主星 M', color: '#ffd166' });
+            const r = Math.min(180, baseR * 0.85);
+            const ve = Math.sqrt((2 * G * M.mass) / r);
+            const m = createBody({ x: M.x + r, y: M.y, vx: 0, vy: -ve * 1.05, mass: 2, fixed: false, name: '衛星 m', color: '#72efdd' });
+            bodies.push(M, m);
+            selectedBodyId = m.id;
+            showToast('脫離軌道：v₀ ≥ v_e，總力學能 E ≥ 0，衛星脫離引力束縛');
+        }
+
+        saveInitialSnapshot();
+        fieldDirty = true;
+        updatePlayButtonUI();
+        syncPanelFromSelected();
+    }
+
+    // --- Physics Engine: RK4 Integration ---
+    function computeAccelerations(state) {
+        const n = state.length;
+        const acc = new Array(n);
+        for (let i = 0; i < n; i++) acc[i] = { ax: 0, ay: 0 };
+
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                const dx = state[j].x - state[i].x;
+                const dy = state[j].y - state[i].y;
+                const distSq = dx * dx + dy * dy + SOFTENING_PHYS * SOFTENING_PHYS;
+                const dist = Math.sqrt(distSq);
+                const fOverR = G / (distSq * dist);
+
+                if (!state[i].fixed) {
+                    acc[i].ax += fOverR * state[j].mass * dx;
+                    acc[i].ay += fOverR * state[j].mass * dy;
+                }
+                if (!state[j].fixed) {
+                    acc[j].ax -= fOverR * state[i].mass * dx;
+                    acc[j].ay -= fOverR * state[i].mass * dy;
+                }
+            }
+        }
+        return acc;
+    }
+
+    function stepPhysics(dt) {
+        const subSteps = 8;
+        const h = dt / subSteps;
+
+        for (let s = 0; s < subSteps; s++) {
+            const n = bodies.length;
+            if (n === 0) return;
+
+            const s0 = bodies.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, mass: b.mass, fixed: b.fixed }));
+            const k1a = computeAccelerations(s0);
+
+            const s1 = s0.map((b, i) => ({
+                ...b,
+                x: b.fixed ? b.x : b.x + 0.5 * h * b.vx,
+                y: b.fixed ? b.y : b.y + 0.5 * h * b.vy,
+                vx: b.fixed ? 0 : b.vx + 0.5 * h * k1a[i].ax,
+                vy: b.fixed ? 0 : b.vy + 0.5 * h * k1a[i].ay
+            }));
+            const k2a = computeAccelerations(s1);
+
+            const s2 = s0.map((b, i) => ({
+                ...b,
+                x: b.fixed ? b.x : b.x + 0.5 * h * s1[i].vx,
+                y: b.fixed ? b.y : b.y + 0.5 * h * s1[i].vy,
+                vx: b.fixed ? 0 : b.vx + 0.5 * h * k2a[i].ax,
+                vy: b.fixed ? 0 : b.vy + 0.5 * h * k2a[i].ay
+            }));
+            const k3a = computeAccelerations(s2);
+
+            const s3 = s0.map((b, i) => ({
+                ...b,
+                x: b.fixed ? b.x : b.x + h * s2[i].vx,
+                y: b.fixed ? b.y : b.y + h * s2[i].vy,
+                vx: b.fixed ? 0 : b.vx + h * k3a[i].ax,
+                vy: b.fixed ? 0 : b.vy + h * k3a[i].ay
+            }));
+            const k4a = computeAccelerations(s3);
+
+            let anyMajorMoved = false;
+            for (let i = 0; i < n; i++) {
+                const b = bodies[i];
+                if (b.fixed) {
+                    b.vx = 0; b.vy = 0; b.ax = 0; b.ay = 0;
+                    continue;
+                }
+                b.x += (h / 6) * (s0[i].vx + 2 * s1[i].vx + 2 * s2[i].vx + s3[i].vx);
+                b.y += (h / 6) * (s0[i].vy + 2 * s1[i].vy + 2 * s2[i].vy + s3[i].vy);
+                b.vx += (h / 6) * (k1a[i].ax + 2 * k2a[i].ax + 2 * k3a[i].ax + k4a[i].ax);
+                b.vy += (h / 6) * (k1a[i].ay + 2 * k2a[i].ay + 2 * k3a[i].ay + k4a[i].ay);
+                b.ax = k1a[i].ax;
+                b.ay = k1a[i].ay;
+                if (b.mass >= 10) anyMajorMoved = true;
+            }
+
+            if (anyMajorMoved) fieldDirty = true;
+            handleCollisions();
+        }
+
+        // Record trails
+        for (const b of bodies) {
+            if (!b.fixed) {
+                const last = b.trail[b.trail.length - 1];
+                if (!last || Math.hypot(b.x - last.x, b.y - last.y) > 2.5) {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > MAX_TRAIL_POINTS) b.trail.shift();
+                }
+            }
+        }
+
+        simTime += dt;
+        recordEnergySample();
+    }
+
+    function handleCollisions() {
+        for (let i = 0; i < bodies.length; i++) {
+            for (let j = i + 1; j < bodies.length; j++) {
+                const a = bodies[i];
+                const b = bodies[j];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = a.radius + b.radius;
+
+                if (dist < minDist) {
+                    if (collisionMode === 'pause') {
+                        isRunning = false;
+                        updatePlayButtonUI();
+                        showToast(`💥 ${a.name} 與 ${b.name} 發生碰撞！模擬已暫停`);
+                        return;
+                    } else if (collisionMode === 'merge') {
+                        // Keep heavier or fixed body
+                        const keepA = a.fixed || (!b.fixed && a.mass >= b.mass);
+                        const big = keepA ? a : b;
+                        const small = keepA ? b : a;
+                        const totalM = big.mass + small.mass;
+                        if (!big.fixed) {
+                            big.vx = (big.mass * big.vx + small.mass * small.vx) / totalM;
+                            big.vy = (big.mass * big.vy + small.mass * small.vy) / totalM;
+                        }
+                        big.mass = totalM;
+                        big.radius = massToRadius(big.mass);
+                        bodies.splice(bodies.indexOf(small), 1);
+                        if (selectedBodyId === small.id) selectedBodyId = big.id;
+                        fieldDirty = true;
+                        showToast(`💥 星球碰撞合併！總質量 ${Math.round(totalM)}`);
+                        syncPanelFromSelected();
+                        return;
+                    } else if (collisionMode === 'bounce') {
+                        const nx = dx / (dist || 1);
+                        const ny = dy / (dist || 1);
+                        const overlap = minDist - dist;
+                        if (a.fixed && !b.fixed) {
+                            b.x += nx * overlap; b.y += ny * overlap;
+                            const vn = b.vx * nx + b.vy * ny;
+                            if (vn < 0) {
+                                b.vx -= 2 * vn * nx;
+                                b.vy -= 2 * vn * ny;
+                            }
+                        } else if (b.fixed && !a.fixed) {
+                            a.x -= nx * overlap; a.y -= ny * overlap;
+                            const vn = a.vx * nx + a.vy * ny;
+                            if (vn > 0) {
+                                a.vx -= 2 * vn * nx;
+                                a.vy -= 2 * vn * ny;
+                            }
+                        } else if (!a.fixed && !b.fixed) {
+                            a.x -= nx * overlap * 0.5; a.y -= ny * overlap * 0.5;
+                            b.x += nx * overlap * 0.5; b.y += ny * overlap * 0.5;
+                            const rvx = b.vx - a.vx;
+                            const rvy = b.vy - a.vy;
+                            const vn = rvx * nx + rvy * ny;
+                            if (vn < 0) {
+                                const impulse = (2 * vn) / (1 / a.mass + 1 / b.mass);
+                                a.vx += (impulse / a.mass) * nx;
+                                a.vy += (impulse / a.mass) * ny;
+                                b.vx -= (impulse / b.mass) * nx;
+                                b.vy -= (impulse / b.mass) * ny;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Energy Calculation ---
+    function getEnergyMetrics() {
+        const freeBodies = bodies.filter(b => !b.fixed);
+        if (freeBodies.length === 0) return { K: 0, U: 0, E: 0, r: 0, v: 0, label: '無自由星球' };
+
+        // If 2+ free bodies (e.g. binary stars), show total system energy; else show selected satellite energy
+        const selected = bodies.find(b => b.id === selectedBodyId && !b.fixed) || freeBodies[0];
+
+        if (freeBodies.length > 1) {
+            let K = 0, U = 0;
+            for (let i = 0; i < bodies.length; i++) {
+                const bi = bodies[i];
+                if (!bi.fixed) K += 0.5 * bi.mass * (bi.vx * bi.vx + bi.vy * bi.vy);
+                for (let j = i + 1; j < bodies.length; j++) {
+                    const bj = bodies[j];
+                    const r = Math.hypot(bj.x - bi.x, bj.y - bi.y);
+                    U -= (G * bi.mass * bj.mass) / Math.max(r, SOFTENING_PHYS);
+                }
+            }
+            const primary = getPrimaryBody(selected.id);
+            const r = primary ? Math.hypot(selected.x - primary.x, selected.y - primary.y) : 0;
+            const v = Math.hypot(selected.vx, selected.vy);
+            return { K, U, E: K + U, r, v, label: '系統總能' };
+        } else {
+            const m = selected;
+            const v = Math.hypot(m.vx, m.vy);
+            const K = 0.5 * m.mass * v * v;
+            let U = 0;
+            for (const other of bodies) {
+                if (other.id === m.id) continue;
+                const r = Math.hypot(m.x - other.x, m.y - other.y);
+                U -= (G * other.mass * m.mass) / Math.max(r, SOFTENING_PHYS);
+            }
+            const primary = getPrimaryBody(m.id);
+            const r = primary ? Math.hypot(m.x - primary.x, m.y - primary.y) : 0;
+            return { K, U, E: K + U, r, v, label: m.name };
+        }
+    }
+
+    function recordEnergySample() {
+        const m = getEnergyMetrics();
+        energyHistory.push({ K: m.K, U: m.U, E: m.E });
+        if (energyHistory.length > MAX_ENERGY_HISTORY) energyHistory.shift();
+    }
+
+    // --- Gravitational Field & Potential at (x, y) ---
+    function sampleField(x, y) {
+        let gx = 0, gy = 0, phi = 0;
+        for (const b of bodies) {
+            const dx = b.x - x;
+            const dy = b.y - y;
+            const r2 = dx * dx + dy * dy + SOFTENING_FIELD * SOFTENING_FIELD;
+            const r = Math.sqrt(r2);
+            const gMagOverR = (G * b.mass) / (r2 * r);
+            gx += gMagOverR * dx;
+            gy += gMagOverR * dy;
+            phi -= (G * b.mass) / r;
+        }
+        return { gx, gy, g: Math.hypot(gx, gy), phi };
+    }
+
+    // --- Render Offscreen Field Lines & Equipotentials ---
+    function renderFieldLayer() {
+        fieldCtx.clearRect(0, 0, width, height);
+        if (bodies.length === 0) return;
+
+        // 1. Equipotential Contours (Marching Squares)
+        if (layers.equipotential) {
+            const step = 18; // Grid cell size for crisp & smooth 60fps
+            const cols = Math.ceil(width / step) + 1;
+            const rows = Math.ceil(height / step) + 1;
+            const grid = new Float32Array(cols * rows);
+
+            let minPhi = 0;
+            for (let j = 0; j < rows; j++) {
+                const y = j * step;
+                for (let i = 0; i < cols; i++) {
+                    const x = i * step;
+                    let phi = 0;
+                    for (const b of bodies) {
+                        const dx = x - b.x;
+                        const dy = y - b.y;
+                        phi -= (G * b.mass) / Math.sqrt(dx * dx + dy * dy + SOFTENING_FIELD * SOFTENING_FIELD);
+                    }
+                    grid[j * cols + i] = phi;
+                    if (phi < minPhi) minPhi = phi;
+                }
+            }
+
+            // Geometrically spaced contour levels so they are dense near stars and spread out far away
+            const levels = [];
+            const maxRef = Math.min(-400, minPhi * 0.85);
+            const numLevels = 14;
+            for (let k = 0; k < numLevels; k++) {
+                const t = k / (numLevels - 1);
+                // Exponential distribution from outer weak potential to inner strong potential
+                const val = -Math.exp(Math.log(Math.abs(maxRef) * 0.04 + 10) + t * (Math.log(Math.abs(maxRef)) - Math.log(Math.abs(maxRef) * 0.04 + 10)));
+                levels.push(val);
+            }
+
+            fieldCtx.save();
+            fieldCtx.strokeStyle = 'rgba(114, 239, 221, 0.28)';
+            fieldCtx.lineWidth = 1.15;
+            fieldCtx.setLineDash([4, 4]);
+            fieldCtx.beginPath();
+
+            for (const level of levels) {
+                for (let j = 0; j < rows - 1; j++) {
+                    for (let i = 0; i < cols - 1; i++) {
+                        const v0 = grid[j * cols + i];
+                        const v1 = grid[j * cols + (i + 1)];
+                        const v2 = grid[(j + 1) * cols + (i + 1)];
+                        const v3 = grid[(j + 1) * cols + i];
+
+                        let idx = 0;
+                        if (v0 > level) idx |= 8;
+                        if (v1 > level) idx |= 4;
+                        if (v2 > level) idx |= 2;
+                        if (v3 > level) idx |= 1;
+                        if (idx === 0 || idx === 15) continue;
+
+                        const x = i * step;
+                        const y = j * step;
+                        const lerp = (va, vb) => (level - va) / ((vb - va) || 1e-6);
+
+                        const top    = { x: x + lerp(v0, v1) * step, y: y };
+                        const right  = { x: x + step, y: y + lerp(v1, v2) * step };
+                        const bottom = { x: x + lerp(v3, v2) * step, y: y + step };
+                        const left   = { x: x, y: y + lerp(v0, v3) * step };
+
+                        const seg = (p1, p2) => {
+                            fieldCtx.moveTo(p1.x, p1.y);
+                            fieldCtx.lineTo(p2.x, p2.y);
+                        };
+
+                        switch (idx) {
+                            case 1: case 14: seg(left, bottom); break;
+                            case 2: case 13: seg(bottom, right); break;
+                            case 3: case 12: seg(left, right); break;
+                            case 4: case 11: seg(top, right); break;
+                            case 5: seg(left, top); seg(bottom, right); break;
+                            case 6: case 9: seg(top, bottom); break;
+                            case 7: case 8: seg(left, top); break;
+                            case 10: seg(left, bottom); seg(top, right); break;
+                        }
+                    }
+                }
+            }
+            fieldCtx.stroke();
+            fieldCtx.restore();
+        }
+
+        // 2. Gravitational Field Lines (Backward RK2 from each mass)
+        if (layers.fieldLines) {
+            fieldCtx.save();
+            fieldCtx.strokeStyle = 'rgba(255, 209, 102, 0.28)';
+            fieldCtx.fillStyle = 'rgba(255, 209, 102, 0.48)';
+            fieldCtx.lineWidth = 1.25;
+
+            for (const b of bodies) {
+                // Skip tiny satellites if a huge star is present, or draw fewer lines
+                const numLines = Math.max(4, Math.min(16, Math.round(3 + Math.sqrt(b.mass) * 1.1)));
+                const startR = b.radius + 4;
+
+                for (let k = 0; k < numLines; k++) {
+                    const angle = (k / numLines) * Math.PI * 2 + 0.15;
+                    let x = b.x + Math.cos(angle) * startR;
+                    let y = b.y + Math.sin(angle) * startR;
+
+                    fieldCtx.beginPath();
+                    fieldCtx.moveTo(x, y);
+
+                    const stepLen = 10;
+                    const maxSteps = 90;
+                    let arrowPts = [];
+
+                    for (let s = 0; s < maxSteps; s++) {
+                        const f1 = sampleField(x, y);
+                        if (f1.g < 1e-4) break;
+                        // Trace opposite to g (outward from mass)
+                        const dx1 = -(f1.gx / f1.g) * stepLen;
+                        const dy1 = -(f1.gy / f1.g) * stepLen;
+
+                        const f2 = sampleField(x + dx1 * 0.5, y + dy1 * 0.5);
+                        if (f2.g < 1e-4) break;
+                        const nx = x - (f2.gx / f2.g) * stepLen;
+                        const ny = y - (f2.gy / f2.g) * stepLen;
+
+                        fieldCtx.lineTo(nx, ny);
+
+                        // Save points for directional arrows (pointing toward mass, i.e., along g)
+                        if (s === 12 || s === 36 || s === 64) {
+                            arrowPts.push({ x: nx, y: ny, ang: Math.atan2(f2.gy, f2.gx) });
+                        }
+
+                        x = nx; y = ny;
+                        if (x < -40 || x > width + 40 || y < -40 || y > height + 40) break;
+                    }
+                    fieldCtx.stroke();
+
+                    // Draw arrowheads pointing toward gravity source
+                    for (const ap of arrowPts) {
+                        fieldCtx.save();
+                        fieldCtx.translate(ap.x, ap.y);
+                        fieldCtx.rotate(ap.ang);
+                        fieldCtx.beginPath();
+                        fieldCtx.moveTo(5, 0);
+                        fieldCtx.lineTo(-3.5, -3);
+                        fieldCtx.lineTo(-3.5, 3);
+                        fieldCtx.closePath();
+                        fieldCtx.fill();
+                        fieldCtx.restore();
+                    }
+                }
+            }
+            fieldCtx.restore();
+        }
+
+        fieldDirty = false;
+    }
+
+    // --- Chalk Dust Texture Generator ---
+    function generateChalkDust() {
+        dustCanvas.width = width;
+        dustCanvas.height = height;
+        const dCtx = dustCanvas.getContext('2d');
+        dCtx.clearRect(0, 0, width, height);
+
+        // Subtle chalk dust speckles
+        for (let i = 0; i < 900; i++) {
+            const x = Math.random() * width;
+            const y = Math.random() * height;
+            const r = Math.random() * 1.3;
+            dCtx.fillStyle = `rgba(244, 245, 240, ${Math.random() * 0.045})`;
+            dCtx.beginPath();
+            dCtx.arc(x, y, r, 0, Math.PI * 2);
+            dCtx.fill();
+        }
+        // Subtle chalk smudges
+        for (let i = 0; i < 12; i++) {
+            const x = Math.random() * width;
+            const y = Math.random() * height;
+            const rad = 40 + Math.random() * 90;
+            const grad = dCtx.createRadialGradient(x, y, 0, x, y, rad);
+            grad.addColorStop(0, 'rgba(244, 245, 240, 0.025)');
+            grad.addColorStop(1, 'rgba(244, 245, 240, 0)');
+            dCtx.fillStyle = grad;
+            dCtx.beginPath();
+            dCtx.arc(x, y, rad, 0, Math.PI * 2);
+            dCtx.fill();
+        }
+    }
+
+    // --- Draw Helper: Chalk Arrow ---
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.5, headLen = 10, label = '') {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+            ctx.font = 'bold 12px "Kalam", "Noto Sans TC", sans-serif';
+            ctx.fillText(label, x2 + 8, y2 - 6);
+        }
+        ctx.restore();
+    }
+
+    // --- Main Blackboard Render ---
+    function renderMainCanvas() {
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Subtle Chalk Dust Background
+        ctx.drawImage(dustCanvas, 0, 0);
+
+        // 2. Field Lines & Equipotentials
+        if (fieldDirty) renderFieldLayer();
+        ctx.drawImage(fieldCanvas, 0, 0);
+
+        // 3. Orbit Trails
+        if (layers.trails) {
+            for (const b of bodies) {
+                if (b.trail.length < 2) continue;
+                ctx.save();
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.65;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(b.trail[0].x, b.trail[0].y);
+                for (let i = 1; i < b.trail.length; i++) {
+                    ctx.lineTo(b.trail[i].x, b.trail[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // 4. Center of Mass (COM) Marker
+        if (layers.com && bodies.length >= 2) {
+            let totalM = 0, cx = 0, cy = 0;
+            for (const b of bodies) {
+                totalM += b.mass;
+                cx += b.mass * b.x;
+                cy += b.mass * b.y;
+            }
+            if (totalM > 0) {
+                cx /= totalM; cy /= totalM;
+                ctx.save();
+                ctx.strokeStyle = '#ff758f';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy);
+                ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7);
+                ctx.stroke();
+                ctx.fillStyle = '#ff758f';
+                ctx.font = '11px "Noto Sans TC", sans-serif';
+                ctx.fillText('COM', cx + 9, cy - 6);
+                ctx.restore();
+            }
+        }
+
+        // 5. Radial Helper Line & 90° Right-Angle Indicator (when paused & non-fixed selected)
+        if (!isRunning) {
+            const sel = bodies.find(b => b.id === selectedBodyId);
+            if (sel && !sel.fixed) {
+                const primary = getPrimaryBody(sel.id);
+                if (primary) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(244, 245, 240, 0.25)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(primary.x, primary.y);
+                    ctx.lineTo(sel.x, sel.y);
+                    ctx.stroke();
+
+                    // Check if velocity is ~90° perpendicular
+                    const radAng = Math.atan2(sel.y - primary.y, sel.x - primary.x);
+                    const velAng = Math.atan2(sel.vy, sel.vx);
+                    const speed = Math.hypot(sel.vx, sel.vy);
+                    if (speed > 2) {
+                        let diff = ((velAng - radAng) * 180 / Math.PI + 540) % 360 - 180;
+                        if (Math.abs(Math.abs(diff) - 90) < 1.5) {
+                            // Draw right-angle square symbol
+                            const sz = 11;
+                            const ux = Math.cos(radAng + Math.PI);
+                            const uy = Math.sin(radAng + Math.PI);
+                            const vx = Math.cos(velAng);
+                            const vy = Math.sin(velAng);
+                            ctx.setLineDash([]);
+                            ctx.strokeStyle = '#80ed99';
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            ctx.moveTo(sel.x + ux * sz, sel.y + uy * sz);
+                            ctx.lineTo(sel.x + (ux + vx) * sz, sel.y + (uy + vy) * sz);
+                            ctx.lineTo(sel.x + vx * sz, sel.y + vy * sz);
+                            ctx.stroke();
+
+                            ctx.fillStyle = '#80ed99';
+                            ctx.font = '11px "Noto Sans TC", sans-serif';
+                            ctx.fillText('90° 垂直軌道', sel.x + (ux + vx) * 18 - 10, sel.y + (uy + vy) * 18);
+                        }
+                    }
+                    ctx.restore();
+                }
+            }
+        }
+
+        // 6. Planets & Vectors
+        for (const b of bodies) {
+            const isSelected = b.id === selectedBodyId;
+
+            // Force & Velocity vectors
+            if (layers.vectors && !b.fixed) {
+                // Velocity vector (draggable handle when paused)
+                const vEndX = b.x + b.vx * VEL_ARROW_SCALE;
+                const vEndY = b.y + b.vy * VEL_ARROW_SCALE;
+                drawArrow(ctx, b.x, b.y, vEndX, vEndY, isRunning ? '#80ed99' : '#72efdd', isSelected ? 3 : 2, 10, isRunning ? 'v' : 'v₀');
+
+                // Draggable handle circle when paused
+                if (!isRunning) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(vEndX, vEndY, isSelected ? 7 : 5, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(114, 239, 221, 0.35)';
+                    ctx.strokeStyle = '#72efdd';
+                    ctx.lineWidth = 1.8;
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Gravity force vector
+                const acc = computeAccelerations(bodies)[bodies.indexOf(b)];
+                const fScale = 0.22;
+                const fx = acc.ax * fScale;
+                const fy = acc.ay * fScale;
+                const fLen = Math.hypot(fx, fy);
+                const maxFLen = 85;
+                const clamp = fLen > maxFLen ? maxFLen / fLen : 1;
+                drawArrow(ctx, b.x, b.y, b.x + fx * clamp, b.y + fy * clamp, '#ff758f', 2, 8, 'Fg');
+            }
+
+            // Planet Glow
+            ctx.save();
+            const glow = ctx.createRadialGradient(b.x, b.y, b.radius * 0.2, b.x, b.y, b.radius * 2.1);
+            glow.addColorStop(0, b.color + '55');
+            glow.addColorStop(1, b.color + '00');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Planet Body (chalk filled look)
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+            ctx.fillStyle = b.color;
+            ctx.fill();
+            ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(244,245,240,0.6)';
+            ctx.lineWidth = isSelected ? 3 : 1.5;
+            ctx.stroke();
+
+            // Selection dashed ring
+            if (isSelected) {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius + 6, 0, Math.PI * 2);
+                ctx.strokeStyle = '#f4f5f0';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 3]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Label & Pin icon if fixed
+            ctx.fillStyle = '#f4f5f0';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            const pin = b.fixed ? '📌 ' : '';
+            ctx.fillText(`${pin}${b.name} (${Math.round(b.mass)})`, b.x, b.y + b.radius + 16);
+            ctx.restore();
+        }
+    }
+
+    // --- Render Energy HUD (Bar Chart + Live Sparkline) ---
+    function renderEnergyHUD() {
+        const m = getEnergyMetrics();
+        document.getElementById('hudTargetLabel').textContent = m.label;
+        document.getElementById('valK').textContent = m.K.toFixed(0);
+        document.getElementById('valU').textContent = m.U.toFixed(0);
+        document.getElementById('valE').textContent = m.E.toFixed(0);
+        document.getElementById('valR').textContent = m.r ? m.r.toFixed(1) : '--';
+        document.getElementById('valV').textContent = m.v ? m.v.toFixed(1) : '--';
+
+        // Orbit Type Badge
+        const badge = document.getElementById('orbitTypeBadge');
+        const eps = Math.max(10, Math.abs(m.U) * 0.03);
+        if (m.E < -eps) {
+            badge.textContent = '束縛態 (E < 0)';
+            badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#ffd166]/20 text-[#ffd166] font-medium';
+        } else if (m.E > eps) {
+            badge.textContent = '非束縛脫離 (E > 0)';
+            badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#ff758f]/20 text-[#ff758f] font-medium';
+        } else {
+            badge.textContent = '臨界拋物線 (E ≈ 0)';
+            badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#80ed99]/20 text-[#80ed99] font-medium';
+        }
+
+        // Scale for charts
+        let maxAbs = Math.max(Math.abs(m.K), Math.abs(m.U), Math.abs(m.E), 100);
+        for (const h of energyHistory) {
+            maxAbs = Math.max(maxAbs, Math.abs(h.K), Math.abs(h.U), Math.abs(h.E));
+        }
+        maxAbs *= 1.15;
+
+        // 1. Bar Chart (Zero-centered)
+        const bw = barCanvas.width;
+        const bh = barCanvas.height;
+        barCtx.clearRect(0, 0, bw, bh);
+        const midY = bh / 2;
+
+        // Zero line
+        barCtx.strokeStyle = 'rgba(244,245,240,0.35)';
+        barCtx.lineWidth = 1;
+        barCtx.beginPath();
+        barCtx.moveTo(4, midY);
+        barCtx.lineTo(bw - 4, midY);
+        barCtx.stroke();
+
+        const drawBar = (x, val, color, lbl) => {
+            const h = (val / maxAbs) * (bh * 0.44);
+            barCtx.fillStyle = color;
+            if (h >= 0) {
+                barCtx.fillRect(x, midY - h, 18, h);
+            } else {
+                barCtx.fillRect(x, midY, 18, -h);
+            }
+            barCtx.fillStyle = '#f4f5f0';
+            barCtx.font = '10px sans-serif';
+            barCtx.textAlign = 'center';
+            barCtx.fillText(lbl, x + 9, bh - 3);
+        };
+        drawBar(10, m.K, '#80ed99', 'K');
+        drawBar(38, m.U, '#ff758f', 'U');
+        drawBar(66, m.E, '#ffd166', 'E');
+
+        // 2. Live Sparkline
+        const gw = graphCanvas.width;
+        const gh = graphCanvas.height;
+        graphCtx.clearRect(0, 0, gw, gh);
+        const gMidY = gh / 2;
+
+        // Zero line
+        graphCtx.strokeStyle = 'rgba(244,245,240,0.25)';
+        graphCtx.setLineDash([3, 3]);
+        graphCtx.beginPath();
+        graphCtx.moveTo(0, gMidY);
+        graphCtx.lineTo(gw, gMidY);
+        graphCtx.stroke();
+        graphCtx.setLineDash([]);
+
+        if (energyHistory.length > 1) {
+            const plotLine = (key, color, widthLine = 1.6) => {
+                graphCtx.strokeStyle = color;
+                graphCtx.lineWidth = widthLine;
+                graphCtx.beginPath();
+                for (let i = 0; i < energyHistory.length; i++) {
+                    const x = (i / (MAX_ENERGY_HISTORY - 1)) * gw;
+                    const y = gMidY - (energyHistory[i][key] / maxAbs) * (gh * 0.44);
+                    if (i === 0) graphCtx.moveTo(x, y);
+                    else graphCtx.lineTo(x, y);
+                }
+                graphCtx.stroke();
+            };
+            plotLine('K', '#80ed99', 1.6);
+            plotLine('U', '#ff758f', 1.6);
+            plotLine('E', '#ffd166', 2.0);
+        }
+    }
+
+    // --- UI Sync & Toast ---
+    let toastTimer = null;
+    function showToast(msg) {
+        const el = document.getElementById('guideToast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0.75'; }, 4000);
+    }
+
+    function updatePlayButtonUI() {
+        const icon = document.getElementById('playIcon');
+        const text = document.getElementById('playText');
+        const btn = document.getElementById('btnPlayPause');
+        if (isRunning) {
+            icon.textContent = '⏸';
+            text.textContent = '暫停模擬';
+            btn.classList.replace('bg-[#80ed99]', 'bg-[#ffd166]');
+        } else {
+            icon.textContent = '▶';
+            text.textContent = '開始模擬';
+            btn.classList.replace('bg-[#ffd166]', 'bg-[#80ed99]');
+        }
+    }
+
+    function syncPanelFromSelected() {
+        const primary = getPrimaryBody();
+        if (primary) {
+            document.getElementById('chkFixM').checked = primary.fixed;
+            const tag = document.getElementById('mStatusTag');
+            tag.textContent = primary.fixed ? '📌 固定' : '🔄 自由移動';
+            tag.className = primary.fixed
+                ? 'text-[10px] px-1.5 py-0.5 rounded bg-[#ffd166]/20 text-[#ffd166]'
+                : 'text-[10px] px-1.5 py-0.5 rounded bg-[#72efdd]/20 text-[#72efdd]';
+        }
+
+        const sel = bodies.find(b => b.id === selectedBodyId);
+        if (!sel) return;
+
+        document.getElementById('selectedPlanetBadge').textContent = sel.name;
+        document.getElementById('sliderMass').value = Math.min(300, Math.round(sel.mass));
+        document.getElementById('lblMass').textContent = Math.round(sel.mass);
+        document.getElementById('chkSelectedFixed').checked = sel.fixed;
+
+        const velControls = document.getElementById('velocityControls');
+        velControls.style.opacity = sel.fixed ? '0.4' : '1';
+        velControls.style.pointerEvents = sel.fixed ? 'none' : 'auto';
+
+        const speed = Math.hypot(sel.vx, sel.vy);
+        const { vc, radialAngle } = getOrbitalSpeeds(sel);
+        const ratio = vc > 0 ? (speed / vc).toFixed(2) : '0.00';
+
+        document.getElementById('sliderSpeed').value = Math.min(260, speed);
+        document.getElementById('lblSpeed').textContent = `${speed.toFixed(1)} (${ratio} v_c)`;
+
+        // Angle relative to radial vector (counter-clockwise positive -> screen up is -90° math, we display +90° for intuitive vertical orbit)
+        let relDeg = 90;
+        if (speed > 0.5) {
+            const velAngle = Math.atan2(sel.vy, sel.vx);
+            // Invert sign so upward (CCW on screen) is +90°
+            relDeg = ((-(velAngle - radialAngle) * 180 / Math.PI) + 540) % 360 - 180;
+        }
+        document.getElementById('sliderAngle').value = Math.round(relDeg);
+        const isPerp = Math.abs(Math.abs(relDeg) - 90) < 1.5;
+        document.getElementById('lblAngle').textContent = `${relDeg.toFixed(1)}°${isPerp ? ' (垂直)' : ''}`;
+    }
+
+    // --- Pointer / Touch Interaction on Canvas ---
+    function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function onPointerDown(e) {
+        const pos = getPointerPos(e);
+        mousePos = { ...pos, inside: true };
+
+        // 1. Check Add Planet Mode
+        if (addMode) {
+            const primary = getPrimaryBody();
+            const newB = createBody({
+                x: pos.x, y: pos.y,
+                mass: addMassValue,
+                fixed: addMassValue >= 100
+            });
+            if (!newB.fixed && primary) {
+                const dx = newB.x - primary.x;
+                const dy = newB.y - primary.y;
+                const r = Math.max(20, Math.hypot(dx, dy));
+                const vc = Math.sqrt((G * primary.mass) / r);
+                const radAng = Math.atan2(dy, dx);
+                // Default perpendicular orbit (90° CCW)
+                newB.vx = Math.cos(radAng - Math.PI / 2) * vc;
+                newB.vy = Math.sin(radAng - Math.PI / 2) * vc;
+            }
+            bodies.push(newB);
+            selectedBodyId = newB.id;
+            fieldDirty = true;
+            if (!isRunning) saveInitialSnapshot();
+            syncPanelFromSelected();
+            showToast(`已放置 ${newB.name}（質量 ${newB.mass}）`);
+            return;
+        }
+
+        // 2. Check Velocity Arrow Handle (when paused)
+        if (!isRunning) {
+            for (const b of bodies) {
+                if (b.fixed) continue;
+                const tipX = b.x + b.vx * VEL_ARROW_SCALE;
+                const tipY = b.y + b.vy * VEL_ARROW_SCALE;
+                if (Math.hypot(pos.x - tipX, pos.y - tipY) < 18) {
+                    draggingVelArrow = b;
+                    selectedBodyId = b.id;
+                    syncPanelFromSelected();
+                    return;
+                }
+            }
+        }
+
+        // 3. Check Planet Selection / Dragging
+        for (let i = bodies.length - 1; i >= 0; i--) {
+            const b = bodies[i];
+            if (Math.hypot(pos.x - b.x, pos.y - b.y) < b.radius + 10) {
+                selectedBodyId = b.id;
+                if (!isRunning) draggingBody = b;
+                syncPanelFromSelected();
+                return;
+            }
+        }
+    }
+
+    function onPointerMove(e) {
+        const pos = getPointerPos(e);
+        mousePos = { ...pos, inside: true };
+
+        // Update cursor probe readout
+        const probe = sampleField(pos.x, pos.y);
+        const probeEl = document.getElementById('probeReadout');
+        if (probeEl) {
+            probeEl.textContent = `Φ: ${probe.phi.toFixed(0)} | g: ${probe.g.toFixed(1)}`;
+        }
+
+        if (draggingVelArrow) {
+            e.preventDefault();
+            const b = draggingVelArrow;
+            let vx = (pos.x - b.x) / VEL_ARROW_SCALE;
+            let vy = (pos.y - b.y) / VEL_ARROW_SCALE;
+
+            // Snap to 90° perpendicular to primary mass
+            const primary = getPrimaryBody(b.id);
+            if (primary) {
+                const radAng = Math.atan2(b.y - primary.y, b.x - primary.x);
+                const velAng = Math.atan2(vy, vx);
+                const speed = Math.hypot(vx, vy);
+                let diff = ((velAng - radAng) * 180 / Math.PI + 540) % 360 - 180;
+                if (Math.abs(Math.abs(diff) - 90) < 4.5 && speed > 5) {
+                    const snappedAng = radAng + (diff >= 0 ? Math.PI / 2 : -Math.PI / 2);
+                    vx = Math.cos(snappedAng) * speed;
+                    vy = Math.sin(snappedAng) * speed;
+                    isSnapped90 = true;
+                } else {
+                    isSnapped90 = false;
+                }
+            }
+            b.vx = vx;
+            b.vy = vy;
+            balanceSystemMomentum();
+            saveInitialSnapshot();
+            syncPanelFromSelected();
+        } else if (draggingBody) {
+            e.preventDefault();
+            draggingBody.x = Math.max(20, Math.min(width - 20, pos.x));
+            draggingBody.y = Math.max(20, Math.min(height - 20, pos.y));
+            draggingBody.trail = [];
+            fieldDirty = true;
+            saveInitialSnapshot();
+            syncPanelFromSelected();
+        }
+    }
+
+    function onPointerUp() {
+        draggingBody = null;
+        draggingVelArrow = null;
+    }
+
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    // --- Control Panel Event Listeners ---
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+        if (!isRunning && simTime === 0) {
+            balanceSystemMomentum();
+            saveInitialSnapshot();
+        }
+        isRunning = !isRunning;
+        updatePlayButtonUI();
+    });
+
+    document.getElementById('btnStep').addEventListener('click', () => {
+        isRunning = false;
+        updatePlayButtonUI();
+        stepPhysics(0.016 * timeScale);
+        syncPanelFromSelected();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', restoreInitialSnapshot);
+
+    document.getElementById('btnClearTrail').addEventListener('click', () => {
+        bodies.forEach(b => b.trail = []);
+    });
+
+    // Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+
+    // Fix Primary Star M toggle
+    document.getElementById('chkFixM').addEventListener('change', (e) => {
+        const primary = getPrimaryBody();
+        if (primary) {
+            primary.fixed = e.target.checked;
+            if (primary.fixed) {
+                primary.vx = 0; primary.vy = 0;
+            } else {
+                balanceSystemMomentum();
+            }
+            if (!isRunning) saveInitialSnapshot();
+            syncPanelFromSelected();
+        }
+    });
+
+    document.getElementById('chkComFrame').addEventListener('change', (e) => {
+        comFrameEnabled = e.target.checked;
+        if (comFrameEnabled) balanceSystemMomentum();
+        if (!isRunning) saveInitialSnapshot();
+    });
+
+    // Selected Planet Mass
+    document.getElementById('sliderMass').addEventListener('input', (e) => {
+        const sel = bodies.find(b => b.id === selectedBodyId);
+        if (!sel) return;
+        sel.mass = Number(e.target.value);
+        sel.radius = massToRadius(sel.mass);
+        fieldDirty = true;
+        if (!isRunning) saveInitialSnapshot();
+        syncPanelFromSelected();
+    });
+
+    // Selected Planet Fixed
+    document.getElementById('chkSelectedFixed').addEventListener('change', (e) => {
+        const sel = bodies.find(b => b.id === selectedBodyId);
+        if (!sel) return;
+        sel.fixed = e.target.checked;
+        if (sel.fixed) { sel.vx = 0; sel.vy = 0; }
+        if (!isRunning) saveInitialSnapshot();
+        syncPanelFromSelected();
+    });
+
+    // Delete Planet
+    document.getElementById('btnDeletePlanet').addEventListener('click', () => {
+        if (bodies.length <= 1) {
+            showToast('黑板上至少需保留一顆星球');
+            return;
+        }
+        bodies = bodies.filter(b => b.id !== selectedBodyId);
+        selectedBodyId = bodies[bodies.length - 1].id;
+        fieldDirty = true;
+        if (!isRunning) saveInitialSnapshot();
+        syncPanelFromSelected();
+    });
+
+    // Speed & Angle Sliders
+    function applySpeedAndAngleFromSliders() {
+        const sel = bodies.find(b => b.id === selectedBodyId);
+        if (!sel || sel.fixed) return;
+        const speed = Number(document.getElementById('sliderSpeed').value);
+        const deg = Number(document.getElementById('sliderAngle').value);
+        const { radialAngle } = getOrbitalSpeeds(sel);
+        // Convert intuitive CCW angle back to canvas radians
+        const worldAng = radialAngle - (deg * Math.PI / 180);
+        sel.vx = Math.cos(worldAng) * speed;
+        sel.vy = Math.sin(worldAng) * speed;
+        balanceSystemMomentum();
+        if (!isRunning) saveInitialSnapshot();
+        syncPanelFromSelected();
+    }
+
+    document.getElementById('sliderSpeed').addEventListener('input', applySpeedAndAngleFromSliders);
+    document.getElementById('sliderAngle').addEventListener('input', applySpeedAndAngleFromSliders);
+
+    // Quick Velocity Buttons
+    function setQuickSpeed(multiplier, forcePerp = false) {
+        const sel = bodies.find(b => b.id === selectedBodyId);
+        if (!sel || sel.fixed) return;
+        const { vc, radialAngle } = getOrbitalSpeeds(sel);
+        const targetSpeed = vc * multiplier;
+        let worldAng = Math.atan2(sel.vy, sel.vx);
+        if (forcePerp || Math.hypot(sel.vx, sel.vy) < 1) {
+            worldAng = radialAngle - Math.PI / 2;
+        }
+        sel.vx = Math.cos(worldAng) * targetSpeed;
+        sel.vy = Math.sin(worldAng) * targetSpeed;
+        balanceSystemMomentum();
+        if (!isRunning) saveInitialSnapshot();
+        syncPanelFromSelected();
+    }
+
+    document.getElementById('btnVc').addEventListener('click', () => setQuickSpeed(1.0, true));
+    document.getElementById('btnEllipSmall').addEventListener('click', () => setQuickSpeed(0.75, false));
+    document.getElementById('btnEllipBig').addEventListener('click', () => setQuickSpeed(1.25, false));
+    document.getElementById('btnVe').addEventListener('click', () => setQuickSpeed(Math.SQRT2, false));
+    document.getElementById('btnPerp90').addEventListener('click', () => {
+        const sel = bodies.find(b => b.id === selectedBodyId);
+        if (!sel || sel.fixed) return;
+        const speed = Math.hypot(sel.vx, sel.vy) || getOrbitalSpeeds(sel).vc;
+        const { radialAngle } = getOrbitalSpeeds(sel);
+        sel.vx = Math.cos(radialAngle - Math.PI / 2) * speed;
+        sel.vy = Math.sin(radialAngle - Math.PI / 2) * speed;
+        balanceSystemMomentum();
+        if (!isRunning) saveInitialSnapshot();
+        syncPanelFromSelected();
+    });
+
+    // Add Mode
+    const btnAddMode = document.getElementById('btnAddMode');
+    btnAddMode.addEventListener('click', () => {
+        addMode = !addMode;
+        btnAddMode.textContent = addMode ? '點選黑板放置：開' : '點選黑板放置：關';
+        btnAddMode.classList.toggle('active', addMode);
+        if (addMode) showToast('點擊黑板空白處即可放置新星球（再次點擊按鈕可關閉）');
+    });
+
+    document.querySelectorAll('.add-mass-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.add-mass-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            addMassValue = Number(btn.dataset.addmass);
+        });
+    });
+
+    // Visual Layer Toggles
+    document.getElementById('chkFieldLines').addEventListener('change', (e) => { layers.fieldLines = e.target.checked; fieldDirty = true; });
+    document.getElementById('chkEquipotential').addEventListener('change', (e) => { layers.equipotential = e.target.checked; fieldDirty = true; });
+    document.getElementById('chkTrails').addEventListener('change', (e) => { layers.trails = e.target.checked; });
+    document.getElementById('chkVectors').addEventListener('change', (e) => { layers.vectors = e.target.checked; });
+    document.getElementById('chkCOM').addEventListener('change', (e) => { layers.com = e.target.checked; });
+
+    // Time Scale & Collision
+    document.getElementById('sliderTimeScale').addEventListener('input', (e) => {
+        timeScale = Number(e.target.value);
+        document.getElementById('lblTimeScale').textContent = `${timeScale.toFixed(2).replace(/\.00$/, '.0')}x`;
+    });
+    document.getElementById('selCollision').addEventListener('change', (e) => {
+        collisionMode = e.target.value;
+    });
+
+    // Mobile & Desktop Panel Toggle
+    const panel = document.getElementById('controlPanel');
+    document.getElementById('btnTogglePanelMobile').addEventListener('click', () => {
+        panel.classList.remove('translate-x-full');
+    });
+    document.getElementById('btnClosePanelMobile').addEventListener('click', () => {
+        panel.classList.add('translate-x-full');
+    });
+    document.getElementById('btnCollapseDesktop').addEventListener('click', (e) => {
+        const isHidden = panel.classList.toggle('md:hidden');
+        e.target.textContent = isHidden ? '⇤' : '⇥';
+        setTimeout(resizeCanvas, 50);
+    });
+
+    // --- Resize Handling ---
+    function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = Math.max(300, Math.floor(rect.width));
+        height = Math.max(300, Math.floor(rect.height));
+        canvas.width = width;
+        canvas.height = height;
+        fieldCanvas.width = width;
+        fieldCanvas.height = height;
+
+        // Resize HUD mini canvases
+        barCanvas.width = barCanvas.clientWidth || 95;
+        barCanvas.height = barCanvas.clientHeight || 76;
+        graphCanvas.width = graphCanvas.clientWidth || 200;
+        graphCanvas.height = graphCanvas.clientHeight || 76;
+
+        generateChalkDust();
+        fieldDirty = true;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- Main Animation Loop ---
+    let lastTime = performance.now();
+    function animate(now) {
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (isRunning) {
+            stepPhysics(dt * timeScale);
+        }
+
+        renderMainCanvas();
+        renderEnergyHUD();
+        requestAnimationFrame(animate);
+    }
+
+    // --- Initialize on Load ---
+    window.onload = function () {
+        resizeCanvas();
+        loadPreset('circular');
+        requestAnimationFrame(animate);
+    };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>物理動畫黑板 | Interactive Physics Blackboard</title>
+    <meta name="description" content="牛頓力學互動動畫黑板，提供斜面、滑輪組、彈簧簡諧運動、傳送帶、槓桿、平拋與單擺等模板與自由體圖 FBD。">
+    <meta name="portal-badge" content="NEW">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-board: #141e22;
+      --bg-panel: #1a262b;
+      --bg-surface: #223239;
+      --border-color: #2f444d;
+      --text-main: #edf4f7;
+      --text-muted: #94adb8;
+      --accent: #38bdf8;
+    }
+
+    body.theme-light {
+      --bg-board: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-surface: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-board);
+      color: var(--text-main);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .panel-bg {
+      background-color: var(--bg-panel);
+      border-color: var(--border-color);
+    }
+
+    .surface-bg {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 173, 184, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 173, 184, 0.5);
+    }
+
+    .tool-btn {
+      transition: all 0.15s ease;
+    }
+    .tool-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      border-color: #38bdf8;
+    }
+
+    .toggle-pill.active {
+      background-color: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    body.theme-light .toggle-pill.active {
+      background-color: rgba(2, 132, 199, 0.14);
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+
+    /* Toast animation */
+    @keyframes slideInToast {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInToast 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden">
+
+  <!-- ==================== TOP NAVIGATION & PLAYBACK BAR ==================== -->
+  <header class="panel-bg border-b px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0 shadow-sm">
+    <!-- Brand & Presets -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white font-bold shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="6" r="3"></circle>
+            <path d="M9 6L5 19M15 6L19 15"></path>
+            <rect x="2.5" y="18" width="5" height="4" rx="1"></rect>
+            <rect x="16.5" y="14" width="5" height="4" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="hidden md:block leading-tight">
+          <div class="font-bold text-sm tracking-wide">物理動畫黑板</div>
+          <div class="text-[11px] opacity-65">Newtonian Mechanics Lab</div>
+        </div>
+      </div>
+
+      <!-- Presets Selector -->
+      <div class="relative">
+        <select id="presetSelect" title="選擇經典物理題型模板"
+          class="surface-bg border text-xs sm:text-sm font-medium rounded-xl px-2.5 py-1.5 pr-7 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer">
+          <option value="incline_force">模板：斜面與定力分解 (37°)</option>
+          <option value="atwood">模板：阿特伍德機 (滑輪連接體)</option>
+          <option value="movable_pulley">模板：動滑輪與滑輪組 (省力2倍)</option>
+          <option value="incline_pulley">模板：斜面滑輪組 (30°)</option>
+          <option value="spring_shm">模板：彈簧簡諧運動 (SHM)</option>
+          <option value="conveyor">模板：傳送帶與摩擦力</option>
+          <option value="lever">模板：槓桿與力矩平衡</option>
+          <option value="projectile_collision">模板：平拋與彈性碰撞</option>
+          <option value="pendulum">模板：剛性輕桿單擺</option>
+          <option value="empty">空白黑板 (自由繪製)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Center Playback Controls -->
+    <div class="flex items-center gap-1.5 surface-bg border rounded-2xl p-1 shadow-inner">
+      <button id="btnReset" title="還原初始快照 (R)"
+        class="px-2.5 py-1.5 rounded-xl hover:bg-sky-500/20 text-xs sm:text-sm font-medium flex items-center gap-1 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 1 1 0 10H9M3 10l4-4M3 10l4 4"/></svg>
+        <span class="hidden sm:inline">還原</span>
+      </button>
+
+      <button id="btnPlayPause" title="播放 / 暫停 (Space)"
+        class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition">
+        <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        <span id="txtPlayPause">播放</span>
+      </button>
+
+      <button id="btnStep" title="逐幀步進 (+0.02s)"
+        class="px-2.5 py-1.5 rounded-xl hover:bg-sky-500/20 text-xs sm:text-sm font-medium flex items-center gap-1 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 4l10 8-10 8V4zm14 1v14"/></svg>
+        <span class="hidden lg:inline">步進</span>
+      </button>
+
+      <div class="h-5 w-px bg-slate-500/30 mx-0.5"></div>
+
+      <!-- Time Scale -->
+      <select id="timeScaleSelect" title="播放倍速"
+        class="bg-transparent text-xs font-semibold mono px-1.5 py-1 rounded-lg focus:outline-none cursor-pointer">
+        <option value="0.25" class="text-slate-900">0.25x</option>
+        <option value="0.5" class="text-slate-900">0.5x</option>
+        <option value="1" selected class="text-slate-900">1.0x</option>
+        <option value="1.5" class="text-slate-900">1.5x</option>
+      </select>
+
+      <!-- Auto Pause -->
+      <select id="autoPauseSelect" title="條件自動暫停"
+        class="bg-transparent text-xs px-1.5 py-1 rounded-lg focus:outline-none cursor-pointer hidden xl:block">
+        <option value="none" class="text-slate-900">自動暫停: 關</option>
+        <option value="collision" class="text-slate-900">碰撞瞬間暫停</option>
+        <option value="apex" class="text-slate-900">達最高點暫停</option>
+        <option value="stop" class="text-slate-900">選中物靜止暫停</option>
+      </select>
+
+      <!-- Simulation Clock -->
+      <div class="px-2.5 py-1 rounded-xl bg-black/25 mono text-xs sm:text-sm font-semibold text-sky-400 min-w-[74px] text-center" id="clockDisplay">
+        t = 0.00s
+      </div>
+    </div>
+
+    <!-- Right Visual Toggles & Global Settings -->
+    <div class="flex items-center gap-1.5">
+      <button id="btnDisplayMode" class="toggle-pill border surface-bg px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="一鍵切換：數值模式 / 符號模式 / 混合模式（畫面符號＋右側數據）">
+        數值模式
+      </button>
+      <button id="togFBD" class="toggle-pill active border surface-bg px-2.5 py-1.5 rounded-xl text-xs font-medium transition" title="顯示自由體圖 (力箭頭與數值)">
+        力圖 FBD
+      </button>
+      <button id="togDecomp" class="toggle-pill active border surface-bg px-2.5 py-1.5 rounded-xl text-xs font-medium transition hidden sm:inline-flex" title="沿斜面自動分解重力">
+        重力分解
+      </button>
+      <button id="togStrobe" class="toggle-pill border surface-bg px-2.5 py-1.5 rounded-xl text-xs font-medium transition" title="頻閃殘影 (每 0.2s 打點)">
+        頻閃
+      </button>
+      <button id="togEnergy" class="toggle-pill active border surface-bg px-2.5 py-1.5 rounded-xl text-xs font-medium transition hidden md:inline-flex" title="即時能量柱狀圖">
+        能量條
+      </button>
+
+      <!-- Gravity g toggle -->
+      <button id="btnGravity" class="border surface-bg px-2.5 py-1.5 rounded-xl text-xs font-semibold mono hover:border-sky-400 transition" title="切換重力加速度 g (10 / 9.8 / 0)">
+        g=10
+      </button>
+
+      <!-- Theme Toggle -->
+      <button id="btnTheme" class="border surface-bg p-1.5 rounded-xl hover:border-sky-400 transition" title="切換黑板 / 白板模式">
+        <svg id="iconSun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      <!-- Toggle Right Panel -->
+      <button id="btnTogglePanel" class="border surface-bg p-1.5 rounded-xl hover:border-sky-400 transition" title="展開 / 收合圖表與屬性欄">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT TOOL PALETTE -->
+    <aside class="panel-bg border-r w-16 sm:w-20 flex flex-col items-center py-2.5 gap-1.5 overflow-y-auto shrink-0 z-20">
+      <button data-tool="select" class="tool-btn active w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="移動 / 選取物體 (V)；選取後可用雙指縮放直接調整質量">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-6.5 1.5L10 20 5 3z"/></svg>
+        <span class="text-[10px] font-medium">移動/選取</span>
+      </button>
+
+      <div class="w-10 h-px bg-slate-500/25 my-0.5"></div>
+
+      <button data-tool="block" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="放置木塊">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>
+        <span class="text-[10px] font-medium">木塊</span>
+      </button>
+
+      <button data-tool="ball" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="放置球體">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>
+        <span class="text-[10px] font-medium">球體</span>
+      </button>
+
+      <button data-tool="incline" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="繪製斜面 / 軌道 (自動吸附30°/37°/45°/53°/60°)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19L20 19L20 7Z"/></svg>
+        <span class="text-[10px] font-medium">斜面</span>
+      </button>
+
+      <button data-tool="conveyor" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="繪製傳送帶">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="3"/><circle cx="7" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/></svg>
+        <span class="text-[10px] font-medium">傳送帶</span>
+      </button>
+
+      <button data-tool="pulley" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="放置定滑輪 (固定軸心)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="6"/><circle cx="12" cy="13" r="1.5"/><path d="M12 3v4M8 3h8"/></svg>
+        <span class="text-[10px] font-medium">定滑輪</span>
+      </button>
+
+      <button data-tool="movable_pulley" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-amber-500/15 text-amber-300" title="放置動滑輪 (可隨繩移動與懸掛重物，具備省力效果)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="10" r="5.5"/><circle cx="12" cy="10" r="1.5"/><path d="M12 10v7.5a2 2 0 1 1-2 2"/></svg>
+        <span class="text-[10px] font-medium">動滑輪</span>
+      </button>
+
+      <button data-tool="rope" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="連接輕繩 (依序點選物體A → 可選滑輪 → 物體B或釘點，雙擊/右鍵結束)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 18C9 6 15 6 19 18"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg>
+        <span class="text-[10px] font-medium">輕繩</span>
+      </button>
+
+      <button data-tool="rod" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="連接剛性輕桿 (可受拉與受壓，適合單擺)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M6 6l12 12"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        <span class="text-[10px] font-medium">輕桿</span>
+      </button>
+
+      <button data-tool="spring" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="連接彈簧 (由物體/牆面拖曳至另一物體)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>
+        <span class="text-[10px] font-medium">彈簧</span>
+      </button>
+
+      <button data-tool="lever" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="放置槓桿 (含支點)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 13l18-3"/><path d="M12 11.5L9 19h6l-3-7.5z"/></svg>
+        <span class="text-[10px] font-medium">槓桿</span>
+      </button>
+
+      <div class="w-10 h-px bg-slate-500/25 my-0.5"></div>
+
+      <button data-tool="force" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-rose-500/15 text-rose-400" title="放置定力箭頭 (在物體上按住拖曳出施力方向與大小)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 12h15m0 0l-5-5m5 5l-5 5"/></svg>
+        <span class="text-[10px] font-medium">定力 F</span>
+      </button>
+
+      <button data-tool="velocity" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-amber-500/15 text-amber-400" title="設定初速箭頭 (在物體上按住拖曳出初速度)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 19L19 5m0 0h-7m7 0v7"/></svg>
+        <span class="text-[10px] font-medium">初速 v₀</span>
+      </button>
+
+      <button data-tool="chalk" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-emerald-500/15 text-emerald-400" title="粉筆板書批註層">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span class="text-[10px] font-medium">板書</span>
+      </button>
+
+      <button data-tool="pan" class="tool-btn w-12 sm:w-16 py-2 rounded-xl border border-transparent flex flex-col items-center justify-center gap-0.5 hover:bg-sky-500/15" title="移動視角 (也可按住空白鍵或中鍵拖曳)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3l3 3M12 22l-3-3m3 3l3-3M2 12l3-3m-3 3l3 3M22 12l-3-3m3 3l-3 3"/></svg>
+        <span class="text-[10px] font-medium">平移</span>
+      </button>
+    </aside>
+
+    <!-- CENTER BLACKBOARD CANVAS STAGE -->
+    <main class="flex-1 relative overflow-hidden" id="canvasContainer">
+      <canvas id="simCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+      <!-- Floating Status / Instruction Banner -->
+      <div id="toolHintBar" class="absolute top-3 left-3 pointer-events-none flex items-center gap-2">
+        <div class="panel-bg/90 backdrop-blur border px-3 py-1.5 rounded-xl text-xs shadow-lg flex items-center gap-2">
+          <span id="modeBadge" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-400 font-bold text-[11px]">設定模式 (靜止)</span>
+          <span id="toolHintText" class="opacity-85">點選物件調整屬性，或拖曳擺放位置；按「播放」開始牛頓運動模擬</span>
+        </div>
+      </div>
+
+      <!-- Chalk Annotation Mini-Toolbar (Visible when chalk tool is active or notes exist) -->
+      <div id="chalkBar" class="hidden absolute top-14 left-3 panel-bg/95 backdrop-blur border px-2.5 py-1.5 rounded-xl shadow-lg flex items-center gap-2 z-20">
+        <span class="text-xs font-medium opacity-75">粉筆:</span>
+        <button data-chalk="#f8fafc" class="chalk-color w-5 h-5 rounded-full bg-slate-100 ring-2 ring-sky-400"></button>
+        <button data-chalk="#fde047" class="chalk-color w-5 h-5 rounded-full bg-yellow-300"></button>
+        <button data-chalk="#fb7185" class="chalk-color w-5 h-5 rounded-full bg-rose-400"></button>
+        <button data-chalk="#38bdf8" class="chalk-color w-5 h-5 rounded-full bg-sky-400"></button>
+        <button data-chalk="#4ade80" class="chalk-color w-5 h-5 rounded-full bg-emerald-400"></button>
+        <div class="w-px h-4 bg-slate-500/40"></div>
+        <button id="btnUndoChalk" class="text-xs px-2 py-1 rounded-lg hover:bg-sky-500/20">復原</button>
+        <button id="btnClearChalk" class="text-xs px-2 py-1 rounded-lg hover:bg-rose-500/20 text-rose-400">清除板書</button>
+      </div>
+
+      <!-- Rope Chain Finish Button (Visible during rope creation) -->
+      <div id="ropeActionBar" class="hidden absolute top-14 left-3 panel-bg/95 backdrop-blur border px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2 z-20">
+        <span id="ropeStatusText" class="text-xs text-sky-400 font-medium">輕繩起點已選取，請點選滑輪或終點物體</span>
+        <button id="btnFinishRope" class="hidden text-xs px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium">結束於軸心</button>
+        <button id="btnCancelRope" class="text-xs px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">取消</button>
+      </div>
+
+      <!-- Floating Symbolic Condition & Formula Card (Top-Right, visible in Symbolic / Hybrid modes) -->
+      <div id="formulaCard" class="hidden absolute top-3 right-3 panel-bg/95 backdrop-blur border border-sky-400/35 rounded-2xl p-3 shadow-xl max-w-xs z-20 pointer-events-auto">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+            <span>∑</span>
+            <span id="formulaCardTitle">系統前提與解析通式</span>
+          </span>
+          <button id="btnHideFormulaCard" class="text-xs opacity-60 hover:opacity-100 px-1" title="收合提示卡">✕</button>
+        </div>
+        <div id="formulaConditionText" class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 mb-1.5"></div>
+        <div id="formulaEquationsText" class="text-xs mono leading-relaxed space-y-1 opacity-95"></div>
+      </div>
+
+      <!-- Floating Live Energy HUD (Bottom-Left) -->
+      <div id="energyHud" class="absolute bottom-3 left-3 panel-bg/90 backdrop-blur border rounded-2xl p-3 shadow-xl w-64 sm:w-72 z-10 pointer-events-auto">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold tracking-wide flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            系統即時能量 (J)
+          </span>
+          <span id="totalEnergyVal" class="mono text-xs font-semibold text-sky-400">E = 0.0 J</span>
+        </div>
+        <div class="space-y-1.5 text-[11px]">
+          <div class="flex items-center gap-2">
+            <span class="w-12 opacity-75">動能 Ek</span>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-700/40 overflow-hidden">
+              <div id="barEk" class="h-full bg-amber-400 rounded-full transition-all duration-75" style="width: 0%"></div>
+            </div>
+            <span id="valEk" class="w-12 text-right mono">0.0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-12 opacity-75">重力位能</span>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-700/40 overflow-hidden">
+              <div id="barUg" class="h-full bg-sky-400 rounded-full transition-all duration-75" style="width: 0%"></div>
+            </div>
+            <span id="valUg" class="w-12 text-right mono">0.0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-12 opacity-75">彈性位能</span>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-700/40 overflow-hidden">
+              <div id="barUs" class="h-full bg-purple-400 rounded-full transition-all duration-75" style="width: 0%"></div>
+            </div>
+            <span id="valUs" class="w-12 text-right mono">0.0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-12 opacity-75">摩擦生熱</span>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-700/40 overflow-hidden">
+              <div id="barHeat" class="h-full bg-rose-400 rounded-full transition-all duration-75" style="width: 0%"></div>
+            </div>
+            <span id="valHeat" class="w-12 text-right mono">0.0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Zoom & Camera Controls -->
+      <div class="absolute bottom-3 right-3 flex items-center gap-1.5 panel-bg/90 backdrop-blur border rounded-xl p-1 shadow-lg z-10">
+        <button id="btnFollowCam" class="px-2 py-1 rounded-lg text-xs font-medium hover:bg-sky-500/20 transition" title="攝影機跟隨選中物體 (參考系切換)">
+          跟隨: 關
+        </button>
+        <div class="w-px h-4 bg-slate-500/30"></div>
+        <button id="btnZoomOut" class="w-7 h-7 rounded-lg hover:bg-sky-500/20 font-bold text-sm">−</button>
+        <button id="btnZoomReset" class="px-2 h-7 rounded-lg hover:bg-sky-500/20 text-xs mono" title="重置視角">100%</button>
+        <button id="btnZoomIn" class="w-7 h-7 rounded-lg hover:bg-sky-500/20 font-bold text-sm">+</button>
+      </div>
+
+      <!-- Toast Message Container -->
+      <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 panel-bg border border-sky-400/50 px-4 py-2 rounded-xl shadow-2xl text-xs sm:text-sm font-medium text-sky-300"></div>
+    </main>
+
+    <!-- RIGHT INSPECTOR & KINEMATICS GRAPHS PANEL -->
+    <aside id="rightPanel" class="panel-bg border-l w-80 lg:w-96 flex flex-col overflow-hidden shrink-0 z-20 transition-all duration-200">
+      <!-- Panel Tabs -->
+      <div class="flex border-b border-slate-500/25 shrink-0">
+        <button id="tabGraphs" class="flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-sky-400 text-sky-400 transition">
+          運動圖表 (x-t / v-t / a-t)
+        </button>
+        <button id="tabInspector" class="flex-1 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent opacity-65 hover:opacity-100 transition">
+          元件屬性設定
+        </button>
+      </div>
+
+      <!-- TAB 1: KINEMATICS GRAPHS -->
+      <div id="panelGraphs" class="flex-1 flex flex-col overflow-y-auto p-3 gap-2.5">
+        <!-- Target Object & Axis Controls -->
+        <div class="surface-bg border rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="opacity-75">追蹤:</span>
+              <select id="graphTargetSelect" class="panel-bg border rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none">
+              </select>
+            </div>
+            <div class="flex items-center gap-1 text-xs">
+              <select id="graphAxisSelect" class="panel-bg border rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none">
+                <option value="s">沿運動/切向 (s)</option>
+                <option value="x">水平方向 (x)</option>
+                <option value="y">鉛直方向 (y)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Calculus Visualization Toggles -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-500/20 text-[11px]">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="chkShowArea" type="checkbox" checked class="rounded accent-sky-400" />
+              <span>高亮 v-t 面積 (Δx)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="chkShowSlope" type="checkbox" checked class="rounded accent-sky-400" />
+              <span>顯示切線斜率</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Interactive Scrubbing Hint -->
+        <div class="text-[11px] opacity-70 flex items-center justify-between px-1">
+          <span>💡 在圖表上左右拖曳可「雙向倒帶／快轉」畫面</span>
+          <span id="scrubReadout" class="mono text-sky-400 font-semibold"></span>
+        </div>
+
+        <!-- x-t Graph -->
+        <div class="surface-bg border rounded-xl p-2 flex flex-col gap-1">
+          <div class="flex items-center justify-between text-xs px-1">
+            <span class="font-bold text-sky-400">位移 - 時間圖 (x-t)</span>
+            <span id="valCurX" class="mono text-[11px]">0.00 m</span>
+          </div>
+          <canvas id="chartXT" class="w-full h-28 rounded-lg cursor-ew-resize"></canvas>
+        </div>
+
+        <!-- v-t Graph -->
+        <div class="surface-bg border rounded-xl p-2 flex flex-col gap-1">
+          <div class="flex items-center justify-between text-xs px-1">
+            <span class="font-bold text-amber-400">速度 - 時間圖 (v-t)</span>
+            <span id="valCurV" class="mono text-[11px]">0.00 m/s</span>
+          </div>
+          <canvas id="chartVT" class="w-full h-28 rounded-lg cursor-ew-resize"></canvas>
+        </div>
+
+        <!-- a-t Graph -->
+        <div class="surface-bg border rounded-xl p-2 flex flex-col gap-1">
+          <div class="flex items-center justify-between text-xs px-1">
+            <span class="font-bold text-rose-400">加速度 - 時間圖 (a-t)</span>
+            <span id="valCurA" class="mono text-[11px]">0.00 m/s²</span>
+          </div>
+          <canvas id="chartAT" class="w-full h-28 rounded-lg cursor-ew-resize"></canvas>
+        </div>
+
+        <!-- Live Force Table for Selected Body -->
+        <div class="surface-bg border rounded-xl p-2.5 text-xs space-y-1">
+          <div class="font-bold opacity-85 mb-1 flex justify-between">
+            <span>即時受力讀數 (N)</span>
+            <span id="fbdBodyName" class="text-sky-400">--</span>
+          </div>
+          <div id="liveForceReadout" class="grid grid-cols-2 gap-1.5 mono text-[11px]">
+            <div class="opacity-60">請選取動態物體</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: OBJECT INSPECTOR -->
+      <div id="panelInspector" class="hidden flex-1 flex flex-col overflow-y-auto p-3 gap-3">
+        <div id="inspectorContent" class="space-y-3 text-xs sm:text-sm">
+          <div class="surface-bg border rounded-xl p-4 text-center opacity-70">
+            請在黑板上點選任一物件（木塊、球體、斜面、彈簧、傳送帶、槓桿、定力箭頭）以編輯其物理參數。
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 物理動畫黑板 (Physics Blackboard) - Core Engine & Interactive UI
+ * ============================================================================
+ * Architecture:
+ * 1. World Coordinate System: SI units (meters, seconds, kg, Newtons). +X right, +Y up.
+ * 2. Sub-stepped Constraint Physics Solver (24 substeps/frame, 12 PGS constraint iterations)
+ *    - Exact Atwood / Incline-Pulley tension & inextensible rope constraints
+ *    - Zero-drift static & kinetic Coulomb friction (incl. Conveyor Belts)
+ *    - Exact Hooke's Law Springs (velocity-Verlet/symplectic stability for SHM)
+ *    - Rigid Rod bilateral constraints (Pendulums)
+ *    - Rigid Lever rotational torque dynamics
+ *    - Body-Body collisions with restitution e and friction μ
+ * 3. Snapshot & History System:
+ *    - Editing updates Initial Snapshot (t = 0).
+ *    - Running records full state history for interactive graph scrubbing & strobe ghosts.
+ * 4. Classroom Visualization:
+ *    - Crisp HiDPI rendering, FBD vectors, gravity decomposition, chalk overlay, live energy HUD.
+ */
+
+(function() {
+  'use strict';
+
+  // ==================== UTILITIES & VECTOR MATH ====================
+  const V = {
+    add: (a, b) => ({ x: a.x + b.x, y: a.y + b.y }),
+    sub: (a, b) => ({ x: a.x - b.x, y: a.y - b.y }),
+    mul: (a, s) => ({ x: a.x * s, y: a.y * s }),
+    dot: (a, b) => a.x * b.x + a.y * b.y,
+    cross: (a, b) => a.x * b.y - a.y * b.x,
+    lenSq: (a) => a.x * a.x + a.y * a.y,
+    len: (a) => Math.hypot(a.x, a.y),
+    norm: (a) => {
+      const l = Math.hypot(a.x, a.y);
+      return l > 1e-9 ? { x: a.x / l, y: a.y / l } : { x: 0, y: 0 };
+    },
+    perp: (a) => ({ x: -a.y, y: a.x }),
+    dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+    clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+  };
+
+  const SNAP_ANGLES_DEG = [0, 30, 37, 45, 53, 60, 90, 120, 127, 135, 143, 150, 180,
+                           -30, -37, -45, -53, -60, -90, -120, -127, -135, -143, -150, -180];
+
+  function snapAngle(dx, dy, disableSnap = false) {
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) return { dx, dy, angleDeg: 0, snapped: false };
+    let deg = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (!disableSnap) {
+      for (const s of SNAP_ANGLES_DEG) {
+        if (Math.abs(deg - s) < 3.5) {
+          const rad = s * Math.PI / 180;
+          return { dx: Math.cos(rad) * len, dy: Math.sin(rad) * len, angleDeg: s, snapped: true };
+        }
+      }
+    }
+    return { dx, dy, angleDeg: deg, snapped: false };
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  let nextIdCounter = 1;
+  function genId(prefix = 'obj') {
+    return `${prefix}_${nextIdCounter++}`;
+  }
+
+  const SUBSCRIPT_DIGITS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+  function toSubscript(num) {
+    return String(num).split('').map(ch => SUBSCRIPT_DIGITS[parseInt(ch, 10)] ?? ch).join('');
+  }
+
+  // ==================== GLOBAL STATE ====================
+  const state = {
+    theme: 'dark', // 'dark' | 'light'
+    displayMode: 'numeric', // 'numeric' | 'symbolic' | 'hybrid'
+    currentPreset: 'incline_force',
+    showFormulaCard: true,
+    g: 10.0,       // m/s^2 (10, 9.8, or 0)
+    playing: false,
+    time: 0,
+    timeScale: 1.0,
+    autoPause: 'none', // 'none' | 'collision' | 'apex' | 'stop'
+    tool: 'select',
+    selectedId: null,
+    graphTargetId: null,
+    graphAxis: 's', // 's' | 'x' | 'y'
+
+    // Visual flags
+    showFBD: true,
+    showDecomp: true,
+    showStrobe: false,
+    showEnergy: true,
+    showArea: true,
+    showSlope: true,
+    followCam: false,
+
+    // Camera (pixels per meter, and world center offset)
+    cam: {
+      x: 0,       // world X at center of canvas
+      y: 3.5,     // world Y at center of canvas
+      ppm: 68     // pixels per meter
+    },
+
+    // Physics Entities
+    bodies: [],     // Dynamic blocks & balls
+    surfaces: [],   // Static inclines, floors, walls, conveyor belts
+    pulleys: [],    // Fixed pulleys
+    ropes: [],      // Inextensible ropes (body -> pulleys -> body/anchor)
+    rods: [],       // Rigid bilateral rods (body/anchor <-> body/anchor)
+    springs: [],    // Hooke's law springs
+    levers: [],     // Pivoted levers (seesaws)
+    forces: [],     // External constant applied forces attached to bodies or levers
+
+    // Energy tracking
+    heatEnergy: 0,
+    maxEnergySeen: 10,
+
+    // Initial Snapshot for instant Reset
+    initialSnapshot: null,
+
+    // History for interactive scrubbing & kinematics charts
+    history: [],        // Array of lightweight snapshots + kinematics per body
+    scrubIndex: null,   // If user is scrubbing on graph, index into history
+    lastStrobeTime: -1,
+    strobeGhosts: [],   // Array of { x, y, angle, shape, w, h, r, color }
+
+    // Chalk Annotation Layer (in world coordinates so it zooms/pans with board!)
+    chalkColor: '#f8fafc',
+    chalkStrokes: [],
+
+    // Interactive Dragging State
+    drag: null,
+    pinch: null,        // Two-finger pinch gesture state for scaling mass or zooming
+    ropeBuilder: null,  // { nodes: [ {type, id, x, y} ] }
+    hoverWorld: { x: 0, y: 0 },
+    lastCollisionFlag: false
+  };
+
+  function isCanvasSymbolic() {
+    return state.displayMode === 'symbolic' || state.displayMode === 'hybrid';
+  }
+
+  function isDashboardSymbolic() {
+    return state.displayMode === 'symbolic';
+  }
+
+  /**
+   * Smoothly updates a body's mass and scales its visual size proportionally
+   * (used by two-finger pinch gesture and Shift+Scroll quick resize).
+   */
+  function applyBodyMassAndVisualSize(b, rawMass, resizeVisual = true) {
+    const isMovPulley = b.shape === 'pulley';
+    const minM = isMovPulley ? 0.1 : 0.5;
+    const maxM = isMovPulley ? 10.0 : 20.0;
+    const step = isMovPulley ? 0.1 : 0.5;
+    const clamped = Math.round(V.clamp(rawMass, minM, maxM) / step) * step;
+    const newMass = parseFloat(clamped.toFixed(1));
+
+    if (resizeVisual) {
+      // Cache original visual baseline once so repeated pinches never drift
+      if (b._baseMass === undefined) {
+        b._baseMass = Math.max(0.5, b.mass);
+        b._baseW = b.w;
+        b._baseH = b.h;
+        b._baseR = b.r;
+      }
+      const oldHalfH = (b.shape === 'ball' || b.shape === 'pulley') ? b.r : b.h * 0.5;
+      const factor = V.clamp(Math.pow(newMass / b._baseMass, 0.28), 0.72, 1.65);
+      if (b.shape === 'ball' || b.shape === 'pulley') {
+        b.r = V.clamp(b._baseR * factor, 0.26, 0.85);
+      } else {
+        b.w = V.clamp(b._baseW * factor, 0.58, 1.65);
+        b.h = V.clamp(b._baseH * factor, 0.48, 1.35);
+      }
+      const newHalfH = (b.shape === 'ball' || b.shape === 'pulley') ? b.r : b.h * 0.5;
+      // Keep bottom edge above floor when growing on horizontal ground
+      if (b.y - oldHalfH <= 0.12) {
+        b.y = Math.max(newHalfH, b.y + (newHalfH - oldHalfH));
+      }
+    }
+
+    b.mass = newMass;
+    // Sync default mass text inside name if it contains "(Xkg)"
+    b.name = b.name.replace(/\(\s*[\d.]+\s*kg\s*\)/i, `(${b.mass}kg)`);
+  }
+
+  // ==================== DOM ELEMENTS ====================
+  const simCanvas = document.getElementById('simCanvas');
+  const ctx = simCanvas.getContext('2d');
+  const chartXT = document.getElementById('chartXT');
+  const chartVT = document.getElementById('chartVT');
+  const chartAT = document.getElementById('chartAT');
+
+  // ==================== COORDINATE CONVERSION ====================
+  function worldToScreen(wx, wy) {
+    const w = simCanvas.clientWidth;
+    const h = simCanvas.clientHeight;
+    return {
+      x: w * 0.5 + (wx - state.cam.x) * state.cam.ppm,
+      y: h * 0.5 - (wy - state.cam.y) * state.cam.ppm
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    const w = simCanvas.clientWidth;
+    const h = simCanvas.clientHeight;
+    return {
+      x: state.cam.x + (sx - w * 0.5) / state.cam.ppm,
+      y: state.cam.y - (sy - h * 0.5) / state.cam.ppm
+    };
+  }
+
+  // ==================== TOAST NOTIFICATION ====================
+  let toastTimer = null;
+  function showToast(msg, duration = 2400) {
+    const el = document.getElementById('toastBox');
+    el.textContent = msg;
+    el.classList.remove('hidden', 'toast-enter');
+    void el.offsetWidth;
+    el.classList.add('toast-enter');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+  }
+
+  // ==================== ENTITY FACTORIES ====================
+  function createBody(opts) {
+    const shape = opts.shape || 'block';
+    const defaultName = shape === 'block'
+      ? `木塊 ${state.bodies.length + 1}`
+      : (shape === 'pulley' ? `動滑輪 ${state.bodies.length + 1}` : `球體 ${state.bodies.length + 1}`);
+    const defaultSymbol = shape === 'pulley'
+      ? 'mₚ'
+      : `m${toSubscript(state.bodies.length + 1)}`;
+    const defaultColor = shape === 'block'
+      ? '#38bdf8'
+      : (shape === 'pulley' ? '#f59e0b' : '#fbbf24');
+    const b = {
+      id: opts.id || genId(shape === 'pulley' ? 'mpulley' : shape),
+      name: opts.name || defaultName,
+      symbol: opts.symbol || defaultSymbol,
+      shape,
+      x: opts.x ?? 0,
+      y: opts.y ?? 2,
+      vx: opts.vx ?? 0,
+      vy: opts.vy ?? 0,
+      ax: 0,
+      ay: 0,
+      angle: opts.angle ?? 0,      // visual alignment angle (radians)
+      rot: opts.rot ?? 0,          // wheel spin angle for movable pulleys
+      mass: opts.mass ?? (shape === 'pulley' ? 1.0 : 2.0),
+      w: opts.w ?? 0.9,
+      h: opts.h ?? 0.7,
+      r: opts.r ?? (shape === 'pulley' ? 0.45 : 0.42),
+      mu: opts.mu ?? 0.2,
+      restitution: opts.restitution ?? 0.0,
+      color: opts.color || defaultColor,
+      // Cumulative displacement along path & reference start
+      x0: opts.x ?? 0,
+      y0: opts.y ?? 2,
+      s: 0,
+      prevVy: opts.vy ?? 0,
+      // Live FBD accumulators (updated every physics frame)
+      fbd: {
+        gravity: { x: 0, y: 0 },
+        normal: { x: 0, y: 0 },
+        friction: { x: 0, y: 0 },
+        tension: { x: 0, y: 0 },
+        spring: { x: 0, y: 0 },
+        applied: { x: 0, y: 0 },
+        net: { x: 0, y: 0 },
+        contactAngle: null // angle of incline currently touching (for gravity decomposition)
+      }
+    };
+    return b;
+  }
+
+  function createSurface(opts) {
+    return {
+      id: opts.id || genId(opts.isConveyor ? 'belt' : 'surf'),
+      name: opts.name || (opts.isConveyor ? '傳送帶' : '斜面/軌道'),
+      x1: opts.x1,
+      y1: opts.y1,
+      x2: opts.x2,
+      y2: opts.y2,
+      mu: opts.mu ?? 0.25,
+      restitution: opts.restitution ?? 0.0,
+      isConveyor: !!opts.isConveyor,
+      beltSpeed: opts.beltSpeed ?? (opts.isConveyor ? 3.0 : 0),
+      beltPhase: 0,
+      isWedge: opts.isWedge ?? false, // draw filled triangle wedge underneath
+      color: opts.color || (opts.isConveyor ? '#10b981' : '#64748b')
+    };
+  }
+
+  function createPulley(opts) {
+    return {
+      id: opts.id || genId('pulley'),
+      name: opts.name || `定滑輪 ${state.pulleys.length + 1}`,
+      x: opts.x,
+      y: opts.y,
+      r: opts.r ?? 0.35,
+      rot: 0
+    };
+  }
+
+  function createRope(opts) {
+    const r = {
+      id: opts.id || genId('rope'),
+      name: opts.name || `輕繩 ${state.ropes.length + 1}`,
+      symbol: opts.symbol || (state.ropes.length === 0 ? 'T' : `T${toSubscript(state.ropes.length + 1)}`),
+      // nodes: array of { type: 'body'|'pulley'|'anchor', id?, x?, y? }
+      nodes: opts.nodes,
+      length: opts.length ?? null,
+      tension: 0
+    };
+    if (r.length === null) {
+      r.length = computeRopePath(r).totalLength;
+    }
+    return r;
+  }
+
+  function createRod(opts) {
+    const rod = {
+      id: opts.id || genId('rod'),
+      name: opts.name || `輕桿 ${state.rods.length + 1}`,
+      a: opts.a, // { type: 'body'|'anchor', id?, x?, y? }
+      b: opts.b,
+      length: opts.length ?? null,
+      force: 0
+    };
+    if (rod.length === null) {
+      const pa = getEndpointPos(rod.a);
+      const pb = getEndpointPos(rod.b);
+      rod.length = V.dist(pa, pb);
+    }
+    return rod;
+  }
+
+  function createSpring(opts) {
+    const sp = {
+      id: opts.id || genId('spring'),
+      name: opts.name || `彈簧 ${state.springs.length + 1}`,
+      symbol: opts.symbol || (state.springs.length === 0 ? 'k' : `k${toSubscript(state.springs.length + 1)}`),
+      a: opts.a, // { type: 'body'|'anchor', id?, x?, y? }
+      b: opts.b,
+      k: opts.k ?? 20.0,
+      restLength: opts.restLength ?? null,
+      force: 0
+    };
+    if (sp.restLength === null) {
+      const pa = getEndpointPos(sp.a);
+      const pb = getEndpointPos(sp.b);
+      sp.restLength = Math.max(0.4, V.dist(pa, pb));
+    }
+    return sp;
+  }
+
+  function createLever(opts) {
+    return {
+      id: opts.id || genId('lever'),
+      name: opts.name || `槓桿 ${state.levers.length + 1}`,
+      x: opts.x ?? 0,
+      y: opts.y ?? 2.2,
+      halfLenLeft: opts.halfLenLeft ?? 3.0,
+      halfLenRight: opts.halfLenRight ?? 3.0,
+      thickness: 0.22,
+      angle: opts.angle ?? 0,
+      omega: opts.omega ?? 0,
+      alpha: 0,
+      inertia: opts.inertia ?? 8.0,
+      mu: opts.mu ?? 0.9,
+      netTorque: 0,
+      maxAngle: 0.42
+    };
+  }
+
+  function createForce(opts) {
+    return {
+      id: opts.id || genId('force'),
+      name: opts.name || `定力 F${state.forces.length + 1}`,
+      symbol: opts.symbol || (state.forces.length === 0 ? 'F' : `F${toSubscript(state.forces.length + 1)}`),
+      targetId: opts.targetId,
+      fx: opts.fx ?? 15,
+      fy: opts.fy ?? 0,
+      color: opts.color || '#fb7185'
+    };
+  }
+
+  // ==================== ENTITY LOOKUP HELPERS ====================
+  function getBody(id) { return state.bodies.find(b => b.id === id); }
+  function getPulley(id) { return state.pulleys.find(p => p.id === id); }
+  function getLever(id) { return state.levers.find(l => l.id === id); }
+
+  function getEndpointPos(ep) {
+    if (ep.type === 'body') {
+      const b = getBody(ep.id);
+      return b ? { x: b.x, y: b.y } : { x: ep.x || 0, y: ep.y || 0 };
+    }
+    if (ep.type === 'pulley') {
+      const p = getPulley(ep.id);
+      return p ? { x: p.x, y: p.y } : { x: ep.x || 0, y: ep.y || 0 };
+    }
+    return { x: ep.x, y: ep.y };
+  }
+
+  /**
+   * Computes exact tangent points for a rope wrapping over 0, 1, or more fixed/movable pulleys.
+   * Uses iterative tangent refinement for crisp vertical pulley-to-pulley alignment,
+   * and returns exact length Jacobians (J_k = -dL/dp_k) for every node (enabling dynamic movable pulleys).
+   */
+  function computeRopePath(rope) {
+    const nodes = rope.nodes;
+    if (!nodes || nodes.length < 2) {
+      return { points: [], totalLength: 0, jacobians: [], pulleyMeta: [] };
+    }
+
+    const n = nodes.length;
+    const posList = nodes.map(nd => getEndpointPos(nd));
+    const jacobians = nodes.map(() => ({ x: 0, y: 0 }));
+
+    // Simple 2-node rope (no intermediate pulleys)
+    if (n === 2) {
+      const a = posList[0], b = posList[1];
+      const len = V.dist(a, b);
+      const uA = V.norm(V.sub(b, a));
+      const uB = V.mul(uA, -1);
+      jacobians[0] = uA;
+      jacobians[1] = uB;
+      return { points: [a, b], totalLength: len, jacobians, pulleyMeta: [] };
+    }
+
+    function getPulleyRadius(node) {
+      if (node.type === 'pulley') {
+        const p = getPulley(node.id);
+        return p ? p.r : 0;
+      }
+      if (node.type === 'body') {
+        const b = getBody(node.id);
+        return (b && b.shape === 'pulley') ? b.r : 0;
+      }
+      return 0;
+    }
+
+    // Helper: compute tangent point on circle (c, r) from external point p
+    function circleTangent(p, c, r, sideSign) {
+      const dx = p.x - c.x, dy = p.y - c.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= r + 1e-4) {
+        return { x: c.x + (dx / (d || 1)) * r, y: c.y + (dy / (d || 1)) * r };
+      }
+      const baseAngle = Math.atan2(dy, dx);
+      const alpha = Math.acos(V.clamp(r / d, -1, 1));
+      const tAngle = baseAngle + sideSign * alpha;
+      return {
+        x: c.x + Math.cos(tAngle) * r,
+        y: c.y + Math.sin(tAngle) * r
+      };
+    }
+
+    // Multi-pass tangent refinement so pulley-to-pulley rope segments align accurately
+    const tInList = posList.map(p => ({ x: p.x, y: p.y }));
+    const tOutList = posList.map(p => ({ x: p.x, y: p.y }));
+    const crossList = new Array(n).fill(0);
+
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 1; i < n - 1; i++) {
+        const r = getPulleyRadius(nodes[i]);
+        const c = posList[i];
+        const prevPt = (i === 1) ? posList[0] : tOutList[i - 1];
+        const nextPt = (i === n - 2) ? posList[n - 1] : tInList[i + 1];
+
+        if (r > 0) {
+          const vIn = V.sub(c, prevPt);
+          const vOut = V.sub(nextPt, c);
+          const cross = V.cross(vIn, vOut);
+          crossList[i] = cross;
+          const signIn = cross <= 0 ? -1 : 1;
+          const signOut = -signIn;
+          tInList[i] = circleTangent(prevPt, c, r, signIn);
+          tOutList[i] = circleTangent(nextPt, c, r, signOut);
+        } else {
+          tInList[i] = c;
+          tOutList[i] = c;
+        }
+      }
+    }
+
+    const pts = [posList[0]];
+    let totalLength = 0;
+    const pulleyMeta = [];
+
+    // First segment: start node -> first intermediate tangent
+    totalLength += V.dist(posList[0], tInList[1]);
+    jacobians[0] = V.norm(V.sub(tInList[1], posList[0]));
+
+    for (let i = 1; i < n - 1; i++) {
+      const r = getPulleyRadius(nodes[i]);
+      const c = posList[i];
+      const prevAnchor = (i === 1) ? posList[0] : tOutList[i - 1];
+      const nextAnchor = (i === n - 2) ? posList[n - 1] : tInList[i + 1];
+
+      const uIn = V.norm(V.sub(prevAnchor, tInList[i]));
+      const uOut = V.norm(V.sub(nextAnchor, tOutList[i]));
+      // Exact generalized rope pull vector on pulley i: T * (uIn + uOut)
+      jacobians[i] = V.add(uIn, uOut);
+
+      if (r > 0) {
+        const cross = crossList[i];
+        let a1 = Math.atan2(tInList[i].y - c.y, tInList[i].x - c.x);
+        let a2 = Math.atan2(tOutList[i].y - c.y, tOutList[i].x - c.x);
+        let dAngle = a2 - a1;
+        if (cross <= 0) {
+          while (dAngle > 0) dAngle -= Math.PI * 2;
+        } else {
+          while (dAngle < 0) dAngle += Math.PI * 2;
+        }
+        totalLength += Math.abs(dAngle) * r;
+
+        const steps = 10;
+        for (let s = 0; s <= steps; s++) {
+          const ang = a1 + (dAngle * s) / steps;
+          pts.push({ x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r });
+        }
+        pulleyMeta.push({ nodeIndex: i, r, cross, uIn, uOut });
+      } else {
+        pts.push(c);
+      }
+
+      if (i < n - 2) {
+        totalLength += V.dist(tOutList[i], tInList[i + 1]);
+      }
+    }
+
+    // Last segment: last intermediate tangent -> end node
+    totalLength += V.dist(tOutList[n - 2], posList[n - 1]);
+    jacobians[n - 1] = V.norm(V.sub(tOutList[n - 2], posList[n - 1]));
+    pts.push(posList[n - 1]);
+
+    return { points: pts, totalLength, jacobians, pulleyMeta };
+  }
+
+  // ==================== SNAPSHOT & HISTORY MANAGEMENT ====================
+  function captureStateSnapshot() {
+    return {
+      g: state.g,
+      bodies: deepClone(state.bodies),
+      surfaces: deepClone(state.surfaces),
+      pulleys: deepClone(state.pulleys),
+      ropes: deepClone(state.ropes),
+      rods: deepClone(state.rods),
+      springs: deepClone(state.springs),
+      levers: deepClone(state.levers),
+      forces: deepClone(state.forces)
+    };
+  }
+
+  function restoreStateSnapshot(snap) {
+    if (!snap) return;
+    state.bodies = deepClone(snap.bodies);
+    state.surfaces = deepClone(snap.surfaces);
+    state.pulleys = deepClone(snap.pulleys);
+    state.ropes = deepClone(snap.ropes);
+    state.rods = deepClone(snap.rods);
+    state.springs = deepClone(snap.springs);
+    state.levers = deepClone(snap.levers);
+    state.forces = deepClone(snap.forces);
+  }
+
+  function saveInitialSnapshot() {
+    // Re-sync rope lengths & body origin x0, y0
+    state.bodies.forEach(b => {
+      b.x0 = b.x;
+      b.y0 = b.y;
+      b.s = 0;
+      b.ax = 0;
+      b.ay = 0;
+      b.prevVy = b.vy;
+    });
+    state.ropes.forEach(r => {
+      r.length = computeRopePath(r).totalLength;
+      r.tension = 0;
+    });
+    state.rods.forEach(rod => {
+      rod.length = V.dist(getEndpointPos(rod.a), getEndpointPos(rod.b));
+      rod.force = 0;
+    });
+    state.heatEnergy = 0;
+    state.maxEnergySeen = 10;
+    state.initialSnapshot = captureStateSnapshot();
+    state.time = 0;
+    state.history = [];
+    state.scrubIndex = null;
+    state.strobeGhosts = [];
+    state.lastStrobeTime = -1;
+
+    // Run 1 zero-time static FBD preview pass so teacher sees gravity & initial forces right away!
+    computeStaticPreviewFBD();
+    recordHistoryFrame();
+    updateUIStats();
+  }
+
+  function resetToInitial() {
+    state.playing = false;
+    updatePlayButtonUI();
+    restoreStateSnapshot(state.initialSnapshot);
+    state.time = 0;
+    state.heatEnergy = 0;
+    state.maxEnergySeen = 10;
+    state.history = [];
+    state.scrubIndex = null;
+    state.strobeGhosts = [];
+    state.lastStrobeTime = -1;
+    computeStaticPreviewFBD();
+    recordHistoryFrame();
+    updateUIStats();
+    refreshInspector();
+    drawAllCharts();
+    showToast('已還原至初始設定狀態 (t = 0.00s)');
+  }
+
+  function recordHistoryFrame() {
+    if (state.history.length > 1800) return; // cap at ~30-60s of samples
+    const frame = {
+      t: state.time,
+      heatEnergy: state.heatEnergy,
+      bodies: state.bodies.map(b => ({
+        id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, ax: b.ax, ay: b.ay,
+        angle: b.angle, rot: b.rot || 0, s: b.s, x0: b.x0, y0: b.y0,
+        fbd: deepClone(b.fbd)
+      })),
+      levers: state.levers.map(l => ({ id: l.id, angle: l.angle, omega: l.omega, netTorque: l.netTorque })),
+      pulleys: state.pulleys.map(p => ({ id: p.id, rot: p.rot })),
+      surfaces: state.surfaces.map(s => ({ id: s.id, beltPhase: s.beltPhase })),
+      ropes: state.ropes.map(r => ({ id: r.id, tension: r.tension })),
+      springs: state.springs.map(sp => ({ id: sp.id, force: sp.force }))
+    };
+    state.history.push(frame);
+  }
+
+  function applyHistoryFrame(idx) {
+    if (!state.history.length) return;
+    const i = V.clamp(idx, 0, state.history.length - 1);
+    state.scrubIndex = i;
+    const f = state.history[i];
+    state.time = f.t;
+    state.heatEnergy = f.heatEnergy;
+
+    f.bodies.forEach(fb => {
+      const b = getBody(fb.id);
+      if (b) {
+        b.x = fb.x; b.y = fb.y; b.vx = fb.vx; b.vy = fb.vy;
+        b.ax = fb.ax; b.ay = fb.ay; b.angle = fb.angle; b.rot = fb.rot || 0; b.s = fb.s;
+        b.fbd = deepClone(fb.fbd);
+      }
+    });
+    f.levers.forEach(fl => {
+      const l = getLever(fl.id);
+      if (l) { l.angle = fl.angle; l.omega = fl.omega; l.netTorque = fl.netTorque; }
+    });
+    f.pulleys.forEach(fp => {
+      const p = getPulley(fp.id);
+      if (p) p.rot = fp.rot;
+    });
+    f.surfaces.forEach(fs => {
+      const s = state.surfaces.find(u => u.id === fs.id);
+      if (s) s.beltPhase = fs.beltPhase;
+    });
+    f.ropes.forEach(fr => {
+      const r = state.ropes.find(u => u.id === fr.id);
+      if (r) r.tension = fr.tension;
+    });
+    f.springs.forEach(fsp => {
+      const sp = state.springs.find(u => u.id === fsp.id);
+      if (sp) sp.force = fsp.force;
+    });
+    updateUIStats();
+    drawAllCharts();
+  }
+
+  // ==================== HIGH-PRECISION PHYSICS ENGINE ====================
+  const SUBSTEPS = 24;
+  const CONSTRAINT_ITERS = 28;
+
+  function computeStaticPreviewFBD() {
+    // Sets gravity, applied forces, spring forces at t=0 for clear visual inspection before pressing Play
+    state.bodies.forEach(b => {
+      b.fbd.gravity = { x: 0, y: -b.mass * state.g };
+      b.fbd.normal = { x: 0, y: 0 };
+      b.fbd.friction = { x: 0, y: 0 };
+      b.fbd.tension = { x: 0, y: 0 };
+      b.fbd.spring = { x: 0, y: 0 };
+      b.fbd.applied = { x: 0, y: 0 };
+      b.fbd.contactAngle = null;
+
+      // Detect resting surface angle for gravity decomposition preview
+      for (const s of state.surfaces) {
+        const contact = detectBodySurfaceContact(b, s, true);
+        if (contact && Math.abs(contact.penetration) < 0.15) {
+          b.fbd.contactAngle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+          break;
+        }
+      }
+    });
+
+    state.forces.forEach(f => {
+      const b = getBody(f.targetId);
+      if (b) {
+        b.fbd.applied.x += f.fx;
+        b.fbd.applied.y += f.fy;
+      }
+    });
+
+    state.springs.forEach(sp => {
+      const pa = getEndpointPos(sp.a);
+      const pb = getEndpointPos(sp.b);
+      const d = V.sub(pb, pa);
+      const dist = V.len(d);
+      if (dist > 1e-6) {
+        const ext = dist - sp.restLength;
+        const mag = sp.k * ext;
+        const u = V.mul(d, 1 / dist);
+        sp.force = mag;
+        if (sp.a.type === 'body') {
+          const b = getBody(sp.a.id);
+          if (b) { b.fbd.spring.x += u.x * mag; b.fbd.spring.y += u.y * mag; }
+        }
+        if (sp.b.type === 'body') {
+          const b = getBody(sp.b.id);
+          if (b) { b.fbd.spring.x -= u.x * mag; b.fbd.spring.y -= u.y * mag; }
+        }
+      }
+    });
+
+    state.bodies.forEach(b => {
+      b.fbd.net = {
+        x: b.fbd.gravity.x + b.fbd.applied.x + b.fbd.spring.x,
+        y: b.fbd.gravity.y + b.fbd.applied.y + b.fbd.spring.y
+      };
+    });
+  }
+
+  /**
+   * Detects contact between a Body (block or ball) and a Surface segment (incline, wall, belt).
+   * Returns { nx, ny, tx, ty, penetration, contactX, contactY, surfAngle } or null.
+   */
+  function detectBodySurfaceContact(b, s, generous = false) {
+    const abx = s.x2 - s.x1;
+    const aby = s.y2 - s.y1;
+    const lenSq = abx * abx + aby * aby;
+    if (lenSq < 1e-6) return null;
+    const len = Math.sqrt(lenSq);
+    const tx = abx / len;
+    const ty = aby / len;
+
+    // Outward normal: choose the normal pointing toward the body (or upward by convention if flat)
+    let nx = -ty;
+    let ny = tx;
+    const relX = b.x - s.x1;
+    const relY = b.y - s.y1;
+
+    // Projection along segment
+    const proj = relX * tx + relY * ty;
+    const isCircle = b.shape === 'ball' || b.shape === 'pulley';
+    const margin = isCircle ? b.r * 0.5 : b.w * 0.35;
+    if (proj < -margin || proj > len + margin) return null;
+
+    // Ensure normal points toward the side where the body center is (for thin segments)
+    // For wedges or floors, prefer upward normal (ny >= 0)
+    let dist = relX * nx + relY * ny;
+    if (ny < -1e-4 && !s.isWedge) {
+      nx = -nx; ny = -ny;
+      dist = -dist;
+    } else if (Math.abs(ny) < 1e-4 && dist < 0) {
+      nx = -nx; ny = -ny;
+      dist = -dist;
+    }
+
+    const halfExtent = isCircle ? b.r : b.h * 0.5;
+    const penetration = halfExtent - dist;
+
+    if (generous) {
+      if (penetration > -0.15 && penetration < halfExtent + 0.3) {
+        return { nx, ny, tx, ty, penetration, surfAngle: Math.atan2(aby, abx) };
+      }
+      return null;
+    }
+
+    if (penetration > 0 && dist > -halfExtent * 1.4) {
+      const clampedProj = V.clamp(proj, 0, len);
+      return {
+        nx, ny, tx, ty,
+        penetration,
+        contactX: s.x1 + tx * clampedProj,
+        contactY: s.y1 + ty * clampedProj,
+        surfAngle: Math.atan2(aby, abx)
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Detects contact between a Body and a Pivoted Lever.
+   */
+  function detectBodyLeverContact(b, l) {
+    const cos = Math.cos(l.angle);
+    const sin = Math.sin(l.angle);
+    // Lever local frame: tx = (cos, sin), nx = (-sin, cos)
+    const dx = b.x - l.x;
+    const dy = b.y - l.y;
+    const localX = dx * cos + dy * sin;
+    const localY = -dx * sin + dy * cos;
+
+    const isCircle = b.shape === 'ball' || b.shape === 'pulley';
+    const halfW = isCircle ? b.r * 0.5 : b.w * 0.35;
+    if (localX < -l.halfLenLeft - halfW || localX > l.halfLenRight + halfW) return null;
+
+    const halfExtent = (isCircle ? b.r : b.h * 0.5) + l.thickness * 0.5;
+    if (localY < -halfExtent * 0.6) return null; // below lever
+    const penetration = halfExtent - localY;
+    if (penetration <= 0) return null;
+
+    const clampedX = V.clamp(localX, -l.halfLenLeft, l.halfLenRight);
+    const contactX = l.x + clampedX * cos;
+    const contactY = l.y + clampedX * sin;
+
+    return {
+      nx: -sin, ny: cos,
+      tx: cos, ty: sin,
+      penetration,
+      contactX, contactY,
+      rx: contactX - l.x,
+      ry: contactY - l.y,
+      leverArm: clampedX
+    };
+  }
+
+  /**
+   * Advances physics simulation by dt seconds using SUBSTEPS & PGS constraints.
+   */
+  function stepPhysics(dt) {
+    if (dt <= 0) return;
+    const subDt = dt / SUBSTEPS;
+
+    // Reset frame-averaged FBD force accumulators
+    const fbdAcc = new Map();
+    state.bodies.forEach(b => {
+      fbdAcc.set(b.id, {
+        vxStart: b.vx,
+        vyStart: b.vy,
+        nx: 0, ny: 0,
+        fx: 0, fy: 0,
+        tx: 0, ty: 0,
+        sx: 0, sy: 0,
+        ax: 0, ay: 0,
+        contactAngle: null
+      });
+    });
+
+    const ropeTensionAcc = new Map();
+    state.ropes.forEach(r => ropeTensionAcc.set(r.id, 0));
+
+    const leverTorqueAcc = new Map();
+    state.levers.forEach(l => leverTorqueAcc.set(l.id, 0));
+
+    let collidedThisFrame = false;
+
+    for (let sub = 0; sub < SUBSTEPS; sub++) {
+      // 1. Continuous Forces (Gravity, Applied Constant Forces, Hooke's Law Springs)
+      for (const b of state.bodies) {
+        b._fx = 0;
+        b._fy = -b.mass * state.g;
+      }
+
+      for (const f of state.forces) {
+        const b = getBody(f.targetId);
+        if (b) {
+          b._fx += f.fx;
+          b._fy += f.fy;
+          const acc = fbdAcc.get(b.id);
+          if (acc) {
+            acc.ax += f.fx;
+            acc.ay += f.fy;
+          }
+        }
+      }
+
+      for (const sp of state.springs) {
+        const pa = getEndpointPos(sp.a);
+        const pb = getEndpointPos(sp.b);
+        const d = V.sub(pb, pa);
+        const dist = V.len(d);
+        if (dist > 1e-6) {
+          const ext = dist - sp.restLength;
+          const mag = sp.k * ext;
+          const ux = d.x / dist;
+          const uy = d.y / dist;
+          sp.force = mag;
+          if (sp.a.type === 'body') {
+            const b = getBody(sp.a.id);
+            if (b) {
+              b._fx += ux * mag;
+              b._fy += uy * mag;
+              const acc = fbdAcc.get(b.id);
+              if (acc) { acc.sx += ux * mag; acc.sy += uy * mag; }
+            }
+          }
+          if (sp.b.type === 'body') {
+            const b = getBody(sp.b.id);
+            if (b) {
+              b._fx -= ux * mag;
+              b._fy -= uy * mag;
+              const acc = fbdAcc.get(b.id);
+              if (acc) { acc.sx -= ux * mag; acc.sy -= uy * mag; }
+            }
+          }
+        } else {
+          sp.force = 0;
+        }
+      }
+
+      // Apply continuous force impulses to velocities
+      state.bodies.forEach(b => {
+        b.vx += (b._fx / b.mass) * subDt;
+        b.vy += (b._fy / b.mass) * subDt;
+      });
+
+      // External forces applied directly to levers
+      for (const l of state.levers) {
+        let tau = 0;
+        for (const f of state.forces) {
+          if (f.targetId === l.id) {
+            // Apply at right end by default
+            const rx = Math.cos(l.angle) * l.halfLenRight * 0.8;
+            const ry = Math.sin(l.angle) * l.halfLenRight * 0.8;
+            tau += rx * f.fy - ry * f.fx;
+          }
+        }
+        l.omega += (tau / l.inertia) * subDt;
+        leverTorqueAcc.set(l.id, leverTorqueAcc.get(l.id) + tau);
+      }
+
+      // 2. Gather Active Contacts & Prepare Constraint Accumulators
+      const surfContacts = [];
+      for (const b of state.bodies) {
+        for (const s of state.surfaces) {
+          const c = detectBodySurfaceContact(b, s, false);
+          if (c) {
+            // Check impact speed for restitution & collision detection
+            const vn = b.vx * c.nx + b.vy * c.ny;
+            const e = Math.max(b.restitution, s.restitution);
+            const bounceVel = vn < -0.25 ? -e * vn : 0;
+            if (vn < -0.5) collidedThisFrame = true;
+            surfContacts.push({
+              b, s, c,
+              mu: Math.max(0, (b.mu > 0 && s.mu > 0) ? Math.min(b.mu, s.mu) : Math.max(b.mu, s.mu)),
+              // Use surface mu when non-zero or body mu; textbook friendly: if either is 0 (smooth), friction is 0!
+              effMu: (b.mu === 0 || s.mu === 0) ? 0 : Math.min(b.mu, s.mu),
+              jnAcc: 0,
+              jtAcc: 0,
+              bounceVel
+            });
+            // Visually align block to surface slope
+            if (b.shape === 'block') {
+              b.angle = c.surfAngle;
+            }
+            const acc = fbdAcc.get(b.id);
+            acc.contactAngle = c.surfAngle;
+          }
+        }
+      }
+
+      const leverContacts = [];
+      for (const b of state.bodies) {
+        for (const l of state.levers) {
+          const c = detectBodyLeverContact(b, l);
+          if (c) {
+            const vLevX = -l.omega * c.ry;
+            const vLevY = l.omega * c.rx;
+            const vn = (b.vx - vLevX) * c.nx + (b.vy - vLevY) * c.ny;
+            const bounceVel = vn < -0.35 ? -b.restitution * vn : 0;
+            if (vn < -0.6) collidedThisFrame = true;
+            leverContacts.push({
+              b, l, c,
+              effMu: Math.max(b.mu, l.mu),
+              jnAcc: 0,
+              jtAcc: 0,
+              bounceVel
+            });
+            if (b.shape === 'block') b.angle = l.angle;
+          }
+        }
+      }
+
+      const bodyContacts = [];
+      for (let i = 0; i < state.bodies.length; i++) {
+        for (let j = i + 1; j < state.bodies.length; j++) {
+          const a = state.bodies[i];
+          const b = state.bodies[j];
+          const col = detectBodyBodyContact(a, b);
+          if (col) {
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const vn = rvx * col.nx + rvy * col.ny;
+            const e = Math.min(1, Math.max(a.restitution, b.restitution));
+            const bounceVel = vn < -0.15 ? -e * vn : 0;
+            if (vn < -0.35) collidedThisFrame = true;
+            bodyContacts.push({
+              a, b, col,
+              effMu: (a.mu === 0 || b.mu === 0) ? 0 : Math.min(a.mu, b.mu),
+              jnAcc: 0, jtAcc: 0, bounceVel
+            });
+          }
+        }
+      }
+
+      // Prepare rope & rod constraint data (aggregate generalized Jacobians per dynamic body)
+      const ropeData = state.ropes.map(r => {
+        const path = computeRopePath(r);
+        const bodyMap = new Map();
+        r.nodes.forEach((nd, idx) => {
+          if (nd.type === 'body') {
+            const b = getBody(nd.id);
+            if (b) {
+              const J = path.jacobians[idx];
+              if (bodyMap.has(b.id)) {
+                const entry = bodyMap.get(b.id);
+                entry.jx += J.x;
+                entry.jy += J.y;
+              } else {
+                bodyMap.set(b.id, { b, jx: J.x, jy: J.y });
+              }
+            }
+          }
+        });
+        const entries = Array.from(bodyMap.values());
+        let wEff = 0;
+        for (const e of entries) {
+          wEff += (e.jx * e.jx + e.jy * e.jy) / e.b.mass;
+        }
+        return { r, path, entries, wEff, lambdaAcc: 0 };
+      });
+      const rodData = state.rods.map(rod => ({
+        rod,
+        lambdaAcc: 0
+      }));
+
+      // 3. Iterative Projected Gauss-Seidel Constraint Solver
+      for (let iter = 0; iter < CONSTRAINT_ITERS; iter++) {
+        // 3a. Ropes (Unilateral Inextensible Constraints supporting Fixed & Movable Pulleys)
+        for (const rd of ropeData) {
+          const { r, path, entries, wEff } = rd;
+          if (wEff <= 1e-9) continue;
+
+          const err = path.totalLength - r.length;
+          if (err < -0.002) continue; // slack rope!
+
+          // Rate of change of length: dL/dt = -sum(J_k . v_k)
+          let dLdt = 0;
+          for (const e of entries) {
+            dLdt -= (e.b.vx * e.jx + e.b.vy * e.jy);
+          }
+          const baumgarte = err > 0 ? (0.35 * err) / subDt : 0;
+          let dLambda = (dLdt + baumgarte) / wEff;
+
+          const oldAcc = rd.lambdaAcc;
+          rd.lambdaAcc = Math.max(0, oldAcc + dLambda);
+          dLambda = rd.lambdaAcc - oldAcc;
+
+          if (dLambda !== 0) {
+            for (const e of entries) {
+              const invM = 1 / e.b.mass;
+              e.b.vx += invM * dLambda * e.jx;
+              e.b.vy += invM * dLambda * e.jy;
+            }
+          }
+        }
+
+        // 3b. Rigid Rods (Bilateral Distance Constraints)
+        for (const rd of rodData) {
+          const { rod } = rd;
+          const pA = getEndpointPos(rod.a);
+          const pB = getEndpointPos(rod.b);
+          const bA = rod.a.type === 'body' ? getBody(rod.a.id) : null;
+          const bB = rod.b.type === 'body' ? getBody(rod.b.id) : null;
+          const wA = bA ? 1 / bA.mass : 0;
+          const wB = bB ? 1 / bB.mass : 0;
+          const wEff = wA + wB;
+          if (wEff <= 0) continue;
+
+          const diff = V.sub(pB, pA);
+          const dist = V.len(diff);
+          if (dist < 1e-6) continue;
+          const u = { x: diff.x / dist, y: diff.y / dist }; // from A to B
+
+          const vA = bA ? { x: bA.vx, y: bA.vy } : { x: 0, y: 0 };
+          const vB = bB ? { x: bB.vx, y: bB.vy } : { x: 0, y: 0 };
+          const relV = (vB.x - vA.x) * u.x + (vB.y - vA.y) * u.y;
+          const err = dist - rod.length;
+          const bias = (0.3 * err) / subDt;
+          const dLambda = (relV + bias) / wEff;
+          rd.lambdaAcc += dLambda;
+
+          if (bA) { bA.vx += wA * dLambda * u.x; bA.vy += wA * dLambda * u.y; }
+          if (bB) { bB.vx -= wB * dLambda * u.x; bB.vy -= wB * dLambda * u.y; }
+        }
+
+        // 3c. Body vs Surface (Normal + Exact Coulomb Friction + Conveyor Belt)
+        for (const sc of surfContacts) {
+          const { b, s, c } = sc;
+          const w = 1 / b.mass;
+
+          // Normal impulse
+          const vn = b.vx * c.nx + b.vy * c.ny;
+          const bias = Math.max(0, c.penetration - 0.0005) * 0.25 / subDt;
+          let dJn = (sc.bounceVel - vn + bias) / w;
+          const oldJn = sc.jnAcc;
+          sc.jnAcc = Math.max(0, oldJn + dJn);
+          dJn = sc.jnAcc - oldJn;
+
+          b.vx += w * dJn * c.nx;
+          b.vy += w * dJn * c.ny;
+
+          // Friction impulse along tangent (relative to beltSpeed if conveyor!)
+          const surfVt = s.isConveyor ? s.beltSpeed : 0;
+          const vt = (b.vx * c.tx + b.vy * c.ty) - surfVt;
+          let dJt = -vt / w;
+          const maxJt = sc.effMu * sc.jnAcc;
+          const oldJt = sc.jtAcc;
+          sc.jtAcc = V.clamp(oldJt + dJt, -maxJt, maxJt);
+          dJt = sc.jtAcc - oldJt;
+
+          b.vx += w * dJt * c.tx;
+          b.vy += w * dJt * c.ty;
+        }
+
+        // 3d. Body vs Lever Contacts (Coupled Linear + Rotational Impulse)
+        for (const lc of leverContacts) {
+          const { b, l, c } = lc;
+          const wB = 1 / b.mass;
+          const invI = 1 / l.inertia;
+
+          // Normal
+          const rCrossN = c.rx * c.ny - c.ry * c.nx;
+          const kNorm = wB + rCrossN * rCrossN * invI;
+          const vLevX = -l.omega * c.ry;
+          const vLevY = l.omega * c.rx;
+          const vn = (b.vx - vLevX) * c.nx + (b.vy - vLevY) * c.ny;
+          const bias = Math.max(0, c.penetration - 0.0005) * 0.25 / subDt;
+
+          let dJn = (lc.bounceVel - vn + bias) / kNorm;
+          const oldJn = lc.jnAcc;
+          lc.jnAcc = Math.max(0, oldJn + dJn);
+          dJn = lc.jnAcc - oldJn;
+
+          b.vx += wB * dJn * c.nx;
+          b.vy += wB * dJn * c.ny;
+          l.omega -= rCrossN * dJn * invI;
+
+          // Tangential friction on lever
+          const rCrossT = c.rx * c.ty - c.ry * c.tx;
+          const kTan = wB + rCrossT * rCrossT * invI;
+          const vLevX2 = -l.omega * c.ry;
+          const vLevY2 = l.omega * c.rx;
+          const vt = (b.vx - vLevX2) * c.tx + (b.vy - vLevY2) * c.ty;
+
+          let dJt = -vt / kTan;
+          const maxJt = lc.effMu * lc.jnAcc;
+          const oldJt = lc.jtAcc;
+          lc.jtAcc = V.clamp(oldJt + dJt, -maxJt, maxJt);
+          dJt = lc.jtAcc - oldJt;
+
+          b.vx += wB * dJt * c.tx;
+          b.vy += wB * dJt * c.ty;
+          l.omega -= rCrossT * dJt * invI;
+        }
+
+        // 3e. Body vs Body Collisions (Elastic/Inelastic + Friction)
+        for (const bc of bodyContacts) {
+          const { a, b, col } = bc;
+          const wA = 1 / a.mass;
+          const wB = 1 / b.mass;
+          const wSum = wA + wB;
+
+          const rvx = b.vx - a.vx;
+          const rvy = b.vy - a.vy;
+          const vn = rvx * col.nx + rvy * col.ny;
+          const bias = Math.max(0, col.penetration - 0.0005) * 0.2 / subDt;
+
+          let dJn = (bc.bounceVel - vn + bias) / wSum;
+          const oldJn = bc.jnAcc;
+          bc.jnAcc = Math.max(0, oldJn + dJn);
+          dJn = bc.jnAcc - oldJn;
+
+          a.vx -= wA * dJn * col.nx;
+          a.vy -= wA * dJn * col.ny;
+          b.vx += wB * dJn * col.nx;
+          b.vy += wB * dJn * col.ny;
+
+          // Friction between bodies (e.g. stacked blocks!)
+          const tx = -col.ny, ty = col.nx;
+          const vt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty;
+          let dJt = -vt / wSum;
+          const maxJt = bc.effMu * bc.jnAcc;
+          const oldJt = bc.jtAcc;
+          bc.jtAcc = V.clamp(oldJt + dJt, -maxJt, maxJt);
+          dJt = bc.jtAcc - oldJt;
+
+          a.vx -= wA * dJt * tx;
+          a.vy -= wA * dJt * ty;
+          b.vx += wB * dJt * tx;
+          b.vy += wB * dJt * ty;
+        }
+      }
+
+      // 4. Accumulate Constraint Forces for FBD & Friction Heat Dissipation
+      for (const sc of surfContacts) {
+        const acc = fbdAcc.get(sc.b.id);
+        const fn = sc.jnAcc / subDt;
+        const ft = sc.jtAcc / subDt;
+        acc.nx += fn * sc.c.nx;
+        acc.ny += fn * sc.c.ny;
+        acc.fx += ft * sc.c.tx;
+        acc.fy += ft * sc.c.ty;
+
+        // Heat generated by kinetic friction: dQ = |f_k * v_rel * dt|
+        const surfVt = sc.s.isConveyor ? sc.s.beltSpeed : 0;
+        const vRel = (sc.b.vx * sc.c.tx + sc.b.vy * sc.c.ty) - surfVt;
+        if (Math.abs(vRel) > 0.02 && Math.abs(ft) > 0.01) {
+          state.heatEnergy += Math.abs(ft * vRel) * subDt;
+        }
+      }
+
+      for (const lc of leverContacts) {
+        const acc = fbdAcc.get(lc.b.id);
+        const fn = lc.jnAcc / subDt;
+        const ft = lc.jtAcc / subDt;
+        acc.nx += fn * lc.c.nx;
+        acc.ny += fn * lc.c.ny;
+        acc.fx += ft * lc.c.tx;
+        acc.fy += ft * lc.c.ty;
+
+        // Torque on lever from contact force (opposite of impulse on block)
+        const fContactX = -(fn * lc.c.nx + ft * lc.c.tx);
+        const fContactY = -(fn * lc.c.ny + ft * lc.c.ty);
+        const tau = lc.c.rx * fContactY - lc.c.ry * fContactX;
+        leverTorqueAcc.set(lc.l.id, leverTorqueAcc.get(lc.l.id) + tau);
+      }
+
+      for (const bc of bodyContacts) {
+        const fn = bc.jnAcc / subDt;
+        const ft = bc.jtAcc / subDt;
+        const tx = -bc.col.ny, ty = bc.col.nx;
+        const accA = fbdAcc.get(bc.a.id);
+        const accB = fbdAcc.get(bc.b.id);
+        accA.nx -= fn * bc.col.nx; accA.ny -= fn * bc.col.ny;
+        accB.nx += fn * bc.col.nx; accB.ny += fn * bc.col.ny;
+        accA.fx -= ft * tx; accA.fy -= ft * ty;
+        accB.fx += ft * tx; accB.fy += ft * ty;
+      }
+
+      for (const rd of ropeData) {
+        const T = rd.lambdaAcc / subDt;
+        ropeTensionAcc.set(rd.r.id, ropeTensionAcc.get(rd.r.id) + T);
+
+        // Apply exact rope tension vector T * J_k to all dynamic bodies (endpoints & movable pulleys)
+        for (const e of rd.entries) {
+          const acc = fbdAcc.get(e.b.id);
+          if (acc) {
+            acc.tx += T * e.jx;
+            acc.ty += T * e.jy;
+          }
+        }
+
+        // Propagate rope path velocity across all fixed & movable pulleys for accurate wheel rotation
+        if (rd.path.pulleyMeta.length > 0) {
+          const n0 = rd.r.nodes[0];
+          const b0 = n0.type === 'body' ? getBody(n0.id) : null;
+          let vPath = b0 ? (b0.vx * rd.path.jacobians[0].x + b0.vy * rd.path.jacobians[0].y) : 0;
+
+          for (const pm of rd.path.pulleyMeta) {
+            const nd = rd.r.nodes[pm.nodeIndex];
+            const isMov = nd.type === 'body';
+            const pObj = isMov ? getBody(nd.id) : getPulley(nd.id);
+            if (!pObj) continue;
+
+            const vx = isMov ? pObj.vx : 0;
+            const vy = isMov ? pObj.vy : 0;
+            const vRim = vPath + (vx * pm.uIn.x + vy * pm.uIn.y);
+            const spinSign = pm.cross > 0 ? 1 : -1;
+            pObj.rot = (pObj.rot || 0) + spinSign * (vRim / pm.r) * subDt;
+
+            // Update outgoing rope speed along the path after passing over movable pulley
+            vPath += vx * (pm.uIn.x + pm.uOut.x) + vy * (pm.uIn.y + pm.uOut.y);
+          }
+        }
+      }
+
+      for (const rd of rodData) {
+        const F = rd.lambdaAcc / subDt;
+        rd.rod.force = F;
+        const pA = getEndpointPos(rd.rod.a);
+        const pB = getEndpointPos(rd.rod.b);
+        const u = V.norm(V.sub(pB, pA));
+        if (rd.rod.a.type === 'body') {
+          const acc = fbdAcc.get(rd.rod.a.id);
+          if (acc) { acc.tx += F * u.x; acc.ty += F * u.y; }
+        }
+        if (rd.rod.b.type === 'body') {
+          const acc = fbdAcc.get(rd.rod.b.id);
+          if (acc) { acc.tx -= F * u.x; acc.ty -= F * u.y; }
+        }
+      }
+
+      // 5. Integrate Positions
+      state.bodies.forEach(b => {
+        const dx = b.vx * subDt;
+        const dy = b.vy * subDt;
+        b.x += dx;
+        b.y += dy;
+        // Signed displacement along initial motion or slope tangent
+        const acc = fbdAcc.get(b.id);
+        if (acc.contactAngle !== null) {
+          const tx = Math.cos(acc.contactAngle);
+          const ty = Math.sin(acc.contactAngle);
+          b.s += dx * tx + dy * ty;
+        } else {
+          // Default along primary axis (or x)
+          b.s += (Math.abs(dx) >= Math.abs(dy)) ? dx : dy;
+        }
+      });
+
+      state.levers.forEach(l => {
+        l.angle += l.omega * subDt;
+        // Gentle mechanical stop at max tilt angle
+        if (l.angle > l.maxAngle) {
+          l.angle = l.maxAngle;
+          if (l.omega > 0) l.omega = 0;
+        } else if (l.angle < -l.maxAngle) {
+          l.angle = -l.maxAngle;
+          if (l.omega < 0) l.omega = 0;
+        }
+      });
+
+      // Animate conveyor belts
+      state.surfaces.forEach(s => {
+        if (s.isConveyor) {
+          s.beltPhase = (s.beltPhase + s.beltSpeed * subDt) % 1000;
+        }
+      });
+    }
+
+    // 6. Finalize Frame FBD & Exact Accelerations
+    state.bodies.forEach(b => {
+      const acc = fbdAcc.get(b.id);
+      b.ax = (b.vx - acc.vxStart) / dt;
+      b.ay = (b.vy - acc.vyStart) / dt;
+
+      // Clean micro-noise near zero for crisp classroom display
+      if (Math.abs(b.vx) < 1e-4 && Math.abs(b.ax) < 1e-3) b.vx = 0;
+      if (Math.abs(b.vy) < 1e-4 && Math.abs(b.ay) < 1e-3) b.vy = 0;
+
+      b.fbd.gravity = { x: 0, y: -b.mass * state.g };
+      b.fbd.normal = { x: acc.nx / SUBSTEPS, y: acc.ny / SUBSTEPS };
+      b.fbd.friction = { x: acc.fx / SUBSTEPS, y: acc.fy / SUBSTEPS };
+      b.fbd.tension = { x: acc.tx / SUBSTEPS, y: acc.ty / SUBSTEPS };
+      b.fbd.spring = { x: acc.sx / SUBSTEPS, y: acc.sy / SUBSTEPS };
+      b.fbd.applied = { x: acc.ax / SUBSTEPS, y: acc.ay / SUBSTEPS };
+      b.fbd.net = { x: b.mass * b.ax, y: b.mass * b.ay };
+      b.fbd.contactAngle = acc.contactAngle;
+    });
+
+    state.ropes.forEach(r => {
+      r.tension = ropeTensionAcc.get(r.id) / SUBSTEPS;
+    });
+    state.levers.forEach(l => {
+      l.netTorque = leverTorqueAcc.get(l.id) / SUBSTEPS;
+    });
+
+    state.time += dt;
+
+    // 7. Record Strobe Ghosts every 0.20s
+    if (state.time - state.lastStrobeTime >= 0.20) {
+      state.lastStrobeTime = state.time;
+      state.bodies.forEach(b => {
+        state.strobeGhosts.push({
+          x: b.x, y: b.y, angle: b.angle,
+          shape: b.shape, w: b.w, h: b.h, r: b.r, color: b.color,
+          t: state.time
+        });
+      });
+      if (state.strobeGhosts.length > 350) {
+        state.strobeGhosts.splice(0, state.bodies.length);
+      }
+    }
+
+    // 8. Check Auto-Pause Conditions
+    if (state.autoPause === 'collision' && collidedThisFrame && !state.lastCollisionFlag) {
+      pauseWithReason('偵測到碰撞瞬間，已自動暫停');
+    }
+    state.lastCollisionFlag = collidedThisFrame;
+
+    const target = getBody(state.graphTargetId || state.selectedId);
+    if (target) {
+      if (state.autoPause === 'apex' && target.prevVy > 0.05 && target.vy <= 0 && state.time > 0.05) {
+        pauseWithReason(`${target.name} 到達最高點 (vy = 0)，已自動暫停`);
+      }
+      if (state.autoPause === 'stop' && Math.hypot(target.vx, target.vy) < 0.03 && state.time > 0.25) {
+        pauseWithReason(`${target.name} 速度歸零，已自動暫停`);
+      }
+      target.prevVy = target.vy;
+    }
+
+    recordHistoryFrame();
+  }
+
+  function detectBodyBodyContact(a, b) {
+    const aCircle = a.shape === 'ball' || a.shape === 'pulley';
+    const bCircle = b.shape === 'ball' || b.shape === 'pulley';
+    if (aCircle && bCircle) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const sumR = a.r + b.r;
+      if (dist < sumR && dist > 1e-6) {
+        return { nx: dx / dist, ny: dy / dist, penetration: sumR - dist };
+      }
+      return null;
+    }
+    // Axis-aligned / approximate box-box or box-circle overlap
+    const hwA = aCircle ? a.r : a.w * 0.5;
+    const hhA = aCircle ? a.r : a.h * 0.5;
+    const hwB = bCircle ? b.r : b.w * 0.5;
+    const hhB = bCircle ? b.r : b.h * 0.5;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const ox = hwA + hwB - Math.abs(dx);
+    const oy = hhA + hhB - Math.abs(dy);
+    if (ox > 0 && oy > 0) {
+      if (ox < oy) {
+        return { nx: dx >= 0 ? 1 : -1, ny: 0, penetration: ox };
+      } else {
+        return { nx: 0, ny: dy >= 0 ? 1 : -1, penetration: oy };
+      }
+    }
+    return null;
+  }
+
+  function pauseWithReason(msg) {
+    state.playing = false;
+    updatePlayButtonUI();
+    showToast(msg, 3000);
+  }
+
+  // ==================== CLASSIC CLASSROOM PRESETS ====================
+  function loadPreset(key) {
+    state.currentPreset = key;
+    state.showFormulaCard = true;
+    state.playing = false;
+    updatePlayButtonUI();
+    state.bodies = [];
+    state.surfaces = [];
+    state.pulleys = [];
+    state.ropes = [];
+    state.rods = [];
+    state.springs = [];
+    state.levers = [];
+    state.forces = [];
+    state.chalkStrokes = [];
+    state.followCam = false;
+    document.getElementById('btnFollowCam').textContent = '跟隨: 關';
+    nextIdCounter = 1;
+
+    // Default Ground Floor (y = 0)
+    const addFloor = (mu = 0.25, e = 0.0) => {
+      state.surfaces.push(createSurface({
+        name: '水平地面', x1: -16, y1: 0, x2: 16, y2: 0, mu, restitution: e, color: '#475569'
+      }));
+    };
+
+    if (key === 'incline_force') {
+      // Classic 37° Incline with Block & Constant Force Arrow
+      state.g = 10;
+      addFloor(0.25, 0);
+      const deg = 37;
+      const rad = deg * Math.PI / 180;
+      const x1 = -4.5, y1 = 0;
+      const len = 8.0;
+      const x2 = x1 + len * Math.cos(rad);
+      const y2 = y1 + len * Math.sin(rad);
+      state.surfaces.push(createSurface({
+        name: '37° 斜面', x1, y1, x2, y2, mu: 0.25, isWedge: true, color: '#64748b'
+      }));
+
+      // Place block neatly on incline
+      const dAlong = 2.6;
+      const nx = -Math.sin(rad), ny = Math.cos(rad);
+      const h = 0.72;
+      const bx = x1 + dAlong * Math.cos(rad) + nx * (h * 0.5);
+      const by = y1 + dAlong * Math.sin(rad) + ny * (h * 0.5);
+      const blk = createBody({
+        name: '木塊 A (2kg)', symbol: 'm', shape: 'block', x: bx, y: by, angle: rad,
+        mass: 2.0, w: 0.95, h, mu: 0.25, color: '#38bdf8'
+      });
+      state.bodies.push(blk);
+
+      // Constant Pulling Force parallel to incline (22 N up-slope => F - mgsin37 - f = 22 - 12 - 4 = 6N => a = 3 m/s^2!)
+      state.forces.push(createForce({
+        name: '定力 F (沿斜面)', symbol: 'F', targetId: blk.id,
+        fx: 22 * Math.cos(rad), fy: 22 * Math.sin(rad), color: '#fb7185'
+      }));
+
+      state.cam = { x: -0.5, y: 2.6, ppm: 76 };
+      state.selectedId = blk.id;
+      state.graphTargetId = blk.id;
+      state.graphAxis = 's';
+
+    } else if (key === 'atwood') {
+      // Classic Atwood Machine: m1 = 2kg, m2 = 3kg, g = 10 => a = 2.0 m/s^2, T = 24.0 N
+      state.g = 10;
+      addFloor(0.3, 0);
+      const p = createPulley({ name: '頂部定滑輪', x: 0, y: 6.2, r: 0.55 });
+      state.pulleys.push(p);
+
+      const m1 = createBody({
+        name: '物體 m₁ (2kg)', symbol: 'm₁', shape: 'block', x: -0.55, y: 2.2,
+        mass: 2.0, w: 0.8, h: 0.8, mu: 0.2, color: '#38bdf8'
+      });
+      const m2 = createBody({
+        name: '物體 m₂ (3kg)', symbol: 'm₂', shape: 'block', x: 0.55, y: 4.3,
+        mass: 3.0, w: 0.9, h: 0.9, mu: 0.2, color: '#fbbf24'
+      });
+      state.bodies.push(m1, m2);
+
+      state.ropes.push(createRope({
+        name: '輕繩 (不可伸長)', symbol: 'T',
+        nodes: [
+          { type: 'body', id: m1.id },
+          { type: 'pulley', id: p.id },
+          { type: 'body', id: m2.id }
+        ]
+      }));
+
+      state.cam = { x: 0, y: 3.4, ppm: 76 };
+      state.selectedId = m2.id;
+      state.graphTargetId = m2.id;
+      state.graphAxis = 'y';
+
+    } else if (key === 'movable_pulley') {
+      // Classic Movable Pulley + Fixed Pulley (2x Mechanical Advantage):
+      // Movable pulley (1kg) + Load (3kg) = 4kg total on left; Counterweight m = 3kg on right.
+      // Exact textbook theory: a_load = (2*3 - 4)/(4 + 4*3)*10 = +1.25 m/s^2 (UP!), a_m = -2.50 m/s^2 (DOWN!), T = 22.5 N.
+      // Change m to 2.0 kg to demonstrate exact static equilibrium (2kg holds up 4kg!).
+      state.g = 10;
+      addFloor(0.3, 0);
+
+      const fp = createPulley({ name: '上方定滑輪', x: 1.0, y: 6.2, r: 0.45 });
+      state.pulleys.push(fp);
+
+      const mp = createBody({
+        name: '動滑輪 (1kg)', symbol: 'mₚ', shape: 'pulley', x: 0.10, y: 3.0,
+        mass: 1.0, r: 0.45, mu: 0.1, color: '#f59e0b'
+      });
+      const load = createBody({
+        name: '重物 M (3kg)', symbol: 'M', shape: 'block', x: 0.10, y: 1.45,
+        mass: 3.0, w: 0.95, h: 0.85, mu: 0.2, color: '#38bdf8'
+      });
+      const counter = createBody({
+        name: '拉力砝碼 m (3kg)', symbol: 'm', shape: 'block', x: 1.45, y: 4.3,
+        mass: 3.0, w: 0.85, h: 0.85, mu: 0.2, color: '#f472b6'
+      });
+      state.bodies.push(mp, load, counter);
+
+      // Main pulley-system rope: Ceiling anchor -> Movable Pulley -> Fixed Pulley -> Counterweight
+      state.ropes.push(createRope({
+        name: '滑輪組主繩', symbol: 'T',
+        nodes: [
+          { type: 'anchor', x: -0.35, y: 6.2 },
+          { type: 'body', id: mp.id },
+          { type: 'pulley', id: fp.id },
+          { type: 'body', id: counter.id }
+        ]
+      }));
+
+      // Suspension rope from movable pulley axle down to the heavy load
+      state.ropes.push(createRope({
+        name: '懸掛短繩', symbol: "T'",
+        nodes: [
+          { type: 'body', id: mp.id },
+          { type: 'body', id: load.id }
+        ]
+      }));
+
+      state.cam = { x: 0.45, y: 3.3, ppm: 76 };
+      state.selectedId = load.id;
+      state.graphTargetId = load.id;
+      state.graphAxis = 'y';
+
+    } else if (key === 'incline_pulley') {
+      // 30° Smooth Incline + Pulley at Apex + Hanging Mass
+      state.g = 10;
+      addFloor(0.2, 0);
+      const rad = 30 * Math.PI / 180;
+      const x1 = -5.0, y1 = 0;
+      const len = 7.2;
+      const x2 = x1 + len * Math.cos(rad);
+      const y2 = y1 + len * Math.sin(rad);
+
+      state.surfaces.push(createSurface({
+        name: '30° 光滑斜面', x1, y1, x2, y2, mu: 0.0, isWedge: true, color: '#64748b'
+      }));
+
+      const p = createPulley({ name: '斜面頂端滑輪', x: x2 + 0.22, y: y2 + 0.35, r: 0.36 });
+      state.pulleys.push(p);
+
+      const nx = -Math.sin(rad), ny = Math.cos(rad);
+      const h = 0.72;
+      const dAlong = 2.8;
+      const m1 = createBody({
+        name: '斜面木塊 A (2kg)', symbol: 'm₁', shape: 'block',
+        x: x1 + dAlong * Math.cos(rad) + nx * (h * 0.5),
+        y: y1 + dAlong * Math.sin(rad) + ny * (h * 0.5),
+        angle: rad, mass: 2.0, w: 0.9, h, mu: 0.0, color: '#38bdf8'
+      });
+      const m2 = createBody({
+        name: '懸掛木塊 B (3kg)', symbol: 'm₂', shape: 'block',
+        x: p.x + p.r, y: 2.8,
+        mass: 3.0, w: 0.85, h: 0.85, mu: 0.2, color: '#f472b6'
+      });
+      state.bodies.push(m1, m2);
+
+      state.ropes.push(createRope({
+        name: '連接輕繩', symbol: 'T',
+        nodes: [
+          { type: 'body', id: m1.id },
+          { type: 'pulley', id: p.id },
+          { type: 'body', id: m2.id }
+        ]
+      }));
+
+      state.cam = { x: -0.5, y: 2.4, ppm: 76 };
+      state.selectedId = m1.id;
+      state.graphTargetId = m1.id;
+      state.graphAxis = 's';
+
+    } else if (key === 'spring_shm') {
+      // Frictionless Horizontal Spring SHM: m = 2kg, k = 18 N/m => omega = 3 rad/s, T = 2.09s
+      state.g = 10;
+      addFloor(0.0, 0);
+      // Left wall
+      state.surfaces.push(createSurface({
+        name: '左側固定牆', x1: -4.5, y1: 0, x2: -4.5, y2: 3.5, mu: 0, color: '#64748b'
+      }));
+
+      const blk = createBody({
+        name: '振子木塊 (2kg)', symbol: 'm', shape: 'block', x: 1.5, y: 0.45,
+        mass: 2.0, w: 0.9, h: 0.9, mu: 0.0, color: '#a78bfa'
+      });
+      state.bodies.push(blk);
+
+      // Anchor at wall (-4.5, 0.45), restLength = 4.0m (equilibrium at x = -0.5, amplitude = 2.0m)
+      state.springs.push(createSpring({
+        name: '理想彈簧 (k=18 N/m)', symbol: 'k',
+        a: { type: 'anchor', x: -4.5, y: 0.45 },
+        b: { type: 'body', id: blk.id },
+        k: 18.0,
+        restLength: 4.0
+      }));
+
+      state.cam = { x: -0.5, y: 1.8, ppm: 88 };
+      state.selectedId = blk.id;
+      state.graphTargetId = blk.id;
+      state.graphAxis = 'x';
+
+    } else if (key === 'conveyor') {
+      // Conveyor Belt Problem: block starts at v0 = 0 on belt moving at v = 4.0 m/s, mu = 0.25 => a = 2.5 m/s^2 until t = 1.6s!
+      state.g = 10;
+      addFloor(0.3, 0);
+      state.surfaces.push(createSurface({
+        name: '水平傳送帶 (v=4 m/s)', x1: -5.5, y1: 1.6, x2: 5.5, y2: 1.6,
+        mu: 0.25, isConveyor: true, beltSpeed: 4.0, color: '#10b981'
+      }));
+
+      const blk = createBody({
+        name: '包裹木塊 (2kg)', symbol: 'm', shape: 'block', x: -4.4, y: 1.98,
+        mass: 2.0, w: 0.85, h: 0.72, mu: 0.25, color: '#fbbf24'
+      });
+      state.bodies.push(blk);
+
+      state.cam = { x: 0, y: 2.2, ppm: 74 };
+      state.selectedId = blk.id;
+      state.graphTargetId = blk.id;
+      state.graphAxis = 'x';
+
+    } else if (key === 'lever') {
+      // Lever & Torque demonstration
+      state.g = 10;
+      addFloor(0.4, 0);
+      const lev = createLever({
+        name: '等臂槓桿', x: 0, y: 2.2, halfLenLeft: 3.4, halfLenRight: 3.4, inertia: 10.0, mu: 0.95
+      });
+      state.levers.push(lev);
+
+      // Left mass 3kg at distance 2.0m (torque = +60 N*m), Right mass 2kg at distance 2.5m (torque = -50 N*m)
+      const b1 = createBody({
+        name: '左砝碼 (3kg)', symbol: 'm₁', shape: 'block', x: -2.0, y: 2.2 + 0.11 + 0.4,
+        mass: 3.0, w: 0.8, h: 0.8, mu: 0.95, color: '#38bdf8'
+      });
+      const b2 = createBody({
+        name: '右砝碼 (2kg)', symbol: 'm₂', shape: 'block', x: 2.5, y: 2.2 + 0.11 + 0.35,
+        mass: 2.0, w: 0.7, h: 0.7, mu: 0.95, color: '#fb7185'
+      });
+      state.bodies.push(b1, b2);
+
+      state.cam = { x: 0, y: 2.4, ppm: 82 };
+      state.selectedId = b1.id;
+      state.graphTargetId = b1.id;
+      state.graphAxis = 'y';
+
+    } else if (key === 'projectile_collision') {
+      // Projectile + Elastic Collision
+      state.g = 10;
+      addFloor(0.0, 0.95);
+      const ball1 = createBody({
+        name: '投射球 A (2kg)', symbol: 'm₁', shape: 'ball', x: -4.5, y: 2.5,
+        vx: 5.5, vy: 3.5, mass: 2.0, r: 0.42, mu: 0.0, restitution: 1.0, color: '#38bdf8'
+      });
+      const ball2 = createBody({
+        name: '目標球 B (2kg)', symbol: 'm₂', shape: 'ball', x: 1.2, y: 0.42,
+        vx: 0, vy: 0, mass: 2.0, r: 0.42, mu: 0.0, restitution: 1.0, color: '#fbbf24'
+      });
+      const ball3 = createBody({
+        name: '靜止球 C (4kg)', symbol: 'm₃', shape: 'ball', x: 3.4, y: 0.48,
+        vx: 0, vy: 0, mass: 4.0, r: 0.48, mu: 0.0, restitution: 1.0, color: '#f472b6'
+      });
+      state.bodies.push(ball1, ball2, ball3);
+
+      state.cam = { x: 0, y: 2.4, ppm: 76 };
+      state.selectedId = ball1.id;
+      state.graphTargetId = ball1.id;
+      state.graphAxis = 'y';
+      state.showStrobe = true;
+      document.getElementById('togStrobe').classList.add('active');
+
+    } else if (key === 'pendulum') {
+      // Rigid Rod Pendulum
+      state.g = 10;
+      addFloor(0.2, 0);
+      const pivot = { x: 0, y: 5.8 };
+      const L = 3.2;
+      const theta = 53 * Math.PI / 180;
+      const bob = createBody({
+        name: '單擺球 (2kg)', symbol: 'm', shape: 'ball',
+        x: pivot.x + L * Math.sin(theta),
+        y: pivot.y - L * Math.cos(theta),
+        mass: 2.0, r: 0.4, mu: 0, restitution: 0.9, color: '#34d399'
+      });
+      state.bodies.push(bob);
+
+      state.rods.push(createRod({
+        name: '剛性輕桿 (L=3.2m)',
+        a: { type: 'anchor', x: pivot.x, y: pivot.y },
+        b: { type: 'body', id: bob.id },
+        length: L
+      }));
+
+      state.cam = { x: 0, y: 3.4, ppm: 78 };
+      state.selectedId = bob.id;
+      state.graphTargetId = bob.id;
+      state.graphAxis = 'x';
+
+    } else {
+      // Empty Blackboard
+      state.g = 10;
+      addFloor(0.25, 0);
+      state.cam = { x: 0, y: 2.8, ppm: 76 };
+      state.selectedId = null;
+      state.graphTargetId = null;
+    }
+
+    document.getElementById('graphAxisSelect').value = state.graphAxis;
+    document.getElementById('btnGravity').textContent = `g=${state.g}`;
+    saveInitialSnapshot();
+    refreshGraphTargetOptions();
+    refreshInspector();
+    updateFormulaCard();
+    drawAllCharts();
+  }
+
+  // ==================== CANVAS RENDERER ====================
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = simCanvas.parentElement.getBoundingClientRect();
+    simCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    simCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Resize charts too
+    [chartXT, chartVT, chartAT].forEach(c => {
+      const r = c.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        c.width = Math.floor(r.width * dpr);
+        c.height = Math.floor(r.height * dpr);
+        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    });
+    drawAllCharts();
+  }
+
+  function renderSimulation() {
+    const w = simCanvas.clientWidth;
+    const h = simCanvas.clientHeight;
+    const isLight = state.theme === 'light';
+
+    // Camera Follow Mode (Reference Frame Switch)
+    if (state.followCam) {
+      const target = getBody(state.graphTargetId || state.selectedId);
+      if (target) {
+        state.cam.x += (target.x - state.cam.x) * 0.15;
+        state.cam.y += (target.y - state.cam.y) * 0.15;
+      }
+    }
+
+    // 1. Background (Matte Blackboard / Whiteboard)
+    ctx.fillStyle = isLight ? '#f8fafc' : '#141e22';
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Coordinate Grid (1m & 0.5m subdivisions)
+    drawGrid(w, h, isLight);
+
+    // 3. Strobe Ghosts (打點計時器殘影)
+    if (state.showStrobe) {
+      for (const g of state.strobeGhosts) {
+        const sp = worldToScreen(g.x, g.y);
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(-g.angle);
+        ctx.globalAlpha = isLight ? 0.24 : 0.22;
+        ctx.strokeStyle = g.color;
+        ctx.fillStyle = g.color;
+        ctx.lineWidth = 1.5;
+        if (g.shape === 'ball' || g.shape === 'pulley') {
+          ctx.beginPath();
+          ctx.arc(0, 0, g.r * state.cam.ppm, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          const bw = g.w * state.cam.ppm, bh = g.h * state.cam.ppm;
+          ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+          ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+        }
+        // Center dot
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 4. Surfaces (Floor, Inclines, Wedges, Conveyor Belts)
+    for (const s of state.surfaces) {
+      drawSurface(s, isLight);
+    }
+
+    // 5. Levers
+    for (const l of state.levers) {
+      drawLever(l, isLight);
+    }
+
+    // 6. Ropes, Rods, Springs
+    for (const r of state.ropes) drawRope(r, isLight);
+    for (const rod of state.rods) drawRod(rod, isLight);
+    for (const sp of state.springs) drawSpring(sp, isLight);
+
+    // 7. Pulleys
+    for (const p of state.pulleys) drawPulley(p, isLight);
+
+    // 8. Dynamic Bodies (Blocks & Balls)
+    for (const b of state.bodies) drawBody(b, isLight);
+
+    // 9. Applied Constant Force Arrows (User placed)
+    for (const f of state.forces) drawExternalForce(f, isLight);
+
+    // 10. Initial Velocity Arrows (when at t = 0 or paused)
+    for (const b of state.bodies) {
+      if (Math.hypot(b.vx, b.vy) > 0.08) {
+        drawVelocityArrow(b, isLight);
+      }
+    }
+
+    // 11. Real-Time Free Body Diagrams (FBD) & Gravity Decomposition
+    if (state.showFBD) {
+      for (const b of state.bodies) {
+        drawBodyFBD(b, isLight);
+      }
+    }
+
+    // 12. Interactive Tool Previews (Drawing Incline / Force / Velocity / Rope)
+    drawToolPreviews(isLight);
+
+    // 13. Chalk Board Annotations Layer
+    drawChalkStrokes();
+  }
+
+  function drawGrid(w, h, isLight) {
+    const ppm = state.cam.ppm;
+    const leftW = state.cam.x - (w * 0.5) / ppm;
+    const rightW = state.cam.x + (w * 0.5) / ppm;
+    const bottomW = state.cam.y - (h * 0.5) / ppm;
+    const topW = state.cam.y + (h * 0.5) / ppm;
+
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(226, 232, 240, 0.06)';
+
+    const startX = Math.floor(leftW);
+    const endX = Math.ceil(rightW);
+    const startY = Math.floor(bottomW);
+    const endY = Math.ceil(topW);
+
+    ctx.beginPath();
+    for (let x = startX; x <= endX; x++) {
+      const sx = worldToScreen(x, 0).x;
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, h);
+    }
+    for (let y = startY; y <= endY; y++) {
+      const sy = worldToScreen(0, y).y;
+      ctx.moveTo(0, sy);
+      ctx.lineTo(w, sy);
+    }
+    ctx.stroke();
+
+    // Axes lines (x=0 and y=0)
+    const origin = worldToScreen(0, 0);
+    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.18)' : 'rgba(226, 232, 240, 0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, origin.y); ctx.lineTo(w, origin.y);
+    ctx.moveTo(origin.x, 0); ctx.lineTo(origin.x, h);
+    ctx.stroke();
+
+    // Meter Ruler Ticks along floor
+    ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.45)' : 'rgba(226, 232, 240, 0.4)';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    for (let x = startX; x <= endX; x++) {
+      if (x === 0) continue;
+      const sx = worldToScreen(x, 0).x;
+      ctx.fillText(`${x}m`, sx, origin.y + 14);
+    }
+    ctx.textAlign = 'right';
+    for (let y = startY; y <= endY; y++) {
+      if (y <= 0) continue;
+      const sy = worldToScreen(0, y).y;
+      ctx.fillText(`${y}m`, origin.x - 6, sy + 3);
+    }
+    ctx.restore();
+  }
+
+  function drawSurface(s, isLight) {
+    const p1 = worldToScreen(s.x1, s.y1);
+    const p2 = worldToScreen(s.x2, s.y2);
+    const selected = state.selectedId === s.id;
+
+    ctx.save();
+    if (s.isWedge) {
+      // Draw filled right-triangle wedge down to lowest endpoint y
+      const baseY = Math.min(s.y1, s.y2);
+      const baseCorner = worldToScreen(s.y2 > s.y1 ? s.x2 : s.x1, baseY);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(baseCorner.x, baseCorner.y);
+      ctx.closePath();
+      ctx.fillStyle = isLight ? 'rgba(100, 116, 139, 0.16)' : 'rgba(148, 163, 184, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = isLight ? 'rgba(71, 85, 105, 0.45)' : 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Draw Angle Arc Label
+      const angleDeg = Math.round(Math.abs(Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180 / Math.PI));
+      if (angleDeg > 2 && angleDeg < 88) {
+        const apex = s.y1 <= s.y2 ? p1 : p2;
+        const dirSign = (s.y1 <= s.y2 ? (s.x2 > s.x1 ? 1 : -1) : (s.x1 > s.x2 ? 1 : -1));
+        ctx.fillStyle = isLight ? '#0369a1' : '#38bdf8';
+        ctx.font = isCanvasSymbolic() ? 'italic bold 14px Georgia, serif' : 'bold 12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(isCanvasSymbolic() ? 'θ' : `${angleDeg}°`, apex.x + dirSign * 42, apex.y - 10);
+      }
+    }
+
+    if (s.isConveyor) {
+      // Draw Conveyor Belt Body with rolling rollers & moving treads
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const lenPx = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const beltH = 22;
+
+      ctx.translate(p1.x, p1.y);
+      ctx.rotate(ang);
+
+      // Belt capsule
+      ctx.fillStyle = isLight ? '#0f172a' : '#1e293b';
+      ctx.strokeStyle = selected ? '#38bdf8' : '#10b981';
+      ctx.lineWidth = selected ? 3 : 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-beltH / 2, 0, lenPx + beltH, beltH, beltH / 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Animated moving treads along top edge
+      const spacing = 22;
+      const phasePx = ((s.beltPhase * state.cam.ppm) % spacing + spacing) % spacing;
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      for (let x = phasePx; x < lenPx; x += spacing) {
+        ctx.beginPath();
+        ctx.moveTo(x, 1);
+        ctx.lineTo(x + (s.beltSpeed >= 0 ? 6 : -6), 6);
+        ctx.stroke();
+      }
+
+      // End Rollers
+      [0, lenPx].forEach(rx => {
+        ctx.beginPath();
+        ctx.arc(rx, beltH / 2, beltH * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Belt speed label
+      ctx.fillStyle = '#34d399';
+      ctx.font = isCanvasSymbolic() ? 'italic bold 12px Georgia, serif' : 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        isCanvasSymbolic() ? `v₀, μ` : `v = ${s.beltSpeed.toFixed(1)} m/s  (μ=${s.mu})`,
+        lenPx / 2, beltH + 15
+      );
+    } else {
+      // Standard Surface Line
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = selected ? '#38bdf8' : (isLight ? '#334155' : '#94a3b8');
+      ctx.lineWidth = selected ? 4.5 : 3.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Friction label on non-floor inclines
+      if (s.name !== '水平地面') {
+        const midX = (p1.x + p2.x) * 0.5;
+        const midY = (p1.y + p2.y) * 0.5;
+        ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+        ctx.font = isCanvasSymbolic() ? 'italic bold 12px Georgia, serif' : '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        const fricTxt = s.mu === 0 ? '光滑 (μ=0)' : (isCanvasSymbolic() ? 'μ' : `μ=${s.mu}`);
+        ctx.fillText(fricTxt, midX, midY + 18);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLever(l, isLight) {
+    const sp = worldToScreen(l.x, l.y);
+    const ppm = state.cam.ppm;
+    const selected = state.selectedId === l.id;
+
+    ctx.save();
+    // Fulcrum Triangle Support
+    ctx.beginPath();
+    ctx.moveTo(sp.x, sp.y + 4);
+    ctx.lineTo(sp.x - 16, sp.y + 34);
+    ctx.lineTo(sp.x + 16, sp.y + 34);
+    ctx.closePath();
+    ctx.fillStyle = isLight ? '#64748b' : '#475569';
+    ctx.fill();
+    ctx.strokeStyle = selected ? '#38bdf8' : '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Rotating Plank
+    ctx.translate(sp.x, sp.y);
+    ctx.rotate(-l.angle);
+    const leftPx = l.halfLenLeft * ppm;
+    const rightPx = l.halfLenRight * ppm;
+    const thickPx = l.thickness * ppm;
+
+    ctx.fillStyle = isLight ? '#d97706' : '#b45309';
+    ctx.strokeStyle = selected ? '#38bdf8' : '#fbbf24';
+    ctx.lineWidth = selected ? 3 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-leftPx, -thickPx / 2, leftPx + rightPx, thickPx, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Meter ticks along lever plank
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.5;
+    for (let m = -Math.floor(l.halfLenLeft); m <= Math.floor(l.halfLenRight); m++) {
+      if (m === 0) continue;
+      ctx.beginPath();
+      ctx.moveTo(m * ppm, -thickPx / 2);
+      ctx.lineTo(m * ppm, 0);
+      ctx.stroke();
+    }
+
+    // Pivot Pin
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Net Torque Callout
+    ctx.save();
+    ctx.fillStyle = isLight ? '#b45309' : '#fcd34d';
+    ctx.font = isCanvasSymbolic() ? 'italic bold 12px Georgia, serif' : 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    const torqueLabel = isCanvasSymbolic()
+      ? (Math.abs(l.netTorque) < 0.2 ? 'Στ = 0' : (l.netTorque > 0 ? 'Στ > 0 (逆時針)' : 'Στ < 0 (順時針)'))
+      : `τ_net = ${l.netTorque.toFixed(1)} N·m`;
+    ctx.fillText(torqueLabel, sp.x, sp.y + 50);
+    ctx.restore();
+  }
+
+  function drawPulley(p, isLight) {
+    const sp = worldToScreen(p.x, p.y);
+    const rPx = p.r * state.cam.ppm;
+    const selected = state.selectedId === p.id;
+
+    ctx.save();
+    ctx.translate(sp.x, sp.y);
+
+    // Ceiling / Mount Bracket
+    ctx.strokeStyle = isLight ? '#475569' : '#94a3b8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -rPx - 14);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-14, -rPx - 14);
+    ctx.lineTo(14, -rPx - 14);
+    ctx.stroke();
+
+    // Wheel rim
+    ctx.beginPath();
+    ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+    ctx.fillStyle = isLight ? '#cbd5e1' : '#334155';
+    ctx.fill();
+    ctx.strokeStyle = selected ? '#38bdf8' : (isLight ? '#475569' : '#94a3b8');
+    ctx.lineWidth = selected ? 3.5 : 2.5;
+    ctx.stroke();
+
+    // Rotating spokes (so students can see pulley turning!)
+    ctx.rotate(-p.rot);
+    ctx.strokeStyle = isLight ? '#64748b' : '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * (rPx - 3), Math.sin(a) * (rPx - 3));
+      ctx.stroke();
+    }
+
+    // Center axle
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRope(r, isLight) {
+    const path = computeRopePath(r);
+    if (path.points.length < 2) return;
+    const selected = state.selectedId === r.id;
+
+    ctx.save();
+    ctx.beginPath();
+    path.points.forEach((pt, idx) => {
+      const sp = worldToScreen(pt.x, pt.y);
+      if (idx === 0) ctx.moveTo(sp.x, sp.y);
+      else ctx.lineTo(sp.x, sp.y);
+    });
+    ctx.strokeStyle = selected ? '#38bdf8' : (isLight ? '#78350f' : '#fde68a');
+    ctx.lineWidth = selected ? 3.5 : 2.4;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Draw anchor pins if endpoints are fixed anchors
+    [r.nodes[0], r.nodes[r.nodes.length - 1]].forEach(n => {
+      if (n.type === 'anchor') {
+        const sp = worldToScreen(n.x, n.y);
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Tension readout near midpoint
+    if (r.tension > 0.1 || isCanvasSymbolic()) {
+      let tx, ty;
+      if (path.points.length === 2) {
+        const p0 = worldToScreen(path.points[0].x, path.points[0].y);
+        const p1 = worldToScreen(path.points[1].x, path.points[1].y);
+        tx = (p0.x + p1.x) * 0.5 + 30;
+        ty = (p0.y + p1.y) * 0.5;
+      } else {
+        const midPt = path.points[Math.floor(path.points.length / 2)];
+        const sp = worldToScreen(midPt.x, midPt.y);
+        tx = sp.x;
+        ty = sp.y - 12;
+      }
+      ctx.fillStyle = isLight ? '#92400e' : '#fde047';
+      ctx.font = isCanvasSymbolic() ? 'italic bold 13px Georgia, serif' : 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(isCanvasSymbolic() ? (r.symbol || 'T') : `T = ${r.tension.toFixed(1)} N`, tx, ty);
+    }
+    ctx.restore();
+  }
+
+  function drawRod(rod, isLight) {
+    const pA = worldToScreen(getEndpointPos(rod.a).x, getEndpointPos(rod.a).y);
+    const pB = worldToScreen(getEndpointPos(rod.b).x, getEndpointPos(rod.b).y);
+    const selected = state.selectedId === rod.id;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pA.x, pA.y);
+    ctx.lineTo(pB.x, pB.y);
+    ctx.strokeStyle = selected ? '#38bdf8' : (isLight ? '#475569' : '#cbd5e1');
+    ctx.lineWidth = selected ? 5 : 4;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Anchor pivot pin
+    [rod.a, rod.b].forEach(ep => {
+      if (ep.type === 'anchor') {
+        const sp = worldToScreen(ep.x, ep.y);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawSpring(sp, isLight) {
+    const paW = getEndpointPos(sp.a);
+    const pbW = getEndpointPos(sp.b);
+    const pA = worldToScreen(paW.x, paW.y);
+    const pB = worldToScreen(pbW.x, pbW.y);
+    const selected = state.selectedId === sp.id;
+
+    const dx = pB.x - pA.x, dy = pB.y - pA.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ux = dx / len, uy = dy / len;
+    const px = -uy, py = ux;
+
+    const coils = 10;
+    const amp = 9;
+    const lead = 12;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pA.x, pA.y);
+    if (len > lead * 2 + 10) {
+      const startX = pA.x + ux * lead, startY = pA.y + uy * lead;
+      const bodyLen = len - lead * 2;
+      ctx.lineTo(startX, startY);
+      for (let i = 1; i <= coils; i++) {
+        const t = (i - 0.5) / coils;
+        const side = i % 2 === 0 ? 1 : -1;
+        ctx.lineTo(
+          startX + ux * (t * bodyLen) + px * (amp * side),
+          startY + uy * (t * bodyLen) + py * (amp * side)
+        );
+      }
+      ctx.lineTo(pB.x - ux * lead, pB.y - uy * lead);
+    }
+    ctx.lineTo(pB.x, pB.y);
+    ctx.strokeStyle = selected ? '#38bdf8' : '#c084fc';
+    ctx.lineWidth = selected ? 3.2 : 2.4;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Anchor pins
+    [sp.a, sp.b].forEach(ep => {
+      if (ep.type === 'anchor') {
+        const pt = worldToScreen(ep.x, ep.y);
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Label k & Fs
+    const midX = (pA.x + pB.x) * 0.5;
+    const midY = (pA.y + pB.y) * 0.5;
+    ctx.fillStyle = isLight ? '#7e22ce' : '#d8b4fe';
+    ctx.font = isCanvasSymbolic() ? 'italic bold 13px Georgia, serif' : 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      isCanvasSymbolic() ? `${sp.symbol || 'k'}, L₀` : `k=${sp.k} | Fs=${Math.abs(sp.force).toFixed(1)}N`,
+      midX, midY - 16
+    );
+    ctx.restore();
+  }
+
+  function drawBody(b, isLight) {
+    const sp = worldToScreen(b.x, b.y);
+    const ppm = state.cam.ppm;
+    const selected = state.selectedId === b.id;
+    const symbolic = isCanvasSymbolic();
+
+    // Dedicated crisp rendering for Movable Pulley (with bottom hook & rotating spokes)
+    if (b.shape === 'pulley') {
+      const rPx = b.r * ppm;
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+
+      // Subtle shadow
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+
+      // Wheel body
+      ctx.beginPath();
+      ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+      ctx.fillStyle = isLight ? '#fef3c7' : '#334155';
+      ctx.fill();
+      ctx.strokeStyle = selected ? '#38bdf8' : '#f59e0b';
+      ctx.lineWidth = selected ? 3.5 : 3;
+      ctx.stroke();
+
+      ctx.shadowColor = 'transparent';
+
+      // Inner groove ring
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(4, rPx - 4), 0, Math.PI * 2);
+      ctx.strokeStyle = isLight ? 'rgba(180, 83, 9, 0.35)' : 'rgba(251, 191, 36, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Rotating spokes
+      ctx.save();
+      ctx.rotate(-(b.rot || 0));
+      ctx.strokeStyle = isLight ? '#b45309' : '#fcd34d';
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * (rPx - 4), Math.sin(a) * (rPx - 4));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Downward load bracket & hook (visually distinct from ceiling-mounted fixed pulley)
+      ctx.strokeStyle = isLight ? '#475569' : '#e2e8f0';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, rPx + 10);
+      ctx.arc(-3, rPx + 13, 3.5, 0, Math.PI * 1.15);
+      ctx.stroke();
+
+      // Central axle pin
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Selection ring
+      if (selected) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, rPx + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Label & Mass tag
+      ctx.fillStyle = isLight ? '#92400e' : '#fcd34d';
+      ctx.font = symbolic ? 'italic bold 14px Georgia, serif' : 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(symbolic ? (b.symbol || 'mₚ') : `動滑輪 ${b.mass}kg`, -rPx - 8, 0);
+
+      ctx.restore();
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(sp.x, sp.y);
+    ctx.rotate(-b.angle);
+
+    // Subtle shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+
+    ctx.fillStyle = b.color;
+    ctx.strokeStyle = selected ? '#ffffff' : (isLight ? '#0f172a' : 'rgba(255,255,255,0.45)');
+    ctx.lineWidth = selected ? 3 : 1.8;
+
+    if (b.shape === 'ball') {
+      const rPx = b.r * ppm;
+      ctx.beginPath();
+      ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const bw = b.w * ppm, bh = b.h * ppm;
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 7);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.shadowColor = 'transparent';
+
+    // Selection glow ring
+    if (selected) {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      if (b.shape === 'ball') {
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r * ppm + 6, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        const bw = b.w * ppm + 10, bh = b.h * ppm + 10;
+        ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+      }
+      ctx.setLineDash([]);
+    }
+
+    // Mass label inside body
+    ctx.rotate(b.angle); // keep text upright!
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 12px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${b.mass}kg`, 0, 0);
+
+    // Name tag slightly above
+    ctx.fillStyle = isLight ? '#1e293b' : '#e2e8f0';
+    ctx.font = '500 11px Inter, Noto Sans TC, sans-serif';
+    const labelOffset = (b.shape === 'ball' ? b.r : b.h * 0.5) * ppm + 14;
+    ctx.fillText(b.name.split(' ')[0], 0, -labelOffset);
+    ctx.restore();
+  }
+
+  /**
+   * Reusable crisp vector arrow renderer (in screen coordinates from world origin)
+   */
+  function drawVectorArrow(wx, wy, vx, vy, scalePxPerUnit, color, label, dashed = false, lineWidth = 2.6) {
+    const mag = Math.hypot(vx, vy);
+    if (mag < 0.05) return;
+    const p0 = worldToScreen(wx, wy);
+    const lenPx = V.clamp(mag * scalePxPerUnit, 18, 175);
+    const ux = vx / mag;
+    const uy = -vy / mag; // flip Y for screen coords
+    const p1 = { x: p0.x + ux * lenPx, y: p0.y + uy * lenPx };
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lineWidth;
+    if (dashed) ctx.setLineDash([5, 4]);
+
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Arrowhead
+    const headLen = 10;
+    // Mass / Symbol label inside body
+    ctx.rotate(b.angle); // keep text upright!
+    ctx.fillStyle = '#0f172a';
+    ctx.font = symbolic ? 'italic bold 15px Georgia, serif' : 'bold 12px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(symbolic ? (b.symbol || 'm') : `${b.mass}kg`, 0, 0);
+
+    // Name tag slightly above (hidden in symbolic mode for clean chalkboard look)
+    if (!symbolic) {
+      ctx.fillStyle = isLight ? '#1e293b' : '#e2e8f0';
+      ctx.font = '500 11px Inter, Noto Sans TC, sans-serif';
+      const labelOffset = (b.shape === 'ball' ? b.r : b.h * 0.5) * ppm + 14;
+      ctx.fillText(b.name.split(' ')[0], 0, -labelOffset);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Reusable crisp vector arrow renderer (in screen coordinates from world origin)
+   */
+  function drawVectorArrow(wx, wy, vx, vy, scalePxPerUnit, color, label, dashed = false, lineWidth = 2.6) {
+    const mag = Math.hypot(vx, vy);
+    if (mag < 0.05) return;
+    const p0 = worldToScreen(wx, wy);
+    const lenPx = V.clamp(mag * scalePxPerUnit, 18, 175);
+    const ux = vx / mag;
+    const uy = -vy / mag; // flip Y for screen coords
+    const p1 = { x: p0.x + ux * lenPx, y: p0.y + uy * lenPx };
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lineWidth;
+    if (dashed) ctx.setLineDash([5, 4]);
+
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Arrowhead
+    const headLen = 10;
+    const ang = Math.atan2(uy, ux);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p1.x - headLen * Math.cos(ang - 0.42), p1.y - headLen * Math.sin(ang - 0.42));
+    ctx.lineTo(p1.x - headLen * Math.cos(ang + 0.42), p1.y - headLen * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+
+    // Label near tip with crisp contrast outline
+    if (label) {
+      const lx = p1.x + ux * 14;
+      const ly = p1.y + uy * 14;
+      ctx.font = isCanvasSymbolic() ? 'italic bold 13px Georgia, serif' : 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = state.theme === 'light' ? 'rgba(248, 250, 252, 0.9)' : 'rgba(20, 30, 34, 0.9)';
+      ctx.strokeText(label, lx, ly);
+      ctx.fillStyle = color;
+      ctx.fillText(label, lx, ly);
+    }
+    ctx.restore();
+  }
+
+  function drawExternalForce(f, isLight) {
+    const b = getBody(f.targetId);
+    if (!b) return;
+    const mag = Math.hypot(f.fx, f.fy);
+    const selected = state.selectedId === f.id;
+    const label = isCanvasSymbolic() ? (f.symbol || 'F') : `F=${mag.toFixed(1)}N`;
+    drawVectorArrow(
+      b.x, b.y, f.fx, f.fy, 3.6,
+      selected ? '#ffffff' : f.color,
+      label, false, selected ? 4 : 3.2
+    );
+  }
+
+  function drawVelocityArrow(b, isLight) {
+    const mag = Math.hypot(b.vx, b.vy);
+    const label = isCanvasSymbolic() ? (state.time === 0 ? 'v₀' : 'v') : `v=${mag.toFixed(1)}`;
+    drawVectorArrow(
+      b.x, b.y, b.vx, b.vy, 16,
+      isLight ? '#d97706' : '#fbbf24',
+      label, true, 2.2
+    );
+  }
+
+  function drawBodyFBD(b, isLight) {
+    const fScale = 3.2; // pixels per Newton
+    const fbd = b.fbd;
+    const sym = isCanvasSymbolic();
+    const mSym = b.symbol || 'm';
+
+    // Gravity mg
+    const mg = Math.hypot(fbd.gravity.x, fbd.gravity.y);
+    if (mg > 0.1) {
+      drawVectorArrow(b.x, b.y, fbd.gravity.x, fbd.gravity.y, fScale,
+        isLight ? '#64748b' : '#cbd5e1',
+        sym ? `${mSym}g` : `mg=${mg.toFixed(1)}N`, false, 2.4);
+    }
+
+    // Gravity Decomposition along Incline (mg sinθ & mg cosθ)
+    if (state.showDecomp && fbd.contactAngle !== null && Math.abs(Math.sin(fbd.contactAngle)) > 0.05 && mg > 0.1) {
+      const ang = fbd.contactAngle;
+      const tx = Math.cos(ang), ty = Math.sin(ang);
+      const nx = -ty, ny = tx;
+      // Project gravity onto tangent & normal
+      const gDotT = fbd.gravity.x * tx + fbd.gravity.y * ty;
+      const gDotN = fbd.gravity.x * nx + fbd.gravity.y * ny;
+
+      drawVectorArrow(b.x, b.y, gDotT * tx, gDotT * ty, fScale,
+        '#38bdf8', sym ? `${mSym}g sinθ` : `mg sin=${Math.abs(gDotT).toFixed(1)}N`, true, 2.0);
+      drawVectorArrow(b.x, b.y, gDotN * nx, gDotN * ny, fScale,
+        '#38bdf8', sym ? `${mSym}g cosθ` : `mg cos=${Math.abs(gDotN).toFixed(1)}N`, true, 2.0);
+    }
+
+    // Normal force N
+    const nMag = Math.hypot(fbd.normal.x, fbd.normal.y);
+    if (nMag > 0.2) {
+      drawVectorArrow(b.x, b.y, fbd.normal.x, fbd.normal.y, fScale,
+        '#38bdf8', sym ? 'N' : `N=${nMag.toFixed(1)}N`, false, 2.5);
+    }
+
+    // Friction force f
+    const fMag = Math.hypot(fbd.friction.x, fbd.friction.y);
+    if (fMag > 0.15) {
+      drawVectorArrow(b.x, b.y, fbd.friction.x, fbd.friction.y, fScale,
+        '#34d399', sym ? 'f' : `f=${fMag.toFixed(1)}N`, false, 2.5);
+    }
+
+    // Tension / Rod Force T
+    const tMag = Math.hypot(fbd.tension.x, fbd.tension.y);
+    if (tMag > 0.15) {
+      drawVectorArrow(b.x, b.y, fbd.tension.x, fbd.tension.y, fScale,
+        '#fde047', sym ? 'T' : `T=${tMag.toFixed(1)}N`, false, 2.5);
+    }
+
+    // Spring Force Fs
+    const sMag = Math.hypot(fbd.spring.x, fbd.spring.y);
+    if (sMag > 0.15) {
+      drawVectorArrow(b.x, b.y, fbd.spring.x, fbd.spring.y, fScale,
+        '#c084fc', sym ? 'Fₛ' : `Fs=${sMag.toFixed(1)}N`, false, 2.5);
+    }
+  }
+
+  function drawToolPreviews(isLight) {
+    // 0. Two-Finger Pinch Mass Scaling Visual Feedback
+    if (state.pinch && state.pinch.kind === 'mass' && state.pinch.body) {
+      const b = state.pinch.body;
+      const sp = worldToScreen(b.x, b.y);
+      const radiusPx = ((b.shape === 'ball' || b.shape === 'pulley') ? b.r : Math.max(b.w, b.h) * 0.65) * state.cam.ppm + 14;
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, radiusPx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Floating mass readout pill above pinched body
+      const badgeTxt = `雙指縮放質量：${b.symbol || 'm'} = ${b.mass.toFixed(1)} kg`;
+      ctx.font = 'bold 12px JetBrains Mono, Noto Sans TC, sans-serif';
+      const tw = ctx.measureText(badgeTxt).width + 18;
+      const bx = sp.x - tw / 2;
+      const by = sp.y - radiusPx - 30;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, 24, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeTxt, sp.x, by + 12);
+      ctx.restore();
+    }
+
+    // 1. Drawing Incline / Conveyor / Spring / Rod / Force / Velocity
+    if (state.drag && state.drag.preview) {
+      const d = state.drag;
+      const p1 = worldToScreen(d.x1, d.y1);
+      const p2 = worldToScreen(d.x2, d.y2);
+
+      ctx.save();
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+
+      if (d.kind === 'incline' || d.kind === 'conveyor') {
+        ctx.strokeStyle = d.kind === 'conveyor' ? '#10b981' : '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        // Live angle & length HUD
+        const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
+        const deg = Math.round(Math.atan2(d.y2 - d.y1, d.x2 - d.x1) * 180 / Math.PI);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px JetBrains Mono, monospace';
+        ctx.fillText(`L=${len.toFixed(1)}m | θ=${deg}° ${d.snapped ? '🧲' : ''}`, p2.x + 10, p2.y - 10);
+
+      } else if (d.kind === 'spring' || d.kind === 'rod') {
+        ctx.strokeStyle = d.kind === 'spring' ? '#c084fc' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+      } else if (d.kind === 'force') {
+        const fx = (d.x2 - d.x1) * 8;
+        const fy = (d.y2 - d.y1) * 8;
+        const mag = Math.hypot(fx, fy);
+        drawVectorArrow(d.x1, d.y1, fx, fy, 3.6, '#fb7185', `F=${mag.toFixed(1)}N (${Math.round(d.angleDeg)}°)`, false, 3.5);
+
+      } else if (d.kind === 'velocity') {
+        const vx = (d.x2 - d.x1) * 2.5;
+        const vy = (d.y2 - d.y1) * 2.5;
+        const mag = Math.hypot(vx, vy);
+        drawVectorArrow(d.x1, d.y1, vx, vy, 16, '#fbbf24', `v₀=${mag.toFixed(1)}m/s (${Math.round(d.angleDeg)}°)`, true, 3.0);
+      }
+      ctx.restore();
+    }
+
+    // 2. Rope Builder Preview
+    if (state.ropeBuilder && state.ropeBuilder.nodes.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      state.ropeBuilder.nodes.forEach((n, idx) => {
+        const p = worldToScreen(getEndpointPos(n).x, getEndpointPos(n).y);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      const hov = worldToScreen(state.hoverWorld.x, state.hoverWorld.y);
+      ctx.lineTo(hov.x, hov.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawChalkStrokes() {
+    if (!state.chalkStrokes.length) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const stroke of state.chalkStrokes) {
+      if (stroke.pts.length < 2) continue;
+      ctx.strokeStyle = stroke.color;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      stroke.pts.forEach((pt, i) => {
+        const sp = worldToScreen(pt.x, pt.y);
+        if (i === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+      });
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ==================== INTERACTIVE KINEMATICS GRAPHS (x-t, v-t, a-t) ====================
+  function getBodyAxisMetrics(bodyFrame, axis) {
+    if (axis === 'x') {
+      return { p: bodyFrame.x - bodyFrame.x0, v: bodyFrame.vx, a: bodyFrame.ax };
+    }
+    if (axis === 'y') {
+      return { p: bodyFrame.y, v: bodyFrame.vy, a: bodyFrame.ay };
+    }
+    // 's' along motion / slope
+    const speedSign = (bodyFrame.vx * Math.cos(bodyFrame.angle) + bodyFrame.vy * Math.sin(bodyFrame.angle));
+    const accelSign = (bodyFrame.ax * Math.cos(bodyFrame.angle) + bodyFrame.ay * Math.sin(bodyFrame.angle));
+    return { p: bodyFrame.s, v: speedSign, a: accelSign };
+  }
+
+  function drawAllCharts() {
+    const targetId = state.graphTargetId || state.selectedId;
+    const axis = state.graphAxis;
+    const isLight = state.theme === 'light';
+
+    const times = [];
+    const xs = [], vs = [], as = [];
+
+    for (const f of state.history) {
+      const bf = f.bodies.find(b => b.id === targetId);
+      if (bf) {
+        const m = getBodyAxisMetrics(bf, axis);
+        times.push(f.t);
+        xs.push(m.p);
+        vs.push(m.v);
+        as.push(m.a);
+      }
+    }
+
+    const curIdx = state.scrubIndex !== null ? state.scrubIndex : times.length - 1;
+
+    drawSingleChart(chartXT, times, xs, curIdx, '#38bdf8', 'm', false, state.showSlope, vs, isLight);
+    drawSingleChart(chartVT, times, vs, curIdx, '#fbbf24', 'm/s', state.showArea, state.showSlope, as, isLight);
+    drawSingleChart(chartAT, times, as, curIdx, '#fb7185', 'm/s²', false, false, null, isLight);
+    // Update numeric / symbolic readouts
+    const symDash = isDashboardSymbolic();
+    if (times.length > 0 && curIdx >= 0 && curIdx < times.length) {
+      document.getElementById('valCurX').textContent = symDash ? 'x(t)' : `${xs[curIdx].toFixed(2)} m`;
+      document.getElementById('valCurV').textContent = symDash ? 'v(t)' : `${vs[curIdx].toFixed(2)} m/s`;
+      document.getElementById('valCurA').textContent = symDash ? 'a(t)' : `${as[curIdx].toFixed(2)} m/s²`;
+      document.getElementById('scrubReadout').textContent = symDash ? 't' : `t = ${times[curIdx].toFixed(2)}s`;
+    } else {
+      document.getElementById('valCurX').textContent = symDash ? 'x(t)' : '0.00 m';
+      document.getElementById('valCurV').textContent = symDash ? 'v(t)' : '0.00 m/s';
+      document.getElementById('valCurA').textContent = symDash ? 'a(t)' : '0.00 m/s²';
+      document.getElementById('scrubReadout').textContent = '';
+    }
+  }
+
+  function drawSingleChart(canvas, times, values, curIdx, color, unit, fillArea, showSlope, derivValues, isLight) {
+    const c = canvas.getContext('2d');
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w <= 0 || h <= 0) return;
+
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = isLight ? '#f8fafc' : '#10181c';
+    c.fillRect(0, 0, w, h);
+
+    const padL = 34, padR = 10, padT = 10, padB = 18;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const maxT = Math.max(3.0, times.length ? times[times.length - 1] : 3.0);
+    let minV = -1, maxV = 1;
+    if (values.length > 0) {
+      minV = Math.min(0, ...values);
+      maxV = Math.max(0, ...values);
+      const span = Math.max(2.0, maxV - minV);
+      minV -= span * 0.14;
+      maxV += span * 0.14;
+    }
+
+    const toX = t => padL + (t / maxT) * plotW;
+    const toY = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+    // Zero baseline
+    const y0 = V.clamp(toY(0), padT, padT + plotH);
+    c.strokeStyle = isLight ? 'rgba(15,23,42,0.18)' : 'rgba(226,232,240,0.18)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(padL, y0); c.lineTo(padL + plotW, y0);
+    c.moveTo(padL, padT); c.lineTo(padL, padT + plotH);
+    c.stroke();
+
+    // Y-axis max/min labels
+    const symDash = isDashboardSymbolic();
+    c.fillStyle = isLight ? '#64748b' : '#94a3b8';
+    c.font = '9px JetBrains Mono, monospace';
+    c.textAlign = 'right';
+    if (!symDash) {
+      c.fillText(maxV.toFixed(1), padL - 4, padT + 7);
+      c.fillText(minV.toFixed(1), padL - 4, padT + plotH);
+    }
+    c.fillText('0', padL - 4, y0 + 3);
+
+    // X-axis time label
+    c.textAlign = 'right';
+    c.fillText(symDash ? 't' : `${maxT.toFixed(1)}s`, padL + plotW, h - 4);
+
+    if (values.length < 2) return;
+
+    // Highlight Signed Area under v-t curve (Displacement Δx)
+    if (fillArea && curIdx >= 1) {
+      c.save();
+      c.beginPath();
+      c.moveTo(toX(times[0]), y0);
+      let areaSum = 0;
+      for (let i = 0; i <= curIdx; i++) {
+        c.lineTo(toX(times[i]), toY(values[i]));
+        if (i > 0) {
+          areaSum += 0.5 * (values[i] + values[i - 1]) * (times[i] - times[i - 1]);
+        }
+      }
+      c.lineTo(toX(times[curIdx]), y0);
+      c.closePath();
+      c.fillStyle = 'rgba(251, 191, 36, 0.22)';
+      c.fill();
+
+      c.fillStyle = isLight ? '#b45309' : '#fde047';
+      c.font = 'bold 10px JetBrains Mono, monospace';
+      c.textAlign = 'left';
+      c.fillText(symDash ? '面積 = Δx' : `面積 Δx = ${areaSum.toFixed(2)}m`, padL + 6, padT + 11);
+      c.restore();
+    }
+
+    // Main Curve
+    c.strokeStyle = color;
+    c.lineWidth = 2.2;
+    c.beginPath();
+    for (let i = 0; i < values.length; i++) {
+      const x = toX(times[i]);
+      const y = toY(values[i]);
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.stroke();
+
+    // Tangent Slope Line at curIdx
+    if (showSlope && derivValues && curIdx >= 0 && curIdx < values.length) {
+      const tC = times[curIdx];
+      const vC = values[curIdx];
+      const slope = derivValues[curIdx];
+      const dtSeg = maxT * 0.14;
+      const x1 = toX(tC - dtSeg), y1 = toY(vC - slope * dtSeg);
+      const x2 = toX(tC + dtSeg), y2 = toY(vC + slope * dtSeg);
+
+      c.save();
+      c.strokeStyle = '#34d399';
+      c.lineWidth = 1.6;
+      c.setLineDash([4, 3]);
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+      c.restore();
+    }
+
+    // Interactive Playhead Line & Point
+    if (curIdx >= 0 && curIdx < times.length) {
+      const px = toX(times[curIdx]);
+      const py = toY(values[curIdx]);
+
+      c.strokeStyle = isLight ? 'rgba(2,132,199,0.5)' : 'rgba(255,255,255,0.45)';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(px, padT);
+      c.lineTo(px, padT + plotH);
+      c.stroke();
+
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = color;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(px, py, 4, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+  }
+
+  // ==================== LIVE ENERGY & FBD HUD UPDATES ====================
+  function updateFormulaCard() {
+    const card = document.getElementById('formulaCard');
+    if (!isCanvasSymbolic() || !state.showFormulaCard) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    const condEl = document.getElementById('formulaConditionText');
+    const eqEl = document.getElementById('formulaEquationsText');
+    const p = state.currentPreset;
+
+    let cond = '牛頓第二定律系統：ΣF = ma';
+    let eqs = ['ΣFₓ = maₓ ,  ΣFᵧ = maᵧ'];
+
+    if (p === 'atwood' && state.bodies.length >= 2) {
+      const [b1, b2] = state.bodies;
+      const s1 = b1.symbol || 'm₁', s2 = b2.symbol || 'm₂';
+      if (Math.abs(b2.mass - b1.mass) < 1e-3) cond = `目前條件：${s1} = ${s2}（靜力平衡，a = 0）`;
+      else if (b2.mass > b1.mass) cond = `目前條件：${s2} > ${s1}（${s2} 向下加速）`;
+      else cond = `目前條件：${s1} > ${s2}（${s1} 向下加速）`;
+      eqs = [
+        `a = (${s2} − ${s1}) / (${s1} + ${s2}) · g`,
+        `T = 2${s1}${s2} / (${s1} + ${s2}) · g`
+      ];
+    } else if (p === 'movable_pulley' && state.bodies.length >= 3) {
+      const [mp, load, counter] = state.bodies;
+      const sm = counter.symbol || 'm', sM = load.symbol || 'M', sp = mp.symbol || 'mₚ';
+      const totalL = load.mass + mp.mass;
+      if (Math.abs(2 * counter.mass - totalL) < 1e-3) cond = `目前條件：2${sm} = ${sM} + ${sp}（省力 2 倍平衡）`;
+      else if (2 * counter.mass > totalL) cond = `目前條件：2${sm} > ${sM} + ${sp}（重物向上拉起）`;
+      else cond = `目前條件：2${sm} < ${sM} + ${sp}（重物向下墜落）`;
+      eqs = [
+        `a(${sM}) = (2${sm} − ${sM} − ${sp}) / (${sM} + ${sp} + 4${sm}) · g`,
+        `a(${sm}) = 2 · a(${sM})  （位移與加速度 2 倍關係）`
+      ];
+    } else if (p === 'incline_force' && state.bodies.length >= 1) {
+      const b = state.bodies[0];
+      const sm = b.symbol || 'm';
+      const surf = state.surfaces.find(s => s.isWedge);
+      const rad = surf ? Math.abs(Math.atan2(surf.y2 - surf.y1, surf.x2 - surf.x1)) : 37 * Math.PI / 180;
+      const mu = surf ? Math.min(b.mu, surf.mu) : b.mu;
+      const fExt = state.forces.find(f => f.targetId === b.id);
+      const fPar = fExt ? fExt.fx * Math.cos(rad) + fExt.fy * Math.sin(rad) : 0;
+      const mgSin = b.mass * state.g * Math.sin(rad);
+      const maxFric = mu * b.mass * state.g * Math.cos(rad);
+      if (fPar > mgSin + maxFric) cond = `目前條件：F > ${sm}g sinθ + μ${sm}g cosθ（沿斜面向上加速）`;
+      else if (fPar + maxFric < mgSin) cond = `目前條件：${sm}g sinθ > F + f_max（沿斜面向下加速）`;
+      else cond = `目前條件：|F − ${sm}g sinθ| ≤ μ${sm}g cosθ（靜摩擦平衡）`;
+      eqs = [
+        `N = ${sm}g cosθ ,  f ≤ μN`,
+        `a = (F − ${sm}g sinθ − f) / ${sm}`
+      ];
+    } else if (p === 'incline_pulley' && state.bodies.length >= 2) {
+      const [b1, b2] = state.bodies;
+      const s1 = b1.symbol || 'm₁', s2 = b2.symbol || 'm₂';
+      const surf = state.surfaces.find(s => s.isWedge);
+      const rad = surf ? Math.abs(Math.atan2(surf.y2 - surf.y1, surf.x2 - surf.x1)) : 30 * Math.PI / 180;
+      const diff = b2.mass - b1.mass * Math.sin(rad);
+      if (Math.abs(diff) < 1e-3) cond = `目前條件：${s2} = ${s1} sinθ（系統平衡）`;
+      else if (diff > 0) cond = `目前條件：${s2} > ${s1} sinθ（${s1} 沿斜面向上拉升）`;
+      else cond = `目前條件：${s1} sinθ > ${s2}（${s1} 沿斜面向下滑落）`;
+      eqs = [
+        `a = (${s2} − ${s1} sinθ) / (${s1} + ${s2}) · g  (光滑)`,
+        `T = ${s1}${s2}(1 + sinθ) / (${s1} + ${s2}) · g`
+      ];
+    } else if (p === 'spring_shm' && state.bodies.length >= 1) {
+      const sm = state.bodies[0].symbol || 'm';
+      cond = `光滑水平面（μ = 0），力學能守恆`;
+      eqs = [
+        `Fₛ = −kx ,  a = −(k/${sm})x`,
+        `ω = √(k/${sm}) ,  T = 2π√(${sm}/k)`
+      ];
+    } else if (p === 'conveyor' && state.bodies.length >= 1) {
+      const sm = state.bodies[0].symbol || 'm';
+      cond = `初始 v(${sm}) = 0 < v₀（動摩擦力推動加速至共速）`;
+      eqs = [
+        `共速前：fₖ = μ${sm}g ,  a = μg`,
+        `共速後：v = v₀ ,  f = 0 ,  a = 0`
+      ];
+    } else if (p === 'lever' && state.bodies.length >= 2) {
+      const [b1, b2] = state.bodies;
+      const s1 = b1.symbol || 'm₁', s2 = b2.symbol || 'm₂';
+      const lev = state.levers[0];
+      const t1 = lev ? b1.mass * Math.abs(b1.x - lev.x) : b1.mass;
+      const t2 = lev ? b2.mass * Math.abs(b2.x - lev.x) : b2.mass;
+      if (Math.abs(t1 - t2) < 0.05) cond = `目前條件：${s1}r₁ = ${s2}r₂（力矩平衡）`;
+      else if (t1 > t2) cond = `目前條件：${s1}r₁ > ${s2}r₂（向左側傾斜）`;
+      else cond = `目前條件：${s2}r₂ > ${s1}r₁（向右側傾斜）`;
+      eqs = [
+        `Στ = ${s1}gr₁ − ${s2}gr₂ = Iα`,
+        `平衡條件：${s1}r₁ = ${s2}r₂`
+      ];
+    } else if (p === 'pendulum' && state.bodies.length >= 1) {
+      const sm = state.bodies[0].symbol || 'm';
+      cond = `剛性輕桿單擺（忽略阻力，力學能守恆）`;
+      eqs = [
+        `切向：aₜ = −g sinθ`,
+        `法向：T − ${sm}g cosθ = ${sm}v² / L`
+      ];
+    } else if (state.bodies.length >= 2) {
+      const [b1, b2] = state.bodies;
+      const cmp = b1.mass > b2.mass ? '>' : (b1.mass < b2.mass ? '<' : '=');
+      cond = `目前質量關係：${b1.symbol} ${cmp} ${b2.symbol}`;
+    }
+
+    condEl.textContent = cond;
+    eqEl.innerHTML = eqs.map(line => `<div>${line}</div>`).join('');
+  }
+
+  function updateUIStats() {
+    const symDash = isDashboardSymbolic();
+    document.getElementById('clockDisplay').textContent = symDash ? 't' : `t = ${state.time.toFixed(2)}s`;
+
+    const badge = document.getElementById('modeBadge');
+    if (state.playing) {
+      badge.textContent = '模擬運行中';
+      badge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-bold text-[11px]';
+    } else if (state.time > 0) {
+      badge.textContent = '已暫停 (可拖曳圖表)';
+      badge.className = 'px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-400 font-bold text-[11px]';
+    } else {
+      badge.textContent = '設定模式 (靜止)';
+      badge.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-400 font-bold text-[11px]';
+    }
+
+    // Compute System Energies
+    let ek = 0, ug = 0, us = 0;
+    state.bodies.forEach(b => {
+      ek += 0.5 * b.mass * (b.vx * b.vx + b.vy * b.vy);
+      ug += b.mass * state.g * Math.max(0, b.y);
+    });
+    state.levers.forEach(l => {
+      ek += 0.5 * l.inertia * l.omega * l.omega;
+    });
+    state.springs.forEach(sp => {
+      const dist = V.dist(getEndpointPos(sp.a), getEndpointPos(sp.b));
+      const ext = dist - sp.restLength;
+      us += 0.5 * sp.k * ext * ext;
+    });
+    const heat = state.heatEnergy;
+    const total = ek + ug + us + heat;
+    if (total > state.maxEnergySeen) state.maxEnergySeen = total;
+    const scale = Math.max(10, state.maxEnergySeen);
+
+    document.getElementById('totalEnergyVal').textContent = symDash ? 'E = Ek+Ug+Us+Q' : `E = ${total.toFixed(1)} J`;
+    document.getElementById('valEk').textContent = symDash ? 'Ek' : ek.toFixed(1);
+    document.getElementById('valUg').textContent = symDash ? 'Ug' : ug.toFixed(1);
+    document.getElementById('valUs').textContent = symDash ? 'Us' : us.toFixed(1);
+    document.getElementById('valHeat').textContent = symDash ? 'Q' : heat.toFixed(1);
+
+    document.getElementById('barEk').style.width = `${Math.min(100, (ek / scale) * 100)}%`;
+    document.getElementById('barUg').style.width = `${Math.min(100, (ug / scale) * 100)}%`;
+    document.getElementById('barUs').style.width = `${Math.min(100, (us / scale) * 100)}%`;
+    document.getElementById('barHeat').style.width = `${Math.min(100, (heat / scale) * 100)}%`;
+
+    // Live FBD Force Readout for selected / graphed body
+    const b = getBody(state.graphTargetId || state.selectedId);
+    const fbdEl = document.getElementById('liveForceReadout');
+    const nameEl = document.getElementById('fbdBodyName');
+    if (b) {
+      nameEl.textContent = symDash ? (b.symbol || 'm') : b.name;
+      const mg = V.len(b.fbd.gravity);
+      const N = V.len(b.fbd.normal);
+      const f = V.len(b.fbd.friction);
+      const T = V.len(b.fbd.tension);
+      const Fs = V.len(b.fbd.spring);
+      const Fext = V.len(b.fbd.applied);
+      const Fnet = V.len(b.fbd.net);
+      if (symDash) {
+        const ms = b.symbol || 'm';
+        fbdEl.innerHTML = `
+          <div class="text-slate-300">重力: <b>${mg > 0.05 ? `${ms}g` : '0'}</b></div>
+          <div class="text-sky-400">正向力: <b>${N > 0.1 ? 'N' : '0'}</b></div>
+          <div class="text-emerald-400">摩擦力: <b>${f > 0.1 ? 'f' : '0'}</b></div>
+          <div class="text-yellow-300">張力/桿: <b>${T > 0.1 ? 'T' : '0'}</b></div>
+          <div class="text-purple-400">彈力: <b>${Fs > 0.1 ? 'Fₛ' : '0'}</b></div>
+          <div class="text-rose-400">外力: <b>${Fext > 0.1 ? 'F' : '0'}</b></div>
+          <div class="col-span-2 pt-1 border-t border-slate-500/20 text-amber-300">
+            牛頓第二定律：<b>ΣF = ${ms}·a</b>（切至「混合/數值」看精確讀數）
+          </div>
+        `;
+      } else {
+        fbdEl.innerHTML = `
+          <div class="text-slate-300">重力 mg: <b>${mg.toFixed(1)}</b></div>
+          <div class="text-sky-400">正向力 N: <b>${N.toFixed(1)}</b></div>
+          <div class="text-emerald-400">摩擦力 f: <b>${f.toFixed(1)}</b></div>
+          <div class="text-yellow-300">張力/桿 T: <b>${T.toFixed(1)}</b></div>
+          <div class="text-purple-400">彈力 Fs: <b>${Fs.toFixed(1)}</b></div>
+          <div class="text-rose-400">外力 F: <b>${Fext.toFixed(1)}</b></div>
+          <div class="col-span-2 pt-1 border-t border-slate-500/20 text-amber-300">
+            合力 ΣF = <b>${Fnet.toFixed(2)} N</b> &nbsp;|&nbsp; |a| = <b>${Math.hypot(b.ax, b.ay).toFixed(2)} m/s²</b>
+          </div>
+        `;
+      }
+    } else {
+      nameEl.textContent = '--';
+      fbdEl.innerHTML = `<div class="col-span-2 opacity-60">請在黑板上點選任一動態物體</div>`;
+    }
+    updateFormulaCard();
+  }
+
+  // ==================== INSPECTOR UI ====================
+  function refreshGraphTargetOptions() {
+    const sel = document.getElementById('graphTargetSelect');
+    sel.innerHTML = '';
+    if (!state.bodies.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '(無動態物體)';
+      sel.appendChild(opt);
+      return;
+    }
+    state.bodies.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = b.name;
+      sel.appendChild(opt);
+    });
+    if (!state.graphTargetId || !getBody(state.graphTargetId)) {
+      state.graphTargetId = state.bodies[0].id;
+    }
+    sel.value = state.graphTargetId;
+  }
+
+  function refreshInspector() {
+    const container = document.getElementById('inspectorContent');
+    const id = state.selectedId;
+    if (!id) {
+      container.innerHTML = `
+        <div class="surface-bg border rounded-xl p-4 text-center opacity-70 text-xs">
+          點選黑板上的任一物件以調整質量、摩擦係數、初速、彈性係數、定力大小等參數。
+        </div>`;
+      return;
+    }
+
+    const body = getBody(id);
+    const surf = state.surfaces.find(s => s.id === id);
+    const spring = state.springs.find(s => s.id === id);
+    const lever = getLever(id);
+    const force = state.forces.find(f => f.id === id);
+    const pulley = getPulley(id);
+    const rope = state.ropes.find(r => r.id === id);
+    const rod = state.rods.find(r => r.id === id);
+
+    const editable = !state.playing && state.time === 0;
+    const warnBanner = !editable
+      ? `<div class="p-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px]">
+          提示：目前處於模擬中／已運行狀態，修改參數後建議點「還原」重新開始對照實驗。
+         </div>` : '';
+
+    if (body) {
+      const speed = Math.hypot(body.vx, body.vy);
+      const vAngle = Math.round(Math.atan2(body.vy, body.vx) * 180 / Math.PI);
+      const attachedForces = state.forces.filter(f => f.targetId === body.id);
+      const isMovPulley = body.shape === 'pulley';
+
+      container.innerHTML = `
+        ${warnBanner}
+        <div class="surface-bg border rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <input id="inpName" value="${body.name}" class="bg-transparent font-bold text-sm border-b border-slate-500/40 focus:border-sky-400 focus:outline-none w-36" />
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] opacity-65">代號</span>
+              <input id="inpSymbol" value="${body.symbol || 'm'}" title="符號模式顯示的物理代號（例如 m₁, M, m）" class="panel-bg border rounded-md px-1.5 py-0.5 text-xs mono text-sky-400 font-bold w-12 text-center focus:outline-none focus:border-sky-400" />
+              <button id="btnDeleteSelected" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 text-xs">刪除</button>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>${isMovPulley ? '動滑輪質量 m (kg，設0.1近似輕滑輪)' : '質量 m (kg，亦可雙指縮放)'}</span><span class="mono font-bold text-sky-400" id="lblMass">${body.mass} kg</span></div>
+            <input id="inpMass" type="range" min="${isMovPulley ? '0.1' : '0.5'}" max="${isMovPulley ? '10' : '20'}" step="${isMovPulley ? '0.1' : '0.5'}" value="${body.mass}" class="w-full" />
+          </div>
+
+          ${isMovPulley ? `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>滑輪半徑 r (m)</span><span class="mono font-bold text-amber-400" id="lblPRad">${body.r.toFixed(2)} m</span></div>
+            <input id="inpPRad" type="range" min="0.25" max="0.80" step="0.05" value="${body.r.toFixed(2)}" class="w-full" />
+          </div>` : ''}
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>摩擦係數 μ</span><span class="mono font-bold text-emerald-400" id="lblMu">${body.mu}</span></div>
+            <input id="inpMu" type="range" min="0" max="1.0" step="0.05" value="${body.mu}" class="w-full" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>恢復係數 e (碰撞彈性)</span><span class="mono font-bold text-amber-400" id="lblRest">${body.restitution}</span></div>
+            <input id="inpRest" type="range" min="0" max="1" step="0.05" value="${body.restitution}" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-500/20">
+            <div>
+              <label class="text-[11px] opacity-75">初速大小 v₀ (m/s)</label>
+              <input id="inpSpeed" type="number" step="0.5" value="${speed.toFixed(1)}" class="w-full panel-bg border rounded-lg px-2 py-1 text-xs mono mt-0.5" />
+            </div>
+            <div>
+              <label class="text-[11px] opacity-75">初速仰角 (°)</label>
+              <input id="inpVAngle" type="number" step="5" value="${vAngle}" class="w-full panel-bg border rounded-lg px-2 py-1 text-xs mono mt-0.5" />
+            </div>
+          </div>
+
+          <div class="pt-1 border-t border-slate-500/20 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-rose-400">附加定力箭頭 (${attachedForces.length})</span>
+              <button id="btnAddForceQuick" class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] hover:bg-rose-500/30">+ 新增定力</button>
+            </div>
+            ${attachedForces.map(f => {
+              const fm = Math.hypot(f.fx, f.fy).toFixed(1);
+              const fa = Math.round(Math.atan2(f.fy, f.fx) * 180 / Math.PI);
+              return `
+                <div class="panel-bg border rounded-lg p-2 flex items-center justify-between text-[11px]">
+                  <span class="mono text-rose-300">F = ${fm}N @ ${fa}°</span>
+                  <div class="flex gap-1">
+                    <button data-edit-force="${f.id}" class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">編輯</button>
+                    <button data-del-force="${f.id}" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">刪</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      const commit = () => { if (!state.playing && state.time === 0) saveInitialSnapshot(); updateFormulaCard(); };
+      document.getElementById('inpName').oninput = e => { body.name = e.target.value; refreshGraphTargetOptions(); commit(); };
+      document.getElementById('inpSymbol').oninput = e => { body.symbol = e.target.value.trim() || 'm'; updateUIStats(); commit(); };
+      document.getElementById('inpMass').oninput = e => {
+        applyBodyMassAndVisualSize(body, parseFloat(e.target.value), true);
+        document.getElementById('lblMass').textContent = `${body.mass} kg`;
+        commit();
+      };
+      if (isMovPulley) {
+        document.getElementById('inpPRad').oninput = e => {
+          body.r = parseFloat(e.target.value);
+          document.getElementById('lblPRad').textContent = `${body.r.toFixed(2)} m`;
+          commit();
+        };
+      }
+      document.getElementById('inpMu').oninput = e => {
+        body.mu = parseFloat(e.target.value);
+        document.getElementById('lblMu').textContent = body.mu;
+        commit();
+      };
+      document.getElementById('inpRest').oninput = e => {
+        body.restitution = parseFloat(e.target.value);
+        document.getElementById('lblRest').textContent = body.restitution;
+        commit();
+      };
+      const updateVel = () => {
+        const spd = parseFloat(document.getElementById('inpSpeed').value) || 0;
+        const deg = parseFloat(document.getElementById('inpVAngle').value) || 0;
+        const rad = deg * Math.PI / 180;
+        body.vx = spd * Math.cos(rad);
+        body.vy = spd * Math.sin(rad);
+        commit();
+      };
+      document.getElementById('inpSpeed').onchange = updateVel;
+      document.getElementById('inpVAngle').onchange = updateVel;
+      document.getElementById('btnAddForceQuick').onclick = () => {
+        const nf = createForce({ targetId: body.id, fx: 15, fy: 0 });
+        state.forces.push(nf);
+        state.selectedId = nf.id;
+        commit();
+        refreshInspector();
+      };
+      container.querySelectorAll('[data-edit-force]').forEach(btn => {
+        btn.onclick = () => { state.selectedId = btn.dataset.editForce; refreshInspector(); };
+      });
+      container.querySelectorAll('[data-del-force]').forEach(btn => {
+        btn.onclick = () => {
+          state.forces = state.forces.filter(f => f.id !== btn.dataset.delForce);
+          commit();
+          refreshInspector();
+        };
+      });
+      document.getElementById('btnDeleteSelected').onclick = () => deleteEntity(body.id);
+
+    } else if (surf) {
+      const ang = Math.round(Math.atan2(surf.y2 - surf.y1, surf.x2 - surf.x1) * 180 / Math.PI);
+      container.innerHTML = `
+        ${warnBanner}
+        <div class="surface-bg border rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">${surf.name} (${ang}°)</span>
+            <button id="btnDeleteSelected" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs">刪除</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>表面摩擦係數 μ</span><span class="mono font-bold text-emerald-400" id="lblSurfMu">${surf.mu}</span></div>
+            <input id="inpSurfMu" type="range" min="0" max="1" step="0.05" value="${surf.mu}" class="w-full" />
+          </div>
+          ${surf.isConveyor ? `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>傳送帶速度 v (m/s)</span><span class="mono font-bold text-sky-400" id="lblBeltV">${surf.beltSpeed} m/s</span></div>
+            <input id="inpBeltV" type="range" min="-8" max="8" step="0.5" value="${surf.beltSpeed}" class="w-full" />
+          </div>` : ''}
+          <label class="flex items-center gap-2 text-xs cursor-pointer">
+            <input id="chkWedge" type="checkbox" ${surf.isWedge ? 'checked' : ''} class="accent-sky-400" />
+            <span>繪製斜面實心底座 (顯示角度)</span>
+          </label>
+        </div>
+      `;
+      const commit = () => { if (!state.playing && state.time === 0) saveInitialSnapshot(); };
+      document.getElementById('inpSurfMu').oninput = e => {
+        surf.mu = parseFloat(e.target.value);
+        document.getElementById('lblSurfMu').textContent = surf.mu;
+        commit();
+      };
+      if (surf.isConveyor) {
+        document.getElementById('inpBeltV').oninput = e => {
+          surf.beltSpeed = parseFloat(e.target.value);
+          document.getElementById('lblBeltV').textContent = `${surf.beltSpeed} m/s`;
+          commit();
+        };
+      }
+      document.getElementById('chkWedge').onchange = e => { surf.isWedge = e.target.checked; commit(); };
+      document.getElementById('btnDeleteSelected').onclick = () => deleteEntity(surf.id);
+
+    } else if (spring) {
+      container.innerHTML = `
+        ${warnBanner}
+        <div class="surface-bg border rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-purple-400">${spring.name}</span>
+            <button id="btnDeleteSelected" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs">刪除</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>彈性係數 k (N/m)</span><span class="mono font-bold text-purple-400" id="lblK">${spring.k} N/m</span></div>
+            <input id="inpK" type="range" min="2" max="100" step="2" value="${spring.k}" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>自然原長 L₀ (m)</span><span class="mono font-bold text-sky-400" id="lblL0">${spring.restLength.toFixed(2)} m</span></div>
+            <input id="inpL0" type="range" min="0.5" max="8" step="0.1" value="${spring.restLength.toFixed(2)}" class="w-full" />
+          </div>
+        </div>
+      `;
+      const commit = () => { if (!state.playing && state.time === 0) saveInitialSnapshot(); };
+      document.getElementById('inpK').oninput = e => {
+        spring.k = parseFloat(e.target.value);
+        document.getElementById('lblK').textContent = `${spring.k} N/m`;
+        commit();
+      };
+      document.getElementById('inpL0').oninput = e => {
+        spring.restLength = parseFloat(e.target.value);
+        document.getElementById('lblL0').textContent = `${spring.restLength.toFixed(2)} m`;
+        commit();
+      };
+      document.getElementById('btnDeleteSelected').onclick = () => deleteEntity(spring.id);
+
+    } else if (force) {
+      const mag = Math.hypot(force.fx, force.fy);
+      const deg = Math.round(Math.atan2(force.fy, force.fx) * 180 / Math.PI);
+      container.innerHTML = `
+        ${warnBanner}
+        <div class="surface-bg border rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm text-rose-400">${force.name}</span>
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] opacity-65">代號</span>
+              <input id="inpFSymbol" value="${force.symbol || 'F'}" class="panel-bg border rounded-md px-1.5 py-0.5 text-xs mono text-rose-400 font-bold w-12 text-center focus:outline-none" />
+              <button id="btnDeleteSelected" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs">刪除</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>定力大小 F (N)</span><span class="mono font-bold text-rose-400" id="lblFMag">${mag.toFixed(1)} N</span></div>
+            <input id="inpFMag" type="range" min="1" max="80" step="1" value="${mag.toFixed(1)}" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>施力角度 θ (°)</span><span class="mono font-bold text-sky-400" id="lblFAng">${deg}°</span></div>
+            <input id="inpFAng" type="range" min="-180" max="180" step="1" value="${deg}" class="w-full" />
+          </div>
+        </div>
+      `;
+      const updateF = () => {
+        const m = parseFloat(document.getElementById('inpFMag').value);
+        const a = parseFloat(document.getElementById('inpFAng').value);
+        document.getElementById('lblFMag').textContent = `${m.toFixed(1)} N`;
+        document.getElementById('lblFAng').textContent = `${a}°`;
+        const rad = a * Math.PI / 180;
+        force.fx = m * Math.cos(rad);
+        force.fy = m * Math.sin(rad);
+        if (!state.playing && state.time === 0) saveInitialSnapshot();
+        updateFormulaCard();
+      };
+      document.getElementById('inpFSymbol').oninput = e => {
+        force.symbol = e.target.value.trim() || 'F';
+        if (!state.playing && state.time === 0) saveInitialSnapshot();
+      };
+      document.getElementById('inpFMag').oninput = updateF;
+      document.getElementById('inpFAng').oninput = updateF;
+      document.getElementById('btnDeleteSelected').onclick = () => deleteEntity(force.id);
+
+    } else if (lever) {
+      container.innerHTML = `
+        ${warnBanner}
+        <div class="surface-bg border rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-amber-400">${lever.name}</span>
+            <button id="btnDeleteSelected" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs">刪除</button>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>左臂長 (m)</span><span class="mono" id="lblLL">${lever.halfLenLeft} m</span></div>
+            <input id="inpLL" type="range" min="1" max="5" step="0.2" value="${lever.halfLenLeft}" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>右臂長 (m)</span><span class="mono" id="lblLR">${lever.halfLenRight} m</span></div>
+            <input id="inpLR" type="range" min="1" max="5" step="0.2" value="${lever.halfLenRight}" class="w-full" />
+          </div>
+        </div>
+      `;
+      const commit = () => { if (!state.playing && state.time === 0) saveInitialSnapshot(); };
+      document.getElementById('inpLL').oninput = e => {
+        lever.halfLenLeft = parseFloat(e.target.value);
+        document.getElementById('lblLL').textContent = `${lever.halfLenLeft} m`;
+        commit();
+      };
+      document.getElementById('inpLR').oninput = e => {
+        lever.halfLenRight = parseFloat(e.target.value);
+        document.getElementById('lblLR').textContent = `${lever.halfLenRight} m`;
+        commit();
+      };
+      document.getElementById('btnDeleteSelected').onclick = () => deleteEntity(lever.id);
+
+    } else if (pulley || rope || rod) {
+      const obj = pulley || rope || rod;
+      container.innerHTML = `
+        <div class="surface-bg border rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">${obj.name}</span>
+            <button id="btnDeleteSelected" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs">刪除</button>
+          </div>
+          ${pulley ? `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span>定滑輪半徑 r (m)</span><span class="mono font-bold text-sky-400" id="lblFixRad">${pulley.r.toFixed(2)} m</span></div>
+            <input id="inpFixRad" type="range" min="0.25" max="0.80" step="0.05" value="${pulley.r.toFixed(2)}" class="w-full" />
+          </div>` : ''}
+          <div class="text-xs opacity-75">可在設定模式下拖曳移動位置或刪除重建。</div>
+        </div>
+      `;
+      if (pulley) {
+        document.getElementById('inpFixRad').oninput = e => {
+          pulley.r = parseFloat(e.target.value);
+          document.getElementById('lblFixRad').textContent = `${pulley.r.toFixed(2)} m`;
+          if (!state.playing && state.time === 0) saveInitialSnapshot();
+        };
+      }
+      document.getElementById('btnDeleteSelected').onclick = () => deleteEntity(obj.id);
+    }
+  }
+
+  function deleteEntity(id) {
+    state.bodies = state.bodies.filter(b => b.id !== id);
+    state.surfaces = state.surfaces.filter(s => s.id !== id);
+    state.pulleys = state.pulleys.filter(p => p.id !== id);
+    state.levers = state.levers.filter(l => l.id !== id);
+    state.forces = state.forces.filter(f => f.id !== id && f.targetId !== id);
+    state.springs = state.springs.filter(sp => sp.id !== id && sp.a.id !== id && sp.b.id !== id);
+    state.rods = state.rods.filter(r => r.id !== id && r.a.id !== id && r.b.id !== id);
+    state.ropes = state.ropes.filter(r => r.id !== id && !r.nodes.some(n => n.id === id));
+
+    if (state.selectedId === id) state.selectedId = null;
+    if (state.graphTargetId === id) state.graphTargetId = state.bodies[0]?.id || null;
+
+    if (!state.playing && state.time === 0) saveInitialSnapshot();
+    refreshGraphTargetOptions();
+    refreshInspector();
+    showToast('已刪除選取物件');
+  }
+
+  // ==================== HIT TESTING & POINTER INTERACTION ====================
+  function hitTestBody(wx, wy) {
+    for (let i = state.bodies.length - 1; i >= 0; i--) {
+      const b = state.bodies[i];
+      if (b.shape === 'ball' || b.shape === 'pulley') {
+        if (Math.hypot(wx - b.x, wy - b.y) <= b.r + 0.14) return b;
+      } else {
+        const dx = wx - b.x, dy = wy - b.y;
+        const c = Math.cos(-b.angle), s = Math.sin(-b.angle);
+        const lx = dx * c - dy * s;
+        const ly = dx * s + dy * c;
+        if (Math.abs(lx) <= b.w * 0.5 + 0.12 && Math.abs(ly) <= b.h * 0.5 + 0.12) return b;
+      }
+    }
+    return null;
+  }
+
+  function hitTestPulley(wx, wy) {
+    for (let i = state.pulleys.length - 1; i >= 0; i--) {
+      const p = state.pulleys[i];
+      if (Math.hypot(wx - p.x, wy - p.y) <= p.r + 0.18) return p;
+    }
+    return null;
+  }
+
+  function hitTestLever(wx, wy) {
+    for (let i = state.levers.length - 1; i >= 0; i--) {
+      const l = state.levers[i];
+      const dx = wx - l.x, dy = wy - l.y;
+      const c = Math.cos(-l.angle), s = Math.sin(-l.angle);
+      const lx = dx * c - dy * s;
+      const ly = dx * s + dy * c;
+      if (lx >= -l.halfLenLeft - 0.1 && lx <= l.halfLenRight + 0.1 && Math.abs(ly) <= 0.35) return l;
+    }
+    return null;
+  }
+
+  function distPointToSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-6) return Math.hypot(px - x1, py - y1);
+    const t = V.clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function hitTestAny(wx, wy) {
+    const b = hitTestBody(wx, wy);
+    if (b) return { type: 'body', obj: b };
+
+    const p = hitTestPulley(wx, wy);
+    if (p) return { type: 'pulley', obj: p };
+
+    const l = hitTestLever(wx, wy);
+    if (l) return { type: 'lever', obj: l };
+
+    for (const sp of state.springs) {
+      const pa = getEndpointPos(sp.a), pb = getEndpointPos(sp.b);
+      if (distPointToSeg(wx, wy, pa.x, pa.y, pb.x, pb.y) < 0.25) return { type: 'spring', obj: sp };
+    }
+    for (const r of state.ropes) {
+      const path = computeRopePath(r);
+      for (let i = 0; i < path.points.length - 1; i++) {
+        if (distPointToSeg(wx, wy, path.points[i].x, path.points[i].y, path.points[i+1].x, path.points[i+1].y) < 0.22) {
+          return { type: 'rope', obj: r };
+        }
+      }
+    }
+    for (const rod of state.rods) {
+      const pa = getEndpointPos(rod.a), pb = getEndpointPos(rod.b);
+      if (distPointToSeg(wx, wy, pa.x, pa.y, pb.x, pb.y) < 0.22) return { type: 'rod', obj: rod };
+    }
+    for (let i = state.surfaces.length - 1; i >= 0; i--) {
+      const s = state.surfaces[i];
+      if (distPointToSeg(wx, wy, s.x1, s.y1, s.x2, s.y2) < 0.26) return { type: 'surface', obj: s };
+    }
+    return null;
+  }
+
+  function setTool(tool) {
+    state.tool = tool;
+    state.ropeBuilder = null;
+    document.getElementById('ropeActionBar').classList.add('hidden');
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tool === tool);
+    });
+    document.getElementById('chalkBar').classList.toggle('hidden', tool !== 'chalk');
+
+    const hints = {
+      select: '拖曳物件移動位置；選取物體後可用「雙指縮放」或「Shift+滾輪」直接調整質量',
+      block: '點擊黑板空白處放置木塊（放置後將自動切回移動模式，可直接拖曳或雙指調質量）',
+      ball: '點擊黑板空白處放置球體（放置後將自動切回移動模式）',
+      incline: '按住並拖曳繪製斜面或軌道（自動吸附 30° / 37° / 45° / 53° / 60°）',
+      conveyor: '按住並拖曳繪製水平傳送帶',
+      pulley: '點擊黑板任意位置放置定滑輪（固定軸心）',
+      movable_pulley: '點擊黑板放置動滑輪（放置後將自動切回移動模式，並可用輕繩繞過它達成省力）',
+      rope: '依序點擊：起點（釘點/物體）→（可繞過定滑輪或動滑輪）→ 終點物體完成輕繩連接',
+      rod: '從物體或固定點按住拖曳至另一物體，建立剛性輕桿（適合單擺）',
+      spring: '從固定點或物體按住拖曳至另一物體，建立理想彈簧',
+      lever: '點擊黑板放置槓桿與支點',
+      force: '在任一物體上按住並向外拖曳，建立定力箭頭 F',
+      velocity: '在任一物體上按住並向外拖曳，設定初速度向量 v₀',
+      chalk: '直接在畫面上書寫粉筆批註與輔助線（不影響物理模擬）',
+      pan: '拖曳畫布移動視角，滾輪可縮放'
+    };
+    document.getElementById('toolHintText').textContent = hints[tool] || '';
+    simCanvas.style.cursor = tool === 'pan' ? 'grab' : (tool === 'select' ? 'default' : 'crosshair');
+  }
+
+  // Active Multi-Touch Pointer Tracking (for Two-Finger Pinch Mass Scaling & Pinch Zoom)
+  const activePointers = new Map();
+
+  // Pointer Events on Main Canvas
+  simCanvas.addEventListener('pointerdown', e => {
+    simCanvas.setPointerCapture(e.pointerId);
+    const rect = simCanvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const wPos = screenToWorld(sx, sy);
+
+    activePointers.set(e.pointerId, { sx, sy });
+
+    // Detect Two-Finger Pinch Gesture (Scale Selected/Touched Body Mass, or Camera Zoom)
+    if (activePointers.size === 2 && state.tool !== 'chalk') {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.max(20, Math.hypot(pts[1].sx - pts[0].sx, pts[1].sy - pts[0].sy));
+      const p0W = screenToWorld(pts[0].sx, pts[0].sy);
+      const p1W = screenToWorld(pts[1].sx, pts[1].sy);
+      const midW = screenToWorld((pts[0].sx + pts[1].sx) * 0.5, (pts[0].sy + pts[1].sy) * 0.5);
+
+      const targetBody = hitTestBody(midW.x, midW.y)
+        || hitTestBody(p0W.x, p0W.y)
+        || hitTestBody(p1W.x, p1W.y)
+        || getBody(state.selectedId);
+
+      // Abort any ongoing single-finger drag before entering pinch mode
+      state.drag = null;
+
+      if (targetBody) {
+        if (state.playing) {
+          state.playing = false;
+          updatePlayButtonUI();
+        }
+        state.selectedId = targetBody.id;
+        state.graphTargetId = targetBody.id;
+        state.pinch = {
+          kind: 'mass',
+          body: targetBody,
+          startDist: dist,
+          startMass: targetBody.mass
+        };
+      } else {
+        state.pinch = {
+          kind: 'zoom',
+          startDist: dist,
+          startPpm: state.cam.ppm
+        };
+      }
+      return;
+    }
+
+    // Middle click or Pan tool -> camera pan
+    if (e.button === 1 || state.tool === 'pan') {
+      state.drag = { kind: 'pan', startSX: sx, startSY: sy, camX: state.cam.x, camY: state.cam.y };
+      return;
+    }
+
+    // Chalk tool works anytime (even while paused mid-simulation!)
+    if (state.tool === 'chalk') {
+      const stroke = { color: state.chalkColor, pts: [{ x: wPos.x, y: wPos.y }] };
+      state.chalkStrokes.push(stroke);
+      state.drag = { kind: 'chalk', stroke };
+      return;
+    }
+
+    // If playing, pause first or allow select
+    if (state.tool === 'select') {
+      const hit = hitTestAny(wPos.x, wPos.y);
+      if (hit) {
+        state.selectedId = hit.obj.id;
+        if (hit.type === 'body') {
+          state.graphTargetId = hit.obj.id;
+          document.getElementById('graphTargetSelect').value = hit.obj.id;
+          drawAllCharts();
+        }
+        refreshInspector();
+        updateUIStats();
+
+        // Allow dragging positions when paused
+        if (!state.playing && (hit.type === 'body' || hit.type === 'pulley' || hit.type === 'lever')) {
+          state.drag = {
+            kind: 'move',
+            obj: hit.obj,
+            offsetX: hit.obj.x - wPos.x,
+            offsetY: hit.obj.y - wPos.y
+          };
+        }
+      } else {
+        state.selectedId = null;
+        refreshInspector();
+        // Dragging empty background in select mode pans camera smoothly
+        state.drag = { kind: 'pan', startSX: sx, startSY: sy, camX: state.cam.x, camY: state.cam.y };
+      }
+      return;
+    }
+
+    // Ensure paused before placing/editing physics components
+    if (state.playing) {
+      state.playing = false;
+      updatePlayButtonUI();
+    }
+
+    if (state.tool === 'block' || state.tool === 'ball') {
+      const palette = ['#38bdf8', '#fbbf24', '#f472b6', '#34d399', '#a78bfa'];
+      const color = palette[state.bodies.length % palette.length];
+      const b = createBody({
+        shape: state.tool,
+        x: wPos.x,
+        y: Math.max(0.5, wPos.y),
+        mass: 2.0,
+        color
+      });
+      // Auto-align to nearest incline if placed close to it
+      for (const s of state.surfaces) {
+        const c = detectBodySurfaceContact(b, s, true);
+        if (c && b.shape === 'block') {
+          b.angle = c.surfAngle;
+          break;
+        }
+      }
+      state.bodies.push(b);
+      state.selectedId = b.id;
+      state.graphTargetId = b.id;
+      saveInitialSnapshot();
+      refreshGraphTargetOptions();
+      refreshInspector();
+      setTool('select');
+      showToast(`已放置 ${b.name}（已切回移動模式，可拖曳或雙指縮放調整質量）`);
+      return;
+    }
+
+    if (state.tool === 'pulley') {
+      const p = createPulley({ x: wPos.x, y: wPos.y });
+      state.pulleys.push(p);
+      state.selectedId = p.id;
+      saveInitialSnapshot();
+      refreshInspector();
+      setTool('select');
+      showToast(`已放置 ${p.name}（已切回移動模式）`);
+      return;
+    }
+
+    if (state.tool === 'movable_pulley') {
+      const mp = createBody({
+        shape: 'pulley',
+        x: wPos.x,
+        y: Math.max(0.6, wPos.y),
+        mass: 1.0,
+        r: 0.45
+      });
+      state.bodies.push(mp);
+      state.selectedId = mp.id;
+      state.graphTargetId = mp.id;
+      saveInitialSnapshot();
+      refreshGraphTargetOptions();
+      refreshInspector();
+      setTool('select');
+      showToast(`已放置 ${mp.name}（已切回移動模式，可雙指縮放質量或用輕繩連接）`);
+      return;
+    }
+
+    if (state.tool === 'lever') {
+      const l = createLever({ x: wPos.x, y: Math.max(1.2, wPos.y) });
+      state.levers.push(l);
+      state.selectedId = l.id;
+      saveInitialSnapshot();
+      refreshInspector();
+      setTool('select');
+      showToast(`已放置 ${l.name}（已切回移動模式）`);
+      return;
+    }
+
+    if (state.tool === 'incline' || state.tool === 'conveyor') {
+      state.drag = {
+        kind: state.tool, preview: true,
+        x1: wPos.x, y1: Math.max(0, wPos.y),
+        x2: wPos.x, y2: Math.max(0, wPos.y),
+        snapped: false
+      };
+      return;
+    }
+
+    if (state.tool === 'spring' || state.tool === 'rod') {
+      const hitB = hitTestBody(wPos.x, wPos.y);
+      const startEp = hitB ? { type: 'body', id: hitB.id } : { type: 'anchor', x: wPos.x, y: wPos.y };
+      const p1 = getEndpointPos(startEp);
+      state.drag = {
+        kind: state.tool, preview: true,
+        startEp, x1: p1.x, y1: p1.y, x2: p1.x, y2: p1.y
+      };
+      return;
+    }
+
+    if (state.tool === 'force' || state.tool === 'velocity') {
+      const hitB = hitTestBody(wPos.x, wPos.y);
+      if (!hitB) {
+        showToast('請直接在物體上按住並向外拖曳箭頭');
+        return;
+      }
+      state.drag = {
+        kind: state.tool, preview: true,
+        body: hitB,
+        x1: hitB.x, y1: hitB.y, x2: hitB.x, y2: hitB.y,
+        angleDeg: 0
+      };
+      return;
+    }
+
+    if (state.tool === 'rope') {
+      const hitB = hitTestBody(wPos.x, wPos.y);
+      const hitP = hitTestPulley(wPos.x, wPos.y);
+      const finishBtn = document.getElementById('btnFinishRope');
+
+      if (!state.ropeBuilder) {
+        const firstNode = hitB ? { type: 'body', id: hitB.id }
+          : (hitP ? { type: 'pulley', id: hitP.id } : { type: 'anchor', x: wPos.x, y: wPos.y });
+        state.ropeBuilder = { nodes: [firstNode] };
+        document.getElementById('ropeActionBar').classList.remove('hidden');
+        finishBtn.classList.add('hidden');
+        document.getElementById('ropeStatusText').textContent = '已選起點，請點選滑輪（定/動滑輪皆可）或終點物體';
+      } else {
+        if (hitP) {
+          state.ropeBuilder.nodes.push({ type: 'pulley', id: hitP.id });
+          finishBtn.classList.add('hidden');
+          document.getElementById('ropeStatusText').textContent = `已繞過 ${hitP.name}，請繼續點選下一個滑輪或終點物體`;
+        } else if (hitB && hitB.shape === 'pulley') {
+          // Clicking a movable pulley mid-chain wraps around it, while offering option to terminate on its axle
+          state.ropeBuilder.nodes.push({ type: 'body', id: hitB.id });
+          finishBtn.classList.remove('hidden');
+          document.getElementById('ropeStatusText').textContent = `已繞過 ${hitB.name}，可繼續點選下一個滑輪/物體，或點「結束於軸心」`;
+        } else {
+          const endNode = hitB ? { type: 'body', id: hitB.id } : { type: 'anchor', x: wPos.x, y: wPos.y };
+          state.ropeBuilder.nodes.push(endNode);
+          const rope = createRope({ nodes: state.ropeBuilder.nodes });
+          state.ropes.push(rope);
+          state.selectedId = rope.id;
+          state.ropeBuilder = null;
+          document.getElementById('ropeActionBar').classList.add('hidden');
+          finishBtn.classList.add('hidden');
+          saveInitialSnapshot();
+          refreshInspector();
+          setTool('select');
+          showToast('輕繩連接完成（已切回移動模式）');
+        }
+      }
+    }
+  });
+
+  simCanvas.addEventListener('pointermove', e => {
+    const rect = simCanvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const wPos = screenToWorld(sx, sy);
+    state.hoverWorld = wPos;
+
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { sx, sy });
+    }
+
+    // Handle active Two-Finger Pinch Gesture
+    if (state.pinch && activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.max(12, Math.hypot(pts[1].sx - pts[0].sx, pts[1].sy - pts[0].sy));
+      const ratio = dist / state.pinch.startDist;
+
+      if (state.pinch.kind === 'mass' && state.pinch.body) {
+        const b = state.pinch.body;
+        const targetMass = state.pinch.startMass * Math.pow(ratio, 1.5);
+        applyBodyMassAndVisualSize(b, targetMass, true);
+        if (state.time === 0) {
+          computeStaticPreviewFBD();
+        }
+        updateUIStats();
+        const lblMass = document.getElementById('lblMass');
+        const inpMass = document.getElementById('inpMass');
+        if (lblMass && inpMass && state.selectedId === b.id) {
+          lblMass.textContent = `${b.mass} kg`;
+          inpMass.value = b.mass;
+        }
+      } else if (state.pinch.kind === 'zoom') {
+        state.cam.ppm = V.clamp(state.pinch.startPpm * ratio, 28, 180);
+        document.getElementById('btnZoomReset').textContent = `${Math.round((state.cam.ppm / 76) * 100)}%`;
+      }
+      return;
+    }
+
+    if (!state.drag) return;
+    const d = state.drag;
+
+    if (d.kind === 'pan') {
+      state.cam.x = d.camX - (sx - d.startSX) / state.cam.ppm;
+      state.cam.y = d.camY + (sy - d.startSY) / state.cam.ppm;
+      return;
+    }
+
+    if (d.kind === 'chalk') {
+      const pts = d.stroke.pts;
+      const last = pts[pts.length - 1];
+      if (Math.hypot(wPos.x - last.x, wPos.y - last.y) > 0.04) {
+        pts.push({ x: wPos.x, y: wPos.y });
+      }
+      return;
+    }
+
+    if (d.kind === 'move') {
+      d.obj.x = wPos.x + d.offsetX;
+      d.obj.y = Math.max(0.25, wPos.y + d.offsetY);
+      // Auto-align block angle to nearby incline while dragging
+      if (d.obj.shape === 'block') {
+        let aligned = false;
+        for (const s of state.surfaces) {
+          const c = detectBodySurfaceContact(d.obj, s, true);
+          if (c) {
+            d.obj.angle = c.surfAngle;
+            aligned = true;
+            break;
+          }
+        }
+        if (!aligned) d.obj.angle = 0;
+      }
+      if (state.time === 0) {
+        state.ropes.forEach(r => { r.length = computeRopePath(r).totalLength; });
+        computeStaticPreviewFBD();
+        updateUIStats();
+      }
+      return;
+    }
+
+    if (d.kind === 'incline' || d.kind === 'conveyor') {
+      const rawDx = wPos.x - d.x1;
+      const rawDy = d.kind === 'conveyor' ? 0 : (Math.max(0, wPos.y) - d.y1);
+      const snapped = snapAngle(rawDx, rawDy, e.shiftKey || d.kind === 'conveyor');
+      d.x2 = d.x1 + snapped.dx;
+      d.y2 = Math.max(0, d.y1 + snapped.dy);
+      d.angleDeg = snapped.angleDeg;
+      d.snapped = snapped.snapped;
+      return;
+    }
+
+    if (d.kind === 'spring' || d.kind === 'rod') {
+      const hitB = hitTestBody(wPos.x, wPos.y);
+      d.x2 = hitB ? hitB.x : wPos.x;
+      d.y2 = hitB ? hitB.y : wPos.y;
+      return;
+    }
+
+    if (d.kind === 'force' || d.kind === 'velocity') {
+      const snapped = snapAngle(wPos.x - d.x1, wPos.y - d.y1, e.shiftKey);
+      d.x2 = d.x1 + snapped.dx;
+      d.y2 = d.y1 + snapped.dy;
+      d.angleDeg = snapped.angleDeg;
+      return;
+    }
+  });
+
+  function handlePointerEnd(e) {
+    activePointers.delete(e.pointerId);
+
+    // Finish active two-finger pinch gesture
+    if (state.pinch && activePointers.size < 2) {
+      const finishedPinch = state.pinch;
+      state.pinch = null;
+      if (finishedPinch.kind === 'mass' && finishedPinch.body) {
+        if (!state.playing && state.time === 0) saveInitialSnapshot();
+        refreshInspector();
+        updateFormulaCard();
+        showToast(`已調整 ${finishedPinch.body.name} 質量為 ${finishedPinch.body.mass} kg`);
+      }
+      return;
+    }
+
+    if (!state.drag) return;
+    const d = state.drag;
+    state.drag = null;
+
+    if (d.kind === 'move') {
+      if (state.time === 0) saveInitialSnapshot();
+      refreshInspector();
+      return;
+    }
+
+    if (d.kind === 'incline' || d.kind === 'conveyor') {
+      const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
+      if (len > 0.6) {
+        const isConv = d.kind === 'conveyor';
+        const s = createSurface({
+          x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2,
+          isConveyor: isConv,
+          beltSpeed: isConv ? 3.5 : 0,
+          isWedge: !isConv && Math.abs(d.y2 - d.y1) > 0.3,
+          mu: 0.25
+        });
+        state.surfaces.push(s);
+        state.selectedId = s.id;
+        saveInitialSnapshot();
+        refreshInspector();
+        setTool('select');
+        showToast(isConv ? '已建立傳送帶（已切回移動模式）' : `已繪製斜面 (${Math.round(Math.abs(d.angleDeg))}°，已切回移動模式)`);
+      }
+      return;
+    }
+
+    if (d.kind === 'spring' || d.kind === 'rod') {
+      const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
+      if (len > 0.4) {
+        const hitB = hitTestBody(d.x2, d.y2);
+        const endEp = hitB ? { type: 'body', id: hitB.id } : { type: 'anchor', x: d.x2, y: d.y2 };
+        if (d.kind === 'spring') {
+          const sp = createSpring({ a: d.startEp, b: endEp, k: 20 });
+          state.springs.push(sp);
+          state.selectedId = sp.id;
+          showToast('已連接理想彈簧（已切回移動模式）');
+        } else {
+          const rod = createRod({ a: d.startEp, b: endEp });
+          state.rods.push(rod);
+          state.selectedId = rod.id;
+          showToast('已連接剛性輕桿（已切回移動模式）');
+        }
+        saveInitialSnapshot();
+        refreshInspector();
+        setTool('select');
+      }
+      return;
+    }
+
+    if (d.kind === 'force') {
+      const fx = (d.x2 - d.x1) * 8;
+      const fy = (d.y2 - d.y1) * 8;
+      if (Math.hypot(fx, fy) > 1.0) {
+        const f = createForce({ targetId: d.body.id, fx, fy });
+        state.forces.push(f);
+        state.selectedId = f.id;
+        saveInitialSnapshot();
+        refreshInspector();
+        setTool('select');
+        showToast(`已附加定力 F = ${Math.hypot(fx, fy).toFixed(1)} N（已切回移動模式）`);
+      }
+      return;
+    }
+
+    if (d.kind === 'velocity') {
+      const vx = (d.x2 - d.x1) * 2.5;
+      const vy = (d.y2 - d.y1) * 2.5;
+      d.body.vx = vx;
+      d.body.vy = vy;
+      state.selectedId = d.body.id;
+      saveInitialSnapshot();
+      refreshInspector();
+      setTool('select');
+      showToast(`已設定初速 v₀ = ${Math.hypot(vx, vy).toFixed(1)} m/s（已切回移動模式）`);
+    }
+  }
+
+  simCanvas.addEventListener('pointerup', handlePointerEnd);
+  simCanvas.addEventListener('pointercancel', handlePointerEnd);
+
+  // Mouse Wheel Zoom (or Shift + Wheel to quickly scale selected body's mass on desktop!)
+  simCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.shiftKey) {
+      const b = getBody(state.selectedId);
+      if (b) {
+        const step = b.shape === 'pulley' ? 0.1 : 0.5;
+        const delta = e.deltaY < 0 ? step : -step;
+        applyBodyMassAndVisualSize(b, b.mass + delta, true);
+        if (!state.playing && state.time === 0) saveInitialSnapshot();
+        refreshInspector();
+        updateUIStats();
+        showToast(`${b.name} 質量：${b.mass} kg`, 1200);
+        return;
+      }
+    }
+    const factor = e.deltaY < 0 ? 1.1 : 0.91;
+    state.cam.ppm = V.clamp(state.cam.ppm * factor, 28, 180);
+    document.getElementById('btnZoomReset').textContent = `${Math.round((state.cam.ppm / 76) * 100)}%`;
+  }, { passive: false });
+
+  // ==================== TWO-WAY INTERACTIVE GRAPH SCRUBBING ====================
+  function bindChartScrubbing(canvas) {
+    let scrubbing = false;
+    const scrubAt = clientX => {
+      if (state.history.length < 2) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const padL = 34, padR = 10;
+      const ratio = V.clamp((x - padL) / (rect.width - padL - padR), 0, 1);
+      const maxT = Math.max(3.0, state.history[state.history.length - 1].t);
+      const targetT = ratio * maxT;
+
+      // Find nearest history index
+      let bestIdx = 0;
+      let bestDiff = Infinity;
+      for (let i = 0; i < state.history.length; i++) {
+        const diff = Math.abs(state.history[i].t - targetT);
+        if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+      }
+      state.playing = false;
+      updatePlayButtonUI();
+      applyHistoryFrame(bestIdx);
+    };
+
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      scrubbing = true;
+      scrubAt(e.clientX);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (scrubbing) scrubAt(e.clientX);
+    });
+    canvas.addEventListener('pointerup', () => { scrubbing = false; });
+  }
+  [chartXT, chartVT, chartAT].forEach(bindChartScrubbing);
+
+  // ==================== BUTTON & CONTROL BINDINGS ====================
+  function updatePlayButtonUI() {
+    const btn = document.getElementById('btnPlayPause');
+    const iPlay = document.getElementById('iconPlay');
+    const iPause = document.getElementById('iconPause');
+    const txt = document.getElementById('txtPlayPause');
+
+    if (state.playing) {
+      btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+      btn.classList.add('bg-amber-400', 'hover:bg-amber-300');
+      iPlay.classList.add('hidden');
+      iPause.classList.remove('hidden');
+      txt.textContent = '暫停';
+    } else {
+      btn.classList.remove('bg-amber-400', 'hover:bg-amber-300');
+      btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+      iPlay.classList.remove('hidden');
+      iPause.classList.add('hidden');
+      txt.textContent = '播放';
+    }
+    updateUIStats();
+  }
+
+  function togglePlay() {
+    if (!state.playing) {
+      // If user scrubbed backward and clicks Play, truncate future history from scrubIndex
+      if (state.scrubIndex !== null && state.scrubIndex < state.history.length - 1) {
+        state.history = state.history.slice(0, state.scrubIndex + 1);
+      }
+      state.scrubIndex = null;
+      state.playing = true;
+    } else {
+      state.playing = false;
+    }
+    updatePlayButtonUI();
+  }
+
+  document.getElementById('btnPlayPause').onclick = togglePlay;
+  document.getElementById('btnReset').onclick = resetToInitial;
+  document.getElementById('btnStep').onclick = () => {
+    state.playing = false;
+    updatePlayButtonUI();
+    state.scrubIndex = null;
+    stepPhysics(0.02);
+    updateUIStats();
+    drawAllCharts();
+  };
+
+  document.getElementById('presetSelect').onchange = e => {
+    loadPreset(e.target.value);
+    showToast(`已載入模板：${e.target.options[e.target.selectedIndex].text}`);
+  };
+
+  document.getElementById('timeScaleSelect').onchange = e => {
+    state.timeScale = parseFloat(e.target.value);
+  };
+  document.getElementById('autoPauseSelect').onchange = e => {
+    state.autoPause = e.target.value;
+  };
+
+  // Visual toggles
+  document.getElementById('btnDisplayMode').onclick = e => {
+    const order = ['numeric', 'symbolic', 'hybrid'];
+    const labels = { numeric: '數值模式', symbolic: '符號模式', hybrid: '混合模式' };
+    const hints = {
+      numeric: '數值模式：畫布與圖表皆顯示精確物理數值',
+      symbolic: '符號模式：畫布與公式卡以標準代號呈現（m, θ, μ, T, N, f）',
+      hybrid: '混合模式：主黑板保持純符號清爽視覺，右側儀表與圖表保留精確數據'
+    };
+    const nextIdx = (order.indexOf(state.displayMode) + 1) % order.length;
+    state.displayMode = order[nextIdx];
+    if (isCanvasSymbolic()) state.showFormulaCard = true;
+    e.currentTarget.textContent = labels[state.displayMode];
+    e.currentTarget.classList.toggle('active', state.displayMode !== 'numeric');
+    updateUIStats();
+    drawAllCharts();
+    showToast(hints[state.displayMode], 2600);
+  };
+
+  document.getElementById('btnHideFormulaCard').onclick = () => {
+    state.showFormulaCard = false;
+    updateFormulaCard();
+  };
+
+  document.getElementById('togFBD').onclick = e => {
+    state.showFBD = !state.showFBD;
+    e.currentTarget.classList.toggle('active', state.showFBD);
+  };
+  document.getElementById('togDecomp').onclick = e => {
+    state.showDecomp = !state.showDecomp;
+    e.currentTarget.classList.toggle('active', state.showDecomp);
+  };
+  document.getElementById('togStrobe').onclick = e => {
+    state.showStrobe = !state.showStrobe;
+    e.currentTarget.classList.toggle('active', state.showStrobe);
+  };
+  document.getElementById('togEnergy').onclick = e => {
+    state.showEnergy = !state.showEnergy;
+    e.currentTarget.classList.toggle('active', state.showEnergy);
+    document.getElementById('energyHud').classList.toggle('hidden', !state.showEnergy);
+  };
+
+  // Gravity cycle (10 -> 9.8 -> 0)
+  document.getElementById('btnGravity').onclick = e => {
+    state.g = state.g === 10 ? 9.8 : (state.g === 9.8 ? 0 : 10);
+    e.currentTarget.textContent = `g=${state.g}`;
+    if (!state.playing && state.time === 0) saveInitialSnapshot();
+    showToast(`重力加速度已切換為 g = ${state.g} m/s²`);
+  };
+
+  // Theme Toggle (Blackboard / Whiteboard)
+  document.getElementById('btnTheme').onclick = () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.body.classList.toggle('theme-light', state.theme === 'light');
+    document.getElementById('iconSun').classList.toggle('hidden', state.theme === 'light');
+    document.getElementById('iconMoon').classList.toggle('hidden', state.theme === 'dark');
+    drawAllCharts();
+  };
+
+  // Right Panel Collapse
+  document.getElementById('btnTogglePanel').onclick = () => {
+    const p = document.getElementById('rightPanel');
+    p.classList.toggle('hidden');
+    setTimeout(resizeCanvas, 50);
+  };
+
+  // Right Panel Tabs
+  const tabGraphs = document.getElementById('tabGraphs');
+  const tabInspector = document.getElementById('tabInspector');
+  const panelGraphs = document.getElementById('panelGraphs');
+  const panelInspector = document.getElementById('panelInspector');
+
+  function activateTab(tab) {
+    const isG = tab === 'graphs';
+    panelGraphs.classList.toggle('hidden', !isG);
+    panelInspector.classList.toggle('hidden', isG);
+    tabGraphs.className = `flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition ${isG ? 'border-sky-400 text-sky-400' : 'border-transparent opacity-65 hover:opacity-100'}`;
+    tabInspector.className = `flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition ${!isG ? 'border-sky-400 text-sky-400' : 'border-transparent opacity-65 hover:opacity-100'}`;
+    if (isG) setTimeout(() => { resizeCanvas(); drawAllCharts(); }, 30);
+  }
+  tabGraphs.onclick = () => activateTab('graphs');
+  tabInspector.onclick = () => activateTab('inspector');
+
+  // Graph controls
+  document.getElementById('graphTargetSelect').onchange = e => {
+    state.graphTargetId = e.target.value;
+    updateUIStats();
+    drawAllCharts();
+  };
+  document.getElementById('graphAxisSelect').onchange = e => {
+    state.graphAxis = e.target.value;
+    drawAllCharts();
+  };
+  document.getElementById('chkShowArea').onchange = e => { state.showArea = e.target.checked; drawAllCharts(); };
+  document.getElementById('chkShowSlope').onchange = e => { state.showSlope = e.target.checked; drawAllCharts(); };
+
+  // Tool Palette
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.onclick = () => setTool(btn.dataset.tool);
+  });
+
+  // Chalk Controls
+  document.querySelectorAll('.chalk-color').forEach(btn => {
+    btn.onclick = () => {
+      state.chalkColor = btn.dataset.chalk;
+      document.querySelectorAll('.chalk-color').forEach(b => b.classList.remove('ring-2', 'ring-sky-400'));
+      btn.classList.add('ring-2', 'ring-sky-400');
+    };
+  });
+  document.getElementById('btnUndoChalk').onclick = () => state.chalkStrokes.pop();
+  document.getElementById('btnClearChalk').onclick = () => { state.chalkStrokes = []; showToast('已清除所有粉筆板書'); };
+  document.getElementById('btnFinishRope').onclick = () => {
+    if (state.ropeBuilder && state.ropeBuilder.nodes.length >= 2) {
+      const rope = createRope({ nodes: state.ropeBuilder.nodes });
+      state.ropes.push(rope);
+      state.selectedId = rope.id;
+      state.ropeBuilder = null;
+      document.getElementById('ropeActionBar').classList.add('hidden');
+      document.getElementById('btnFinishRope').classList.add('hidden');
+      saveInitialSnapshot();
+      refreshInspector();
+      setTool('select');
+      showToast('輕繩已連接至動滑輪軸心（已切回移動模式）');
+    }
+  };
+  document.getElementById('btnCancelRope').onclick = () => {
+    state.ropeBuilder = null;
+    document.getElementById('ropeActionBar').classList.add('hidden');
+    document.getElementById('btnFinishRope').classList.add('hidden');
+  };
+
+  // Zoom & Follow Camera
+  document.getElementById('btnZoomIn').onclick = () => {
+    state.cam.ppm = V.clamp(state.cam.ppm * 1.15, 28, 180);
+    document.getElementById('btnZoomReset').textContent = `${Math.round((state.cam.ppm / 76) * 100)}%`;
+  };
+  document.getElementById('btnZoomOut').onclick = () => {
+    state.cam.ppm = V.clamp(state.cam.ppm * 0.87, 28, 180);
+    document.getElementById('btnZoomReset').textContent = `${Math.round((state.cam.ppm / 76) * 100)}%`;
+  };
+  document.getElementById('btnZoomReset').onclick = () => {
+    state.cam = { x: 0, y: 2.8, ppm: 76 };
+    document.getElementById('btnZoomReset').textContent = '100%';
+  };
+  document.getElementById('btnFollowCam').onclick = e => {
+    state.followCam = !state.followCam;
+    e.currentTarget.textContent = state.followCam ? '跟隨: 開' : '跟隨: 關';
+    e.currentTarget.classList.toggle('text-sky-400', state.followCam);
+  };
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') { resetToInitial(); }
+    else if (e.key === 'v' || e.key === 'V') { setTool('select'); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedId) {
+      deleteEntity(state.selectedId);
+    }
+  });
+
+  // ==================== MAIN ANIMATION LOOP ====================
+  let lastTimestamp = 0;
+  let frameCounter = 0;
+
+  function mainLoop(timestamp) {
+    try {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = Math.min(0.04, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (state.playing) {
+        const simDt = (1 / 60) * state.timeScale;
+        stepPhysics(simDt);
+        frameCounter++;
+        if (frameCounter % 2 === 0) {
+          updateUIStats();
+          drawAllCharts();
+        }
+      }
+
+      renderSimulation();
+    } catch (err) {
+      console.error('Simulation loop error:', err);
+      state.playing = false;
+      updatePlayButtonUI();
+    }
+    requestAnimationFrame(mainLoop);
+  }
+
+  // ==================== INITIALIZATION ====================
+  window.addEventListener('resize', resizeCanvas);
+  window.onload = function() {
+    try {
+      resizeCanvas();
+      loadPreset('incline_force');
+      setTool('select');
+      requestAnimationFrame(mainLoop);
+    } catch (err) {
+      console.error('Initialization error:', err);
+    }
+  };
+})();
+</script>
+</body>
+</html>

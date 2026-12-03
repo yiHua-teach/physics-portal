@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原子模型進化史｜互動式科學實驗室</title>
+    <meta name="description" content="互動探索原子結構演進時間軸（道耳頓、湯姆森、拉塞福、波耳至量子電子雲）與總表比較、隨堂測驗。">
+    <meta name="portal-badge" content="NEW">
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts (Inter 與 Noto Sans TC) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#060913',
+              900: '#0b1120',
+              800: '#131c31',
+              700: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-space-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- 背景微光裝飾層 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div id="bgGlow1" class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl transition-colors duration-700"></div>
+    <div id="bgGlow2" class="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl transition-colors duration-700"></div>
+  </div>
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-space-950/80 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 標題與 Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <!-- 原子 SVG 圖示 -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(150 12 12)"></ellipse>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">原子模型進化史</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">從實心微粒到量子電子雲的微觀探索之旅</p>
+        </div>
+      </div>
+
+      <!-- 功能按鈕群組 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openCompareBtn" type="button" class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>總表比較</span>
+        </button>
+        <button id="openQuizBtn" type="button" class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span>隨堂測驗</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex flex-col gap-5">
+
+    <!-- 互動時間軸導覽列 -->
+    <section aria-label="歷史時間軸" class="bg-space-900/80 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-xl">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">歷史演進時間軸（點擊或使用鍵盤 ← → 切換）</span>
+        <span id="stepIndicator" class="text-xs font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded-full">1 / 7</span>
+      </div>
+      <!-- 時間軸節點容器 -->
+      <div id="timelineContainer" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5">
+        <!-- 由 JavaScript 動態渲染 7 個模型按鈕 -->
+      </div>
+    </section>
+
+    <!-- 核心工作區：左側互動畫布 + 右側理論解析 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- 左側：互動模擬實驗室畫布 (7 欄) -->
+      <div class="lg:col-span-7 flex flex-col bg-space-900/90 border border-slate-800/90 rounded-2xl overflow-hidden shadow-2xl">
+        <!-- 畫布頂部狀態欄 -->
+        <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-space-800/40">
+          <div class="flex items-center gap-2">
+            <span id="labStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h2 id="labTitle" class="text-sm sm:text-base font-bold text-white">互動實驗室</h2>
+          </div>
+          <span id="labHint" class="text-xs text-slate-300 bg-slate-800/90 px-3 py-1 rounded-full border border-slate-700/80">
+            載入中...
+          </span>
+        </div>
+
+        <!-- 響應式畫布容器 -->
+        <div id="canvasWrapper" class="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] bg-gradient-to-b from-space-950 via-space-900 to-space-950 select-none touch-none overflow-hidden">
+          <canvas id="atomCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+          <!-- 畫布內浮動提示訊息（取代 alert） -->
+          <div id="canvasToast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-cyan-500/40 text-xs sm:text-sm text-cyan-200 font-medium shadow-lg opacity-0 transition-opacity duration-300 whitespace-nowrap">
+            提示訊息
+          </div>
+
+          <!-- 畫布左下角即時遙測數據 -->
+          <div id="telemetryBox" class="pointer-events-none absolute bottom-3 left-3 bg-space-950/80 backdrop-blur-md border border-slate-700/70 rounded-xl px-3 py-2 text-xs text-slate-300 font-mono space-y-0.5 max-w-[85%]">
+          </div>
+        </div>
+
+        <!-- 模型專屬互動控制列 -->
+        <div class="p-3 sm:p-4 bg-space-800/50 border-t border-slate-800/80">
+          <div id="controlsContainer" class="flex flex-wrap items-center justify-between gap-2.5">
+            <!-- 由 JavaScript 根據當前模型動態產生控制按鈕與滑桿 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：科學史與模型深度解析卡片 (5 欄) -->
+      <article class="lg:col-span-5 flex flex-col bg-space-900/90 border border-slate-800/90 rounded-2xl p-5 sm:p-6 shadow-2xl justify-between gap-5">
+        <div class="space-y-4">
+          <!-- 年代與科學家標頭 -->
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span id="infoYear" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">1803 年</span>
+                <span id="infoNickname" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">實心球模型</span>
+              </div>
+              <h2 id="infoTitle" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">道爾頓原子說</h2>
+              <p id="infoScientist" class="text-sm text-slate-400 mt-0.5">約翰・道爾頓 (John Dalton)</p>
+            </div>
+          </div>
+
+          <!-- 簡介摘要 -->
+          <p id="infoSummary" class="text-sm text-slate-300 leading-relaxed bg-space-800/50 p-3.5 rounded-xl border border-slate-800"></p>
+
+          <!-- 關鍵實驗 / 理論基礎 -->
+          <div class="space-y-1.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              關鍵實驗與證據
+            </h3>
+            <p id="infoExperiment" class="text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <!-- 核心觀點列表 -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              核心觀點
+            </h3>
+            <ul id="infoPoints" class="space-y-1.5 text-sm text-slate-300"></ul>
+          </div>
+
+          <!-- 歷史侷限與演化推力 -->
+          <div class="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3.5 space-y-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              模型的侷限與下一步突破
+            </h3>
+            <p id="infoLimitation" class="text-xs sm:text-sm text-amber-100/80 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 底部上下階段切換按鈕 -->
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+          <button id="prevModelBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>上一個模型</span>
+          </button>
+          <button id="nextModelBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-white transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>下一個模型</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+    原子模型進化史互動式教學網頁 ・ 支援桌面滑鼠與行動裝置觸控操作
+  </footer>
+
+  <!-- 彈窗 1：七大原子模型總表比較 -->
+  <div id="compareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-space-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          七大原子模型演進比較總表
+        </h3>
+        <button id="closeCompareBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="關閉視窗">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-auto">
+        <table class="w-full text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="border-b border-slate-700 text-xs uppercase tracking-wider text-cyan-400 bg-space-800/60">
+              <th class="py-3 px-3 rounded-tl-lg">年代 / 科學家</th>
+              <th class="py-3 px-3">模型名稱</th>
+              <th class="py-3 px-3">關鍵發現</th>
+              <th class="py-3 px-3">原子結構特徵</th>
+              <th class="py-3 px-3 rounded-tr-lg">歷史突破</th>
+            </tr>
+          </thead>
+          <tbody id="compareTableBody" class="divide-y divide-slate-800 text-sm text-slate-300">
+            <!-- 由 JavaScript 填入 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：隨堂測驗互動小挑戰 -->
+  <div id="quizModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-space-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          原子模型隨堂測驗
+        </h3>
+        <button id="closeQuizBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="關閉測驗">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="quizBody" class="p-5 overflow-y-auto space-y-4">
+        <!-- 由 JavaScript 動態渲染題目或結果 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 主應用程式邏輯 -->
+  <script>
+    /**
+     * =========================================================================
+     * 原子模型進化史互動式網頁 - 主程式架構
+     * 包含：
+     * 1. 五大原子模型完整科學史資料 (MODELS_DATA)
+     * 2. 隨堂測驗題庫 (QUIZ_QUESTIONS)
+     * 3. 響應式高解析度 Canvas 渲染器與五大模型專屬物理/量子模擬引擎
+     * 4. 滑鼠與觸控互動處理、UI 狀態管理與彈窗控制
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. 科學史資料庫
+    // -------------------------------------------------------------------------
+    const MODELS_DATA = [
+      {
+        id: 'dalton',
+        year: '1803',
+        shortName: '道爾頓',
+        title: '道爾頓實心球模型',
+        nickname: '撞球模型 (Billiard Ball)',
+        scientist: '約翰・道爾頓 (John Dalton)',
+        accent: 'amber',
+        glow1: 'bg-amber-500/15',
+        glow2: 'bg-orange-500/10',
+        labTitle: '實心微粒碰撞與分子結合模擬',
+        labHint: '點擊畫布新增原子，或點擊下方按鈕體驗水分子合成',
+        summary: '道爾頓是首位以現代科學實驗為基礎提出原子論的科學家。他認為所有物質都是由極微小、堅硬且「不可再分割」的實心球體所構成，為現代化學奠定了定量基石。',
+        experiment: '透過研究氣體分壓定律，以及整合拉瓦節的「質量守恆定律」與普魯斯特的「定比定律」，進一步推導出「倍比定律」。',
+        points: [
+          '一切物質皆由微小且不可分割的實心球體「原子」組成。',
+          '相同元素的原子具有完全相同的質量與化學性質；不同元素則質量不同。',
+          '化學反應僅是原子的重新排列與組合，原子本身不會產生、消失或轉變。',
+          '化合物由不同元素的原子以簡單整數比結合而成（例如 H₂O）。'
+        ],
+        limitation: '當時尚未發現次原子粒子，因此無法解釋摩擦起電、靜電現象，也無法解釋同位素（同元素卻質量不同）與原子內部的電荷結構。',
+        tableSummary: {
+          discovery: '倍比定律與氣體實驗',
+          structure: '均勻、不可分割的實心小球',
+          breakthrough: '將原子概念從哲學推向定量科學'
+        }
+      },
+      {
+        id: 'thomson',
+        year: '1897',
+        shortName: '湯姆森',
+        title: '湯姆森葡萄乾布丁模型',
+        nickname: '西瓜 / 葡萄乾布丁模型',
+        scientist: '約瑟夫・約翰・湯姆森 (J.J. Thomson)',
+        accent: 'rose',
+        glow1: 'bg-rose-500/15',
+        glow2: 'bg-pink-500/10',
+        labTitle: '帶電微粒與外加電場偏移實驗',
+        labHint: '在畫布拖曳電子，或調整下方外加電場觀察負電荷位移',
+        summary: '湯姆森發現了比原子小得多的帶負電粒子——「電子」，正式打破了「原子不可分割」的觀念。他推論原子就像一塊帶正電的布丁，裡面均勻鑲嵌著帶負電的葡萄乾（電子）。',
+        experiment: '「陰極射線管實驗」：發現陰極射線會受電場與磁場偏轉，證明其帶有負電且荷質比（e/m）極大，無論更換何種金屬電極都產生相同粒子。',
+        points: [
+          '首次發現次原子粒子「電子」，證明原子具有內部結構。',
+          '原子整體呈電中性，正電荷均勻分佈在整個原子球體中。',
+          '帶負電的電子像葡萄乾一樣鑲嵌在正電球體內，在平衡位置附近微幅振動。'
+        ],
+        limitation: '這個模型預測正電荷分佈很鬆散，無法解釋 1911 年拉塞福金箔實驗中出現的「α 粒子大角度反彈」現象。',
+        tableSummary: {
+          discovery: '陰極射線實驗發現電子',
+          structure: '正電球體內均勻鑲嵌負電電子',
+          breakthrough: '打破原子不可分割的傳統觀念'
+        }
+      },
+      {
+        id: 'rutherford',
+        year: '1911',
+        shortName: '拉塞福',
+        title: '拉塞福行星核式模型',
+        nickname: '核式模型 (Nuclear Model)',
+        scientist: '歐內斯特・拉塞福 (Ernest Rutherford)',
+        accent: 'emerald',
+        glow1: 'bg-emerald-500/15',
+        glow2: 'bg-teal-500/10',
+        labTitle: 'α 粒子散射實驗（金箔實驗）',
+        labHint: '點擊畫布左側任意高度發射 α 粒子，觀察庫侖斥力偏轉',
+        summary: '拉塞福指導蓋革與馬斯登進行著名的金箔實驗，震驚地發現極少數高速 α 粒子竟然會反彈回來！他據此推論原子的正電荷與絕大部分質量都集中在極微小的核心——「原子核」。',
+        experiment: '「α 粒子金箔散射實驗」：以帶正電的 α 粒子轟擊極薄金箔，99.9% 以上直接穿透，僅約八千分之一發生大角度偏轉甚至反彈。',
+        points: [
+          '原子內部絕大部分是空曠的空間（若原子像足球場，原子核僅如場中央一粒米）。',
+          '正電荷與 99.9% 以上的原子質量都集中在中心極小的「原子核」。',
+          '電子如同行星繞太陽般，在核外廣闊的空間高速公轉。'
+        ],
+        limitation: '根據古典電磁學，做圓周加速運動的電子會不斷輻射電磁波並損失能量，應在極短時間內墜入原子核導致原子崩毀；且無法解釋元素特有的不連續「線狀光譜」。',
+        tableSummary: {
+          discovery: '金箔散射實驗發現原子核',
+          structure: '極小緻密正電核 + 核外繞行電子',
+          breakthrough: '揭示原子核存在與原子內部的空曠性'
+        }
+      },
+      {
+        id: 'bohr',
+        year: '1913',
+        shortName: '波耳',
+        title: '波耳能階軌道模型',
+        nickname: '量子化軌道模型 (Bohr Model)',
+        scientist: '尼爾斯・波耳 (Niels Bohr)',
+        accent: 'cyan',
+        glow1: 'bg-cyan-500/15',
+        glow2: 'bg-blue-500/10',
+        labTitle: '氫原子能階躍遷與發射光譜實驗',
+        labHint: '點擊不同能階軌道 (n=1~4) 或使用按鈕觸發光子吸收與釋放',
+        summary: '波耳大膽引入普朗克與愛因斯坦的「量子」概念，提出電子只能在特定能量的不連續軌道（能階）上穩定運行，成功解決了原子穩定性與氫原子明線光譜的世紀謎題。',
+        experiment: '解析「氫原子發射光譜（巴耳末系等）」：發現氫氣放電時只會發出特定波長的彩色譜線，而非連續彩虹光譜。',
+        points: [
+          '電子只能在特定半徑的量子化軌道（n = 1, 2, 3, 4...）上運動，在此軌道上不會輻射能量。',
+          '電子吸收特定能量的光子會從低能階「激發」躍遷至高能階。',
+          '電子從高能階掉回低能階時，會釋出能量等於能階差的光子（ΔE = hν），形成特定顏色的譜線。'
+        ],
+        limitation: '雖然完美解釋了單電子的氫原子光譜，但在面對多電子原子光譜、塞曼效應（磁場譜線分裂）以及微觀粒子的波粒二象性時出現嚴重偏差。',
+        tableSummary: {
+          discovery: '氫原子不連續線狀光譜',
+          structure: '電子依特定量子化能階分層繞核',
+          breakthrough: '引入量子概念，解釋原子穩定性與光譜'
+        }
+      },
+      {
+        id: 'quantum',
+        year: '1926',
+        shortName: '薛丁格',
+        title: '現代量子力學電子雲模型',
+        nickname: '電子雲 / 軌域模型',
+        scientist: '埃爾溫・薛丁格 (Erwin Schrödinger) 等人',
+        accent: 'violet',
+        glow1: 'bg-violet-500/15',
+        glow2: 'bg-fuchsia-500/10',
+        labTitle: '3D 量子軌域機率雲與波函數觀測',
+        labHint: '拖曳畫布旋轉 3D 機率雲，或點擊「位置觀測」體驗波函數塌縮',
+        summary: '結合德布羅意的物質波、海森堡的不確定性原理與薛丁格波動方程式，現代物理學放棄了「固定軌道」的概念，改以「機率密度分佈（電子雲）」來描述電子出現在空間各處的可能性。',
+        experiment: '「電子雙狹縫干涉實驗」與「戴維森-革末電子繞射實驗」證實電子具有波動性，並透過高解析光譜驗證了量子力學計算結果。',
+        points: [
+          '依據不確定性原理，無法同時精確得知電子的位置與動量，電子沒有固定的運行軌跡。',
+          '波函數平方 |ψ|² 代表電子在空間某處出現的機率密度，視覺化後稱為「電子雲」。',
+          '電子依量子數分佈於不同形狀的「軌域（Orbital）」，如球形 s 軌域、啞鈴形 p 軌域、四葉草形 d 軌域。'
+        ],
+        limitation: '這是目前最精確且成功的原子理論模型，後續更與狹義相對論結合發展出狄拉克方程式與量子電動力學（QED），成為現代半導體、雷射與量子計算的根基。',
+        tableSummary: {
+          discovery: '物質波與波動方程式',
+          structure: '原子核周圍以機率分佈的電子雲（軌域）',
+          breakthrough: '建立現代量子化學與微觀物理基石'
+        }
+      },
+      {
+        id: 'chadwick',
+        year: '1932',
+        shortName: '查兌克',
+        title: '查兌克發現中子（質子-中子核模型）',
+        nickname: '質子-中子原子核模型',
+        scientist: '詹姆斯・查兌克 (James Chadwick)',
+        accent: 'teal',
+        glow1: 'bg-teal-500/15',
+        glow2: 'bg-emerald-500/10',
+        labTitle: '鈹箔中子撞擊實驗與同位素核子結構',
+        labHint: '點擊發射 α 粒子轟擊鈹靶，或切換檢視氫、氦同位素原子核',
+        summary: '物理學家早先發現氦原子核（2 個質子）的質量竟是氫原子核（1 個質子）的 4 倍，推論核內必有不帶電的額外質量。1932 年查兌克以 α 粒子轟擊鈹薄片，證實存在一種不帶電且質量與質子相近的新粒子——「中子」，完整確立了原子核的核子組成。',
+        experiment: '「鈹箔輻射撞擊石蠟實驗」：α 粒子撞擊鈹產生不帶電的中子束（穿越外加電場完全不偏轉），中子再正面撞擊富含氫的石蠟，將質子高能撞出，透過動量守恆精確測出中子質量。',
+        points: [
+          '原子核由帶正電的「質子」與不帶電的「中子」緊密結合而成（合稱核子）。',
+          '中子質量與質子幾乎相等（約為電子的 1836 倍），能提供核力並減緩質子間的靜電排斥以穩定原子核。',
+          '完美解釋了「同位素」現象：同一元素的質子數相同，但中子數不同（如氫的氕 ¹H、氘 ²H、氚 ³H）。'
+        ],
+        limitation: '當時科學家以為質子、中子與電子就是宇宙中最小、不可再分割的基本粒子，直到 1960 年代高能加速器實驗才發現質子與中子內部仍有更深層的結構。',
+        tableSummary: {
+          discovery: '鈹箔撞擊實驗發現中子',
+          structure: '由質子與中子共同構成的原子核',
+          breakthrough: '解開核質量之謎並解釋同位素成因'
+        }
+      },
+      {
+        id: 'quark',
+        year: '1964',
+        shortName: '夸克模型',
+        title: '夸克與粒子物理標準模型',
+        nickname: '夸克標準模型 (Standard Model)',
+        scientist: '蓋爾曼 (Murray Gell-Mann) 與茨威格 (George Zweig) 等',
+        accent: 'fuchsia',
+        glow1: 'bg-fuchsia-500/15',
+        glow2: 'bg-indigo-500/15',
+        labTitle: '核子內部夸克結構與膠子強交互作用',
+        labHint: '拖曳夸克感受強交互作用禁閉，或發射高能電子束進行深度散射',
+        summary: '隨著高能粒子對撞機誕生，人類得以窺探質子與中子的內部！1964 年蓋爾曼等人提出「夸克（Quark）」模型，證實質子與中子皆由更微小的分數電荷粒子——夸克組成，並透過交換「膠子（Gluon）」傳遞強交互作用力緊緊束縛在一起。',
+        experiment: '「史丹佛線性加速器（SLAC）深度非彈性散射實驗（1968）」：以極高能量電子束轟擊質子，觀測到電子發生大角度散射，證實質子內部存在三個點狀核心（夸克）。',
+        points: [
+          '上夸克（u）帶 +2/3 e 電荷，下夸克（d）帶 −1/3 e 電荷，打破電荷只能為整數倍的傳統認知。',
+          '質子由「uud」三個夸克組成，總電荷 (+2/3)+(+2/3)+(−1/3) = +1 e；中子由「udd」組成，總電荷為 0。',
+          '夸克具有「色荷」並透過「膠子」傳遞強力，受「夸克禁閉」效應限制，無法單獨游離存在於自然界。'
+        ],
+        limitation: '標準模型是人類迄今最精確的微觀物理理論，但它尚未將「重力（廣義相對論）」納入量子體系，且無法解釋暗物質與暗能量的本質，仍是當代物理最前線的挑戰。',
+        tableSummary: {
+          discovery: '高能電子深度非彈性散射',
+          structure: '質子(uud)與中子(udd)由夸克與膠子構成',
+          breakthrough: '揭示物質最深層基本粒子與強交互作用'
+        }
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. 隨堂測驗題庫
+    // -------------------------------------------------------------------------
+    const QUIZ_QUESTIONS = [
+      {
+        question: '哪一位科學家透過「陰極射線管實驗」發現了電子，進而打破原子不可分割的觀念？',
+        options: ['道爾頓 (John Dalton)', '湯姆森 (J.J. Thomson)', '拉塞福 (Ernest Rutherford)', '波耳 (Niels Bohr)'],
+        answer: 1,
+        explanation: '1897 年湯姆森從陰極射線實驗發現帶負電的電子，並提出葡萄乾布丁模型。'
+      },
+      {
+        question: '在拉塞福的金箔散射實驗中，「絕大多數 α 粒子直接穿透金箔」這項現象證明了什麼？',
+        options: ['電子具有波動性', '原子內部絕大部分是空曠的空間', '正電荷均勻分佈於原子中', '電子只能在特定能階運動'],
+        answer: 1,
+        explanation: '絕大多數 α 粒子暢行無阻，說明原子內部幾乎是空的；極少數反彈則證明中心有極小而緻密的正電原子核。'
+      },
+      {
+        question: '氫原子發射光譜中呈現一條條不連續的彩色亮線，這是由哪一個模型首次成功從理論上解釋的？',
+        options: ['道爾頓實心球模型', '湯姆森葡萄乾布丁模型', '拉塞福核式模型', '波耳能階模型'],
+        answer: 3,
+        explanation: '波耳提出電子在量子化能階間躍遷時，會釋出能量等於能階差的特定波長光子，完美解釋了氫原子線狀光譜。'
+      },
+      {
+        question: '在現代量子力學的「電子雲模型」中，電子雲較濃密的地方代表什麼意義？',
+        options: ['那裡聚集了非常多顆電子', '電子在該區域出現的機率較高', '該區域的電子移動速度較慢', '該處是電子固定繞行的實心軌道'],
+        answer: 1,
+        explanation: '電子雲是波函數平方 |ψ|² 的機率密度呈現，點越密集表示單顆電子在該空間被觀測到的機率越高。'
+      },
+      {
+        question: '下列哪一項是依照歷史時間先後順序正確排列的原子模型演進？',
+        options: [
+          '道爾頓 → 拉塞福 → 湯姆森 → 波耳 → 薛丁格',
+          '湯姆森 → 道爾頓 → 拉塞福 → 薛丁格 → 波耳',
+          '道爾頓 → 湯姆森 → 拉塞福 → 波耳 → 薛丁格',
+          '道爾頓 → 湯姆森 → 波耳 → 拉塞福 → 薛丁格'
+        ],
+        answer: 2,
+        explanation: '正確演進順序為：1803 道爾頓 → 1897 湯姆森 → 1911 拉塞福 → 1913 波耳 → 1926 薛丁格 → 1932 查兌克 → 1964 夸克標準模型。'
+      },
+      {
+        question: '1932 年查兌克以 α 粒子轟擊鈹薄片發現了「中子」，下列哪一項實驗特徵證明該射線不帶電荷？',
+        options: [
+          '該射線無法穿透任何金屬薄片',
+          '該射線通過外加電場與磁場時完全不會發生偏轉',
+          '該射線的質量比電子還要輕得多',
+          '該射線會被帶負電的電極強烈吸引'
+        ],
+        answer: 1,
+        explanation: '中子呈現電中性（淨電荷為 0），因此在通過外加電場或磁場時不受庫侖力或磁力作用，保持直線前進。'
+      },
+      {
+        question: '根據粒子物理標準模型，一顆「質子」與一顆「中子」分別是由哪些夸克所組成的？',
+        options: [
+          '質子由 uud 組成；中子由 udd 組成',
+          '質子由 udd 組成；中子由 uud 組成',
+          '質子由 uuu 組成；中子由 ddd 組成',
+          '質子與中子皆由一顆上夸克與一顆下夸克（ud）組成'
+        ],
+        answer: 0,
+        explanation: '上夸克 (u) 帶 +2/3 e、下夸克 (d) 帶 -1/3 e。質子為 uud（總電荷 +1 e），中子為 udd（總電荷 0）。'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. 應用程式狀態與 DOM 參照
+    // -------------------------------------------------------------------------
+    let currentModelIndex = 0;
+    let canvas, ctx, canvasWrapper;
+    let width = 600, height = 420, dpr = 1;
+    let animationFrameId = null;
+    let lastTimestamp = 0;
+    let toastTimer = null;
+
+    // 滑鼠與觸控互動共用狀態
+    const pointer = {
+      isDown: false,
+      x: 0,
+      y: 0,
+      lastX: 0,
+      lastY: 0,
+      draggedId: null
+    };
+
+    // 各模型專屬模擬狀態物件
+    const simState = {
+      // 1. 道爾頓模型狀態
+      dalton: {
+        balls: [],
+        moleculeMode: false
+      },
+      // 2. 湯姆森模型狀態
+      thomson: {
+        electricField: 0, // -100 到 +100
+        electrons: []
+      },
+      // 3. 拉塞福模型狀態
+      rutherford: {
+        alphaParticles: [],
+        orbitElectrons: [],
+        autoFire: true,
+        autoFireTimer: 0,
+        stats: { total: 0, passed: 0, deflected: 0, backscattered: 0 }
+      },
+      // 4. 波耳模型狀態
+      bohr: {
+        n: 2, // 目前能階 (1~4)
+        targetN: 2,
+        currentRadiusRatio: 2,
+        angle: 0,
+        photons: [],
+        spectrumHistory: [] // 記錄曾經發射過的譜線
+      },
+      // 5. 量子力學電子雲狀態
+      quantum: {
+        orbital: '1s', // '1s', '2s', '2p', '3d'
+        points: [],
+        rotX: 0.35,
+        rotY: 0.4,
+        autoRotate: true,
+        measurements: [], // 波函數塌縮觀測紀錄點
+        flashPoint: null
+      },
+      // 6. 查兌克中子發現與同位素模型狀態
+      chadwick: {
+        mode: 'experiment', // 'experiment' (鈹箔撞擊實驗) 或 'isotope' (同位素核子檢視)
+        isotope: 'He4', // 'H1', 'H2', 'H3', 'He4'
+        events: [], // 進行中的 α -> 中子 -> 質子撞擊動畫序列
+        sparks: [],
+        detectedProtons: 0,
+        spinAngle: 0
+      },
+      // 7. 夸克標準模型狀態
+      quark: {
+        nucleonType: 'proton', // 'proton' (uud) 或 'neutron' (udd)
+        quarks: [],
+        gluonPhase: 0,
+        electrons: [], // 高能深度散射電子束
+        scatterCount: 0
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. 工具函式：顯示畫布內提示訊息 (取代 alert)
+    // -------------------------------------------------------------------------
+    function showToast(message) {
+      const toast = document.getElementById('canvasToast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. 各模型初始化函式
+    // -------------------------------------------------------------------------
+
+    /** 初始化道爾頓實心球模型 */
+    function initDalton() {
+      simState.dalton.moleculeMode = false;
+      simState.dalton.balls = [];
+      const presets = [
+        { el: 'O', r: 28, mass: 16, color: '#ef4444', highlight: '#fca5a5' },
+        { el: 'H', r: 16, mass: 1, color: '#38bdf8', highlight: '#bae6fd' },
+        { el: 'H', r: 16, mass: 1, color: '#38bdf8', highlight: '#bae6fd' },
+        { el: 'C', r: 24, mass: 12, color: '#94a3b8', highlight: '#e2e8f0' },
+        { el: 'O', r: 28, mass: 16, color: '#ef4444', highlight: '#fca5a5' },
+        { el: 'H', r: 16, mass: 1, color: '#38bdf8', highlight: '#bae6fd' },
+        { el: 'H', r: 16, mass: 1, color: '#38bdf8', highlight: '#bae6fd' }
+      ];
+      presets.forEach((p, idx) => {
+        const angle = (idx / presets.length) * Math.PI * 2;
+        const dist = Math.min(width, height) * 0.24;
+        simState.dalton.balls.push({
+          ...p,
+          x: width / 2 + Math.cos(angle) * dist,
+          y: height / 2 + Math.sin(angle) * dist,
+          vx: (Math.random() - 0.5) * 140,
+          vy: (Math.random() - 0.5) * 140
+        });
+      });
+    }
+
+    /** 新增一顆道爾頓原子 */
+    function spawnDaltonAtom(x, y) {
+      if (simState.dalton.balls.length >= 18) {
+        simState.dalton.balls.shift();
+      }
+      const types = [
+        { el: 'H', r: 16, mass: 1, color: '#38bdf8', highlight: '#bae6fd' },
+        { el: 'C', r: 24, mass: 12, color: '#94a3b8', highlight: '#e2e8f0' },
+        { el: 'O', r: 28, mass: 16, color: '#ef4444', highlight: '#fca5a5' },
+        { el: 'N', r: 25, mass: 14, color: '#818cf8', highlight: '#c7d2fe' }
+      ];
+      const chosen = types[Math.floor(Math.random() * types.length)];
+      simState.dalton.moleculeMode = false;
+      simState.dalton.balls.push({
+        ...chosen,
+        x: Math.max(chosen.r + 5, Math.min(width - chosen.r - 5, x)),
+        y: Math.max(chosen.r + 5, Math.min(height - chosen.r - 5, y)),
+        vx: (Math.random() - 0.5) * 160,
+        vy: (Math.random() - 0.5) * 160
+      });
+    }
+
+    /** 初始化湯姆森葡萄乾布丁模型 */
+    function initThomson() {
+      simState.thomson.electricField = 0;
+      simState.thomson.electrons = [];
+      // 建立 12 顆穩定分佈在正電球體內的電子
+      const rings = [
+        { count: 3, frac: 0.30 },
+        { count: 9, frac: 0.70 }
+      ];
+      let id = 0;
+      rings.forEach(ring => {
+        for (let i = 0; i < ring.count; i++) {
+          const angle = (i / ring.count) * Math.PI * 2 + ring.frac;
+          simState.thomson.electrons.push({
+            id: id++,
+            baseAngle: angle,
+            baseFrac: ring.frac,
+            dx: 0,
+            dy: 0,
+            vx: 0,
+            vy: 0,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      });
+    }
+
+    /** 初始化拉塞福核式模型 */
+    function initRutherford() {
+      simState.rutherford.alphaParticles = [];
+      simState.rutherford.stats = { total: 0, passed: 0, deflected: 0, backscattered: 0 };
+      simState.rutherford.orbitElectrons = [
+        { rx: 0.34, ry: 0.14, rot: 0.4, angle: 0, speed: 2.3 },
+        { rx: 0.36, ry: 0.15, rot: -0.6, angle: 2.1, speed: 1.9 },
+        { rx: 0.32, ry: 0.13, rot: 1.3, angle: 4.2, speed: 2.6 }
+      ];
+    }
+
+    /** 發射一顆 α 粒子 */
+    function fireAlphaParticle(customY = null) {
+      const cy = height / 2;
+      const spread = Math.min(height * 0.42, 160);
+      // 若無指定高度，刻意在中心附近提高命中率以便觀察各種偏轉現象
+      let startY = customY;
+      if (startY === null) {
+        const r = Math.random();
+        if (r < 0.28) {
+          startY = cy + (Math.random() - 0.5) * 28; // 近核大偏轉區
+        } else {
+          startY = cy + (Math.random() - 0.5) * spread * 2;
+        }
+      }
+      simState.rutherford.alphaParticles.push({
+        x: 16,
+        y: startY,
+        vx: 290,
+        vy: 0,
+        trail: [{ x: 16, y: startY }],
+        counted: false,
+        maxDeflection: 0
+      });
+      if (simState.rutherford.alphaParticles.length > 35) {
+        simState.rutherford.alphaParticles.shift();
+      }
+    }
+
+    /** 初始化波耳能階模型 */
+    function initBohr() {
+      simState.bohr.n = 2;
+      simState.bohr.targetN = 2;
+      simState.bohr.currentRadiusRatio = 2;
+      simState.bohr.photons = [];
+      simState.bohr.spectrumHistory = [];
+    }
+
+    /** 波耳能階躍遷與光子顏色計算 */
+    function getTransitionInfo(fromN, toN) {
+      const high = Math.max(fromN, toN);
+      const low = Math.min(fromN, toN);
+      // 根據實際氫原子光譜設定視覺化顏色與波長資訊
+      const key = `${high}-${low}`;
+      const map = {
+        '4-2': { color: '#22d3ee', label: '486 nm (青藍光・巴耳末系)', nm: 486 },
+        '3-2': { color: '#f43f5e', label: '656 nm (紅光・巴耳末系)', nm: 656 },
+        '4-3': { color: '#f97316', label: '1875 nm (紅外光・帕申系)', nm: 1875 },
+        '2-1': { color: '#a855f7', label: '122 nm (紫外光・來曼系)', nm: 122 },
+        '3-1': { color: '#c084fc', label: '103 nm (紫外光・來曼系)', nm: 103 },
+        '4-1': { color: '#e879f9', label: '97 nm (紫外光・來曼系)', nm: 97 }
+      };
+      const deltaE = (13.6 * (1 / (low * low) - 1 / (high * high))).toFixed(2);
+      const info = map[key] || { color: '#38bdf8', label: '量子光子', nm: 500 };
+      return { ...info, deltaE };
+    }
+
+    /** 觸發波耳電子能階切換 */
+    function setBohrLevel(newN) {
+      const oldN = simState.bohr.targetN;
+      if (newN === oldN || newN < 1 || newN > 4) return;
+      const trans = getTransitionInfo(oldN, newN);
+      const isAbsorption = newN > oldN;
+
+      simState.bohr.targetN = newN;
+      simState.bohr.n = newN;
+
+      // 產生入射或發射的波動光子動畫
+      const cx = width / 2;
+      const cy = height / 2;
+      const maxR = Math.min(width, height) * 0.41;
+      const rNow = (oldN / 4) * maxR;
+      const ex = cx + Math.cos(simState.bohr.angle) * rNow;
+      const ey = cy + Math.sin(simState.bohr.angle) * rNow;
+      const dirAngle = simState.bohr.angle + (Math.random() - 0.5) * 0.6;
+
+      if (isAbsorption) {
+        // 光子從外側飛向電子
+        simState.bohr.photons.push({
+          type: 'absorb',
+          x: ex + Math.cos(dirAngle) * 170,
+          y: ey + Math.sin(dirAngle) * 170,
+          tx: ex,
+          ty: ey,
+          progress: 0,
+          color: trans.color
+        });
+        showToast(`吸收 ${trans.deltaE} eV 光子！電子躍遷至 n=${newN}`);
+      } else {
+        // 光子從電子向外發射
+        simState.bohr.photons.push({
+          type: 'emit',
+          x: ex,
+          y: ey,
+          vx: Math.cos(dirAngle) * 210,
+          vy: Math.sin(dirAngle) * 210,
+          angle: dirAngle,
+          life: 1,
+          color: trans.color
+        });
+        if (!simState.bohr.spectrumHistory.some(s => s.nm === trans.nm)) {
+          simState.bohr.spectrumHistory.push(trans);
+        }
+        showToast(`釋放 ${trans.deltaE} eV 光子：${trans.label}`);
+      }
+      renderControls(); // 更新按鈕高亮狀態
+    }
+
+    /** 初始化並採樣 3D 量子軌域機率雲點陣 */
+    function generateQuantumCloud(orbitalType) {
+      simState.quantum.orbital = orbitalType;
+      simState.quantum.measurements = [];
+      simState.quantum.flashPoint = null;
+      const points = [];
+      const targetCount = 1400;
+      let attempts = 0;
+
+      // 使用拒絕採樣法 (Rejection Sampling) 近似真實氫原子波函數 |ψ|² 分佈
+      while (points.length < targetCount && attempts < 45000) {
+        attempts++;
+        const x = (Math.random() * 2 - 1);
+        const y = (Math.random() * 2 - 1);
+        const z = (Math.random() * 2 - 1);
+        const r = Math.sqrt(x * x + y * y + z * z);
+        if (r > 1 || r < 0.01) continue;
+
+        let prob = 0;
+        let sign = 1; // 波函數相位正負（用於雙色顯示）
+
+        if (orbitalType === '1s') {
+          // 1s: 球形指數衰減
+          const psi = Math.exp(-3.2 * r);
+          prob = psi * psi;
+          sign = 1;
+        } else if (orbitalType === '2s') {
+          // 2s: 具有一個徑向節面的同心球殼
+          const rho = 5.2 * r;
+          const psi = (2 - rho) * Math.exp(-rho / 2) * 0.55;
+          prob = psi * psi * 1.4;
+          sign = (2 - rho) >= 0 ? 1 : -1;
+        } else if (orbitalType === '2p') {
+          // 2pz: 沿著 Y 軸（畫面垂直軸）對稱的啞鈴形軌域
+          const rho = 4.6 * r;
+          const cosTheta = y / r;
+          const psi = rho * Math.exp(-rho / 2) * cosTheta * 0.65;
+          prob = psi * psi * 1.8;
+          sign = y >= 0 ? 1 : -1;
+        } else if (orbitalType === '3d') {
+          // 3d(xy): 四葉草形軌域
+          const rho = 5.5 * r;
+          const ang = (x * y) / (r * r);
+          const psi = rho * rho * Math.exp(-rho / 2.2) * ang * 0.45;
+          prob = psi * psi * 3.2;
+          sign = (x * y) >= 0 ? 1 : -1;
+        }
+
+        if (Math.random() < prob) {
+          points.push({ x, y, z, sign, size: 1.2 + Math.random() * 1.5 });
+        }
+      }
+      simState.quantum.points = points;
+    }
+
+    /** 模擬量子波函數塌縮（隨機抽取一個符合機率的觀測位置） */
+    function measureElectronPosition() {
+      const pts = simState.quantum.points;
+      if (!pts.length) return;
+      const sample = pts[Math.floor(Math.random() * pts.length)];
+      simState.quantum.flashPoint = { ...sample, life: 1.0 };
+      simState.quantum.measurements.push({ x: sample.x, y: sample.y, z: sample.z });
+      if (simState.quantum.measurements.length > 40) {
+        simState.quantum.measurements.shift();
+      }
+      showToast(`第 ${simState.quantum.measurements.length} 次位置觀測：波函數塌縮於單一電子位置！`);
+    }
+
+    /** 初始化查兌克中子發現模型 */
+    function initChadwick() {
+      simState.chadwick.mode = 'experiment';
+      simState.chadwick.isotope = 'He4';
+      simState.chadwick.events = [];
+      simState.chadwick.sparks = [];
+      simState.chadwick.detectedProtons = 0;
+      fireChadwickExperiment();
+    }
+
+    /** 觸發一次查兌克鈹箔中子撞擊連鎖反應 */
+    function fireChadwickExperiment() {
+      simState.chadwick.mode = 'experiment';
+      simState.chadwick.events.push({
+        stage: 'alpha', // 'alpha' -> 'neutron' -> 'proton'
+        progress: 0,
+        offsetY: (Math.random() - 0.5) * 16
+      });
+      if (simState.chadwick.events.length > 5) {
+        simState.chadwick.events.shift();
+      }
+    }
+
+    /** 切換查兌克同位素原子核檢視 */
+    function setChadwickIsotope(isoKey) {
+      simState.chadwick.mode = 'isotope';
+      simState.chadwick.isotope = isoKey;
+      const names = {
+        H1: '氕 (¹H)：1 質子 + 0 中子',
+        H2: '氘 (²H)：1 質子 + 1 中子',
+        H3: '氚 (³H)：1 質子 + 2 中子',
+        He4: '氦-4 (⁴He)：2 質子 + 2 中子'
+      };
+      showToast(`已切換至 ${names[isoKey]}`);
+      renderControls();
+    }
+
+    /** 初始化夸克標準模型（質子 uud 或中子 udd） */
+    function initQuark(nucleonType = 'proton') {
+      simState.quark.nucleonType = nucleonType;
+      simState.quark.electrons = [];
+      const isProton = nucleonType === 'proton';
+      // 質子: u, u, d；中子: u, d, d，各自賦予紅/綠/藍色荷
+      const defs = isProton
+        ? [
+            { flavor: 'u', charge: '+2/3', colorCharge: '紅 (R)', fill: '#f43f5e', glow: '#fb7185' },
+            { flavor: 'u', charge: '+2/3', colorCharge: '綠 (G)', fill: '#10b981', glow: '#34d399' },
+            { flavor: 'd', charge: '−1/3', colorCharge: '藍 (B)', fill: '#3b82f6', glow: '#60a5fa' }
+          ]
+        : [
+            { flavor: 'u', charge: '+2/3', colorCharge: '紅 (R)', fill: '#f43f5e', glow: '#fb7185' },
+            { flavor: 'd', charge: '−1/3', colorCharge: '綠 (G)', fill: '#10b981', glow: '#34d399' },
+            { flavor: 'd', charge: '−1/3', colorCharge: '藍 (B)', fill: '#3b82f6', glow: '#60a5fa' }
+          ];
+
+      simState.quark.quarks = defs.map((d, idx) => ({
+        ...d,
+        id: idx,
+        baseAngle: (idx / 3) * Math.PI * 2 - Math.PI / 2,
+        dragX: 0,
+        dragY: 0,
+        vx: 0,
+        vy: 0
+      }));
+    }
+
+    /** 發射高能電子進行 SLAC 深度非彈性散射測試 */
+    function fireSlacElectron() {
+      const cy = height / 2;
+      const targetIdx = Math.floor(Math.random() * 3);
+      simState.quark.electrons.push({
+        x: 16,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: 380,
+        vy: 0,
+        scattered: false,
+        targetIdx,
+        trail: []
+      });
+      if (simState.quark.electrons.length > 8) {
+        simState.quark.electrons.shift();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. 物理更新與高畫質繪製函式（每個模型各自獨立）
+    // -------------------------------------------------------------------------
+
+    /** 模型 1：道爾頓繪製與更新 */
+    function updateAndDrawDalton(dt) {
+      const state = simState.dalton;
+      const balls = state.balls;
+
+      // 背景微弱格線
+      drawGrid('rgba(245, 158, 11, 0.05)');
+
+      if (state.moleculeMode && balls.length >= 3) {
+        // 分子結合模式：將前 3 顆原子組成 H₂O 並緩慢漂浮旋轉
+        const cx = width / 2;
+        const cy = height / 2;
+        const t = performance.now() * 0.0012;
+        const oBall = balls.find(b => b.el === 'O') || balls[0];
+        const hBalls = balls.filter(b => b !== oBall && b.el === 'H').slice(0, 2);
+
+        // 平滑移動到水分子 104.5° 鍵角位置
+        const ox = cx + Math.cos(t) * 24;
+        const oy = cy + Math.sin(t * 1.3) * 16;
+        oBall.x += (ox - oBall.x) * Math.min(1, dt * 6);
+        oBall.y += (oy - oBall.y) * Math.min(1, dt * 6);
+
+        const bondDist = oBall.r + 14;
+        const baseRot = t * 0.6;
+        const halfAngle = (104.5 * Math.PI / 180) / 2;
+        hBalls.forEach((hb, i) => {
+          const ang = baseRot + (i === 0 ? -halfAngle : halfAngle);
+          const tx = oBall.x + Math.cos(ang) * bondDist;
+          const ty = oBall.y + Math.sin(ang) * bondDist;
+          hb.x += (tx - hb.x) * Math.min(1, dt * 7);
+          hb.y += (ty - hb.y) * Math.min(1, dt * 7);
+        });
+
+        // 其他原子輕微往邊緣飄散
+        balls.forEach(b => {
+          if (b !== oBall && !hBalls.includes(b)) {
+            b.x += b.vx * dt * 0.4;
+            b.y += b.vy * dt * 0.4;
+            if (b.x < b.r || b.x > width - b.r) b.vx *= -1;
+            if (b.y < b.r || b.y > height - b.r) b.vy *= -1;
+            b.x = Math.max(b.r, Math.min(width - b.r, b.x));
+            b.y = Math.max(b.r, Math.min(height - b.r, b.y));
+          }
+        });
+
+        // 繪製水分子標示光環
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(oBall.x, oBall.y, 68, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('水分子 H₂O（固定 2:1 整數比結合）', oBall.x, oBall.y + 88);
+        ctx.restore();
+      } else {
+        // 自由彈性碰撞模式
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          // 邊界反彈
+          if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+          if (b.x + b.r > width) { b.x = width - b.r; b.vx = -Math.abs(b.vx); }
+          if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+          if (b.y + b.r > height) { b.y = height - b.r; b.vy = -Math.abs(b.vy); }
+        }
+
+        // 球體間彈性碰撞運算
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i];
+            const b = balls[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r;
+
+            if (dist < minDist && dist > 0.001) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = (minDist - dist) / 2;
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+
+              const dvx = b.vx - a.vx;
+              const dvy = b.vy - a.vy;
+              const velAlongNormal = dvx * nx + dvy * ny;
+              if (velAlongNormal < 0) {
+                const impulse = -(2 * velAlongNormal) / (1 / a.mass + 1 / b.mass);
+                a.vx -= (impulse / a.mass) * nx;
+                a.vy -= (impulse / a.mass) * ny;
+                b.vx += (impulse / b.mass) * nx;
+                b.vy += (impulse / b.mass) * ny;
+              }
+            }
+          }
+        }
+      }
+
+      // 繪製每一顆立體實心球
+      balls.forEach(b => {
+        ctx.save();
+        const grad = ctx.createRadialGradient(
+          b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.1,
+          b.x, b.y, b.r
+        );
+        grad.addColorStop(0, b.highlight);
+        grad.addColorStop(0.55, b.color);
+        grad.addColorStop(1, '#0f172a');
+
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 元素符號文字
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${Math.max(11, Math.round(b.r * 0.65))}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.el, b.x, b.y);
+        ctx.restore();
+      });
+
+      updateTelemetry([
+        `模型特徵：不可分割實心球`,
+        `場內原子數：${balls.length} 顆`,
+        `目前模式：${state.moleculeMode ? '化合物固定比例結合 (H₂O)' : '剛性彈性碰撞'}`
+      ]);
+    }
+
+    /** 模型 2：湯姆森葡萄乾布丁繪製與更新 */
+    function updateAndDrawThomson(dt) {
+      const state = simState.thomson;
+      const cx = width / 2;
+      const cy = height / 2;
+      const sphereR = Math.min(width, height) * 0.32;
+      const field = state.electricField; // -100 ~ +100
+      const time = performance.now() * 0.002;
+
+      drawGrid('rgba(244, 63, 94, 0.05)');
+
+      // 繪製左右外加電極板（當電場不為 0 時發亮）
+      if (Math.abs(field) > 2) {
+        const leftIsPos = field > 0;
+        const alpha = Math.min(0.85, Math.abs(field) / 100);
+        ctx.save();
+        // 左極板
+        ctx.fillStyle = leftIsPos ? `rgba(244, 63, 94, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+        ctx.fillRect(14, cy - sphereR, 10, sphereR * 2);
+        // 右極板
+        ctx.fillStyle = leftIsPos ? `rgba(56, 189, 248, ${alpha})` : `rgba(244, 63, 94, ${alpha})`;
+        ctx.fillRect(width - 24, cy - sphereR, 10, sphereR * 2);
+
+        // 極性標記
+        ctx.font = '700 16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(leftIsPos ? '+' : '−', 19, cy - sphereR - 10);
+        ctx.fillText(leftIsPos ? '−' : '+', width - 19, cy - sphereR - 10);
+
+        // 電場方向虛線箭頭
+        ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.25})`;
+        ctx.setLineDash([6, 6]);
+        for (let row = -1; row <= 1; row++) {
+          const y = cy + row * (sphereR * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(40, y);
+          ctx.lineTo(width - 40, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 繪製均勻帶正電的布丁球體
+      ctx.save();
+      const puddingGrad = ctx.createRadialGradient(
+        cx - sphereR * 0.25, cy - sphereR * 0.25, sphereR * 0.1,
+        cx, cy, sphereR
+      );
+      puddingGrad.addColorStop(0, 'rgba(251, 113, 133, 0.55)');
+      puddingGrad.addColorStop(0.7, 'rgba(225, 29, 72, 0.32)');
+      puddingGrad.addColorStop(1, 'rgba(136, 19, 55, 0.12)');
+      ctx.fillStyle = puddingGrad;
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(244, 63, 94, 0.35)';
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 在正電球體背景繪製淡色「+」號代表均勻正電荷
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(253, 164, 175, 0.38)';
+      ctx.font = '700 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.3;
+        ctx.fillText('+', cx + Math.cos(a) * sphereR * 0.52, cy + Math.sin(a) * sphereR * 0.52);
+      }
+      ctx.fillText('+', cx, cy);
+      ctx.restore();
+
+      // 更新並繪製每個帶負電的電子（葡萄乾）
+      state.electrons.forEach(e => {
+        const homeX = cx + Math.cos(e.baseAngle) * (sphereR * e.baseFrac);
+        const homeY = cy + Math.sin(e.baseAngle) * (sphereR * e.baseFrac);
+        // 負電受正極板吸引（field > 0 時左板為正，故電子向左偏移）
+        const fieldOffsetX = -(field / 100) * (sphereR * 0.62);
+        const jitterX = Math.cos(time * 2.2 + e.phase) * 4;
+        const jitterY = Math.sin(time * 2.7 + e.phase) * 4;
+
+        let targetX = homeX + fieldOffsetX + jitterX;
+        let targetY = homeY + jitterY;
+
+        if (pointer.isDown && pointer.draggedId === e.id) {
+          targetX = pointer.x;
+          targetY = pointer.y;
+          e.dx = targetX - homeX;
+          e.dy = targetY - homeY;
+          e.vx = 0;
+          e.vy = 0;
+        } else {
+          // 簡諧彈簧回復力模擬正電球對電子的束縛
+          const curX = homeX + e.dx;
+          const curY = homeY + e.dy;
+          const ax = (targetX - curX) * 45;
+          const ay = (targetY - curY) * 45;
+          e.vx = (e.vx + ax * dt) * 0.86;
+          e.vy = (e.vy + ay * dt) * 0.86;
+          e.dx += e.vx * dt;
+          e.dy += e.vy * dt;
+        }
+
+        const drawX = homeX + e.dx;
+        const drawY = homeY + e.dy;
+
+        // 繪製電子
+        ctx.save();
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('−', drawX, drawY - 0.5);
+        ctx.restore();
+      });
+
+      const fieldStatus = Math.abs(field) < 3 ? '無外加電場（電中性平衡）' : (field > 0 ? `左正右負電場（電子向左極化）` : `左負右正電場（電子向右極化）`);
+      updateTelemetry([
+        `淨電荷：0（正電球 + 12 顆負電電子）`,
+        `外加電場強度：${field}%`,
+        `狀態：${fieldStatus}`
+      ]);
+    }
+
+    /** 模型 3：拉塞福金箔散射與核式模型繪製與更新 */
+    function updateAndDrawRutherford(dt) {
+      const state = simState.rutherford;
+      const cx = width * 0.56;
+      const cy = height / 2;
+      const scale = Math.min(width, height);
+
+      drawGrid('rgba(16, 185, 129, 0.05)');
+
+      // 自動連續發射 α 粒子
+      if (state.autoFire) {
+        state.autoFireTimer += dt;
+        if (state.autoFireTimer >= 0.42) {
+          state.autoFireTimer = 0;
+          fireAlphaParticle();
+        }
+      }
+
+      // 繪製左側 α 粒子放射源槍口
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(4, cy - 36, 18, 72, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '700 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('α源', 13, cy - 44);
+      ctx.restore();
+
+      // 繪製核外廣大原子邊界虛線與行星軌道電子
+      ctx.save();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale * 0.39, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      state.orbitElectrons.forEach(e => {
+        e.angle += e.speed * dt;
+        const rx = scale * e.rx;
+        const ry = scale * e.ry;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(e.rot);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const ex = Math.cos(e.angle) * rx;
+        const ey = Math.sin(e.angle) * ry;
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 繪製極小而緻密的帶正電原子核
+      ctx.save();
+      const nucGrad = ctx.createRadialGradient(cx, cy, 1, cx, cy, 16);
+      nucGrad.addColorStop(0, '#fef08a');
+      nucGrad.addColorStop(0.45, '#f59e0b');
+      nucGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = nucGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+', cx, cy + 0.5);
+      ctx.restore();
+
+      // 庫侖平方反比斥力物理更新 α 粒子
+      const kCoulomb = 340000;
+      for (let i = state.alphaParticles.length - 1; i >= 0; i--) {
+        const p = state.alphaParticles[i];
+        // 子步長積分避免高速粒子穿過原子核
+        const subSteps = 4;
+        const subDt = dt / subSteps;
+        for (let s = 0; s < subSteps; s++) {
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const r2 = dx * dx + dy * dy + 28; // 軟化參數防止奇異點
+          const r = Math.sqrt(r2);
+          const force = kCoulomb / r2;
+          p.vx += (force * (dx / r)) * subDt;
+          p.vy += (force * (dy / r)) * subDt;
+          p.x += p.vx * subDt;
+          p.y += p.vy * subDt;
+        }
+
+        // 計算當前速度偏轉角（度）
+        const angleDeg = Math.abs(Math.atan2(p.vy, p.vx) * 180 / Math.PI);
+        if (angleDeg > p.maxDeflection) p.maxDeflection = angleDeg;
+
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 48) p.trail.shift();
+
+        // 統計出界粒子結果
+        if (p.x > width + 10 || p.x < -10 || p.y < -10 || p.y > height + 10) {
+          if (!p.counted) {
+            p.counted = true;
+            state.stats.total++;
+            if (p.maxDeflection > 90) state.stats.backscattered++;
+            else if (p.maxDeflection > 10) state.stats.deflected++;
+            else state.stats.passed++;
+          }
+          state.alphaParticles.splice(i, 1);
+          continue;
+        }
+
+        // 依據偏轉程度改變軌跡顏色（直穿綠、偏轉黃、反彈紅）
+        let trailColor = '#34d399';
+        if (p.maxDeflection > 90) trailColor = '#f43f5e';
+        else if (p.maxDeflection > 10) trailColor = '#fbbf24';
+
+        // 繪製 α 粒子軌跡與本體
+        ctx.save();
+        ctx.strokeStyle = trailColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        p.trail.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = trailColor;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      updateTelemetry([
+        `已偵測 α 粒子：${state.stats.total} 顆`,
+        `直接穿透：<span class="text-emerald-400">${state.stats.passed}</span> ｜ 明顯偏轉：<span class="text-amber-400">${state.stats.deflected}</span> ｜ 大角度反彈：<span class="text-rose-400">${state.stats.backscattered}</span>`
+      ], true);
+    }
+
+    /** 模型 4：波耳能階軌道與光譜繪製與更新 */
+    function updateAndDrawBohr(dt) {
+      const state = simState.bohr;
+      const cx = width / 2;
+      const cy = height / 2 - 12;
+      const maxR = Math.min(width, height) * 0.39;
+
+      drawGrid('rgba(6, 182, 212, 0.05)');
+
+      // 平滑過渡電子半徑與旋轉角速度（內層快、外層慢）
+      state.currentRadiusRatio += (state.targetN - state.currentRadiusRatio) * Math.min(1, dt * 8);
+      const speed = 3.6 / Math.pow(state.currentRadiusRatio, 1.15);
+      state.angle += speed * dt;
+
+      // 繪製 4 層量子化能階圓軌道
+      for (let level = 1; level <= 4; level++) {
+        const r = (level / 4) * maxR;
+        const isActive = level === state.targetN;
+        ctx.save();
+        ctx.strokeStyle = isActive ? 'rgba(34, 211, 238, 0.9)' : 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = isActive ? 2.2 : 1.2;
+        if (!isActive) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 能階標籤 n=1..4 與能量值 (eV)
+        const energyEv = (-13.6 / (level * level)).toFixed(2);
+        ctx.fillStyle = isActive ? '#67e8f9' : '#64748b';
+        ctx.font = `${isActive ? '700' : '500'} 11px Inter, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`n=${level} (${energyEv} eV)`, cx + 6, cy - r + 13);
+        ctx.restore();
+      }
+
+      // 繪製中心質子（氫原子核）
+      ctx.save();
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('p⁺', cx, cy + 0.5);
+      ctx.restore();
+
+      // 繪製繞核電子
+      const er = (state.currentRadiusRatio / 4) * maxR;
+      const ex = cx + Math.cos(state.angle) * er;
+      const ey = cy + Math.sin(state.angle) * er;
+      ctx.save();
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('e⁻', ex, ey);
+      ctx.restore();
+
+      // 更新並繪製波浪形光子動畫
+      for (let i = state.photons.length - 1; i >= 0; i--) {
+        const ph = state.photons[i];
+        if (ph.type === 'emit') {
+          ph.x += ph.vx * dt;
+          ph.y += ph.vy * dt;
+          ph.life -= dt * 0.85;
+          if (ph.life <= 0) {
+            state.photons.splice(i, 1);
+            continue;
+          }
+          drawWavePhoton(ph.x, ph.y, ph.angle, ph.color, ph.life);
+        } else {
+          ph.progress += dt * 2.2;
+          if (ph.progress >= 1) {
+            state.photons.splice(i, 1);
+            continue;
+          }
+          const px = ph.x + (ex - ph.x) * ph.progress;
+          const py = ph.y + (ey - ph.y) * ph.progress;
+          const ang = Math.atan2(ey - ph.y, ex - ph.x);
+          drawWavePhoton(px, py, ang, ph.color, 1 - ph.progress * 0.3);
+        }
+      }
+
+      // 在畫布右下角繪製迷你「氫原子發射光譜紀錄條」
+      const barW = Math.min(220, width * 0.42);
+      const barH = 18;
+      const barX = width - barW - 14;
+      const barY = height - barH - 14;
+      ctx.save();
+      ctx.fillStyle = '#020617';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 10px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('已激發之線狀光譜紀錄', barX + barW, barY - 6);
+
+      // 依據記錄過的譜線畫出明亮細線
+      const spectrumMap = [
+        { nm: 97, pos: 0.12, color: '#e879f9' },
+        { nm: 103, pos: 0.20, color: '#c084fc' },
+        { nm: 122, pos: 0.30, color: '#a855f7' },
+        { nm: 486, pos: 0.56, color: '#22d3ee' },
+        { nm: 656, pos: 0.76, color: '#f43f5e' },
+        { nm: 1875, pos: 0.90, color: '#f97316' }
+      ];
+      spectrumMap.forEach(line => {
+        const unlocked = state.spectrumHistory.some(h => h.nm === line.nm);
+        const lx = barX + line.pos * barW;
+        ctx.strokeStyle = unlocked ? line.color : 'rgba(71, 85, 105, 0.25)';
+        ctx.lineWidth = unlocked ? 2.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(lx, barY + 2);
+        ctx.lineTo(lx, barY + barH - 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      const currEnergy = (-13.6 / (state.targetN * state.targetN)).toFixed(2);
+      updateTelemetry([
+        `目前能階：n = ${state.targetN} (${state.targetN === 1 ? '基態' : '激發態'})`,
+        `電子能量：${currEnergy} eV`
+      ]);
+    }
+
+    /** 輔助繪製波浪光子符號 */
+    function drawWavePhoton(x, y, angle, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let t = -18; t <= 18; t += 2) {
+        const wy = Math.sin(t * 0.55) * 5;
+        if (t === -18) ctx.moveTo(t, wy);
+        else ctx.lineTo(t, wy);
+      }
+      ctx.stroke();
+      // 箭頭
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(15, -4);
+      ctx.lineTo(15, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /** 模型 5：現代量子力學 3D 電子雲繪製與更新 */
+    function updateAndDrawQuantum(dt) {
+      const state = simState.quantum;
+      const cx = width / 2;
+      const cy = height / 2;
+      const scale = Math.min(width, height) * 0.42;
+
+      drawGrid('rgba(139, 92, 246, 0.05)');
+
+      // 若未手動拖曳則自動緩慢旋轉 3D 視角
+      if (state.autoRotate && !pointer.isDown) {
+        state.rotY += dt * 0.35;
+      }
+
+      const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
+      const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
+
+      // 3D 轉 2D 透視投影輔助函式
+      function project(px, py, pz) {
+        const x1 = px * cosY - pz * sinY;
+        const z1 = px * sinY + pz * cosY;
+        const y2 = py * cosX - z1 * sinX;
+        const z2 = py * sinX + z1 * cosX;
+        const perspective = 2.6 / (2.6 - z2);
+        return {
+          sx: cx + x1 * scale * perspective,
+          sy: cy + y2 * scale * perspective,
+          depth: z2,
+          p: perspective
+        };
+      }
+
+      // 繪製三維座標軸輔助線
+      const axes = [
+        { x: 0.95, y: 0, z: 0, label: 'x' },
+        { x: 0, y: -0.95, z: 0, label: 'z' },
+        { x: 0, y: 0, z: 0.95, label: 'y' }
+      ];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      axes.forEach(a => {
+        const p1 = project(-a.x, -a.y, -a.z);
+        const p2 = project(a.x, a.y, a.z);
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+        ctx.fillText(a.label, p2.sx + 5, p2.sy + 3);
+      });
+      ctx.restore();
+
+      // 繪製量子機率電子雲點陣
+      for (let i = 0; i < state.points.length; i++) {
+        const pt = state.points[i];
+        const proj = project(pt.x, pt.y, pt.z);
+        const alpha = Math.max(0.12, Math.min(0.85, (proj.depth + 1.2) * 0.42));
+        // 正負相位以紫藍與青綠區分（方便看清 p、d 軌域與 2s 節面）
+        ctx.fillStyle = pt.sign > 0
+          ? `rgba(167, 139, 250, ${alpha})`
+          : `rgba(56, 189, 248, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(proj.sx, proj.sy, pt.size * proj.p * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 繪製中心極小原子核光點
+      ctx.save();
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 繪製歷史觀測點（黃色亮點）
+      state.measurements.forEach(m => {
+        const proj = project(m.x, m.y, m.z);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(proj.sx, proj.sy, 3 * proj.p, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 繪製最新一次波函數塌縮閃光動畫
+      if (state.flashPoint) {
+        state.flashPoint.life -= dt * 1.4;
+        if (state.flashPoint.life <= 0) {
+          state.flashPoint = null;
+        } else {
+          const proj = project(state.flashPoint.x, state.flashPoint.y, state.flashPoint.z);
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${state.flashPoint.life})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(proj.sx, proj.sy, (1 - state.flashPoint.life) * 32 + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const orbitalDesc = {
+        '1s': '1s 軌域（球形對稱・無節面）',
+        '2s': '2s 軌域（同心球殼・含 1 徑向節面）',
+        '2p': '2p 軌域（啞鈴形・具方向性）',
+        '3d': '3d 軌域（四葉草形・高角動量）'
+      };
+      updateTelemetry([
+        `當前軌域：${orbitalDesc[state.orbital]}`,
+        `波函數觀測次數：${state.measurements.length} 次（拖曳可 360° 旋轉）`
+      ]);
+    }
+
+    /** 模型 6：查兌克發現中子與質子-中子核模型繪製與更新 */
+    function updateAndDrawChadwick(dt) {
+      const state = simState.chadwick;
+      const cx = width / 2;
+      const cy = height / 2;
+
+      drawGrid('rgba(20, 184, 166, 0.05)');
+
+      if (state.mode === 'experiment') {
+        // 階段一：查兌克鈹箔撞擊實驗裝置配置
+        const xSrc = width * 0.09;
+        const xBe = width * 0.31;
+        const xFieldStart = width * 0.41;
+        const xFieldEnd = width * 0.59;
+        const xWax = width * 0.70;
+        const xDet = width * 0.91;
+
+        // 1. 繪製平行電場板（證明中子不帶電、不受電場偏轉）
+        ctx.save();
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.75)';
+        ctx.fillRect(xFieldStart, cy - 66, xFieldEnd - xFieldStart, 6);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.fillRect(xFieldStart, cy + 60, xFieldEnd - xFieldStart, 6);
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('+ + + 正極板', (xFieldStart + xFieldEnd) / 2, cy - 73);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText('− − − 負極板', (xFieldStart + xFieldEnd) / 2, cy + 79);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.setLineDash([3, 4]);
+        for (let fx = xFieldStart + 12; fx < xFieldEnd; fx += 20) {
+          ctx.beginPath();
+          ctx.moveTo(fx, cy - 58);
+          ctx.lineTo(fx, cy + 58);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. 繪製四個實驗裝置元件
+        const drawStation = (x, y, w, h, color, title, sub) => {
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(x - w / 2, y - h / 2, w, h, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(title, x, y + h / 2 + 16);
+          if (sub) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '500 10px "Noto Sans TC", sans-serif';
+            ctx.fillText(sub, x, y + h / 2 + 30);
+          }
+          ctx.restore();
+        };
+
+        drawStation(xSrc, cy, 24, 54, '#f59e0b', 'Po 放射源', '釋放 α 粒子');
+        drawStation(xBe, cy, 16, 74, '#10b981', '鈹靶 (⁹Be)', '產生未知射線');
+        drawStation(xWax, cy, 22, 74, '#38bdf8', '石蠟靶', '富含氫原子核');
+        drawStation(xDet, cy, 22, 64, '#a855f7', '偵測器', `已測得 ${state.detectedProtons} 質子`);
+
+        // 3. 更新並繪製進行中的連鎖反應粒子
+        for (let i = state.events.length - 1; i >= 0; i--) {
+          const ev = state.events[i];
+          ev.progress += dt * 1.35;
+          const py = cy + ev.offsetY;
+
+          if (ev.stage === 'alpha') {
+            const px = xSrc + (xBe - xSrc) * Math.min(1, ev.progress);
+            // 繪製帶正電 α 粒子
+            ctx.save();
+            ctx.fillStyle = '#fbbf24';
+            ctx.shadowColor = '#fbbf24';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('α (2p2n)', px, py - 10);
+            ctx.restore();
+
+            if (ev.progress >= 1) {
+              ev.stage = 'neutron';
+              ev.progress = 0;
+              state.sparks.push({ x: xBe, y: py, life: 1, color: '#34d399', label: '核反應釋出中子！' });
+            }
+          } else if (ev.stage === 'neutron') {
+            const px = xBe + (xWax - xBe) * Math.min(1, ev.progress);
+            // 繪製電中性中子（虛線外環 + 實心灰白球，直線穿越電場不偏轉）
+            ctx.save();
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(xBe, py);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.shadowColor = '#2dd4bf';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#5eead4';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('中子 n⁰（不偏轉）', px, py - 11);
+            ctx.restore();
+
+            if (ev.progress >= 1) {
+              ev.stage = 'proton';
+              ev.progress = 0;
+              state.sparks.push({ x: xWax, y: py, life: 1, color: '#f43f5e', label: '正面撞出質子！' });
+            }
+          } else if (ev.stage === 'proton') {
+            const px = xWax + (xDet - xWax) * Math.min(1, ev.progress);
+            // 繪製被撞出的帶正電質子
+            ctx.save();
+            ctx.fillStyle = '#f43f5e';
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fda4af';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('質子 p⁺', px, py - 10);
+            ctx.restore();
+
+            if (ev.progress >= 1) {
+              state.detectedProtons++;
+              state.events.splice(i, 1);
+            }
+          }
+        }
+
+        // 繪製撞擊火花與提示文字
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.life -= dt * 1.1;
+          if (sp.life <= 0) {
+            state.sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = sp.color;
+          ctx.globalAlpha = sp.life;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, (1 - sp.life) * 26 + 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(sp.label, sp.x, sp.y - 26 - (1 - sp.life) * 10);
+          ctx.restore();
+        }
+
+        updateTelemetry([
+          `實驗現象：中子穿越平行電場完全不偏轉（證實電中性）`,
+          `動量轉移：中子可正面撞飛質量相近的質子（mₙ ≈ mₚ）`
+        ]);
+      } else {
+        // 階段二：質子-中子原子核與同位素結構視覺化
+        state.spinAngle += dt * 1.4;
+        const isoConfigs = {
+          H1: { name: '氕 (¹H・普通氫)', protons: 1, neutrons: 0, electrons: 1, mass: '1 u' },
+          H2: { name: '氘 (²H・重氫)', protons: 1, neutrons: 1, electrons: 1, mass: '2 u' },
+          H3: { name: '氚 (³H・超重氫)', protons: 1, neutrons: 2, electrons: 1, mass: '3 u' },
+          He4: { name: '氦-4 (⁴He・α粒子)', protons: 2, neutrons: 2, electrons: 2, mass: '4 u' }
+        };
+        const cfg = isoConfigs[state.isotope];
+        const orbitR = Math.min(width, height) * 0.34;
+
+        // 繪製電子軌道與繞行電子
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let e = 0; e < cfg.electrons; e++) {
+          const ang = state.spinAngle + e * Math.PI;
+          const ex = cx + Math.cos(ang) * orbitR;
+          const ey = cy + Math.sin(ang) * orbitR;
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('e⁻', ex, ey);
+        }
+        ctx.restore();
+
+        // 排列中心質子與中子團簇
+        const nucleons = [];
+        for (let p = 0; p < cfg.protons; p++) nucleons.push({ type: 'p' });
+        for (let n = 0; n < cfg.neutrons; n++) nucleons.push({ type: 'n' });
+
+        const offsets = nucleons.length === 1
+          ? [{ x: 0, y: 0 }]
+          : nucleons.map((_, idx) => {
+              const a = (idx / nucleons.length) * Math.PI * 2 + state.spinAngle * 0.25;
+              return { x: Math.cos(a) * 14, y: Math.sin(a) * 14 };
+            });
+
+        nucleons.forEach((nuc, idx) => {
+          const nx = cx + offsets[idx].x;
+          const ny = cy + offsets[idx].y;
+          const isP = nuc.type === 'p';
+          ctx.save();
+          const grad = ctx.createRadialGradient(nx - 5, ny - 5, 2, nx, ny, 18);
+          if (isP) {
+            grad.addColorStop(0, '#fda4af');
+            grad.addColorStop(0.6, '#f43f5e');
+            grad.addColorStop(1, '#881337');
+          } else {
+            grad.addColorStop(0, '#f1f5f9');
+            grad.addColorStop(0.6, '#64748b');
+            grad.addColorStop(1, '#1e293b');
+          }
+          ctx.fillStyle = grad;
+          ctx.shadowColor = isP ? '#f43f5e' : '#94a3b8';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 17, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isP ? 'p⁺' : 'n⁰', nx, ny);
+          ctx.restore();
+        });
+
+        updateTelemetry([
+          `當前核種：${cfg.name} ｜ 原子量：約 ${cfg.mass}`,
+          `核子組成：${cfg.protons} 顆質子 (p⁺) + ${cfg.neutrons} 顆中子 (n⁰)`
+        ]);
+      }
+    }
+
+    /** 模型 7：夸克與粒子物理標準模型繪製與更新 */
+    function updateAndDrawQuark(dt) {
+      const state = simState.quark;
+      const cx = width / 2;
+      const cy = height / 2;
+      const nucR = Math.min(width, height) * 0.29;
+      state.gluonPhase += dt * 4.5;
+
+      drawGrid('rgba(217, 70, 239, 0.05)');
+
+      // 繪製核子（質子或中子）的強交互作用邊界球殼
+      const isProton = state.nucleonType === 'proton';
+      ctx.save();
+      const shellGrad = ctx.createRadialGradient(cx, cy, nucR * 0.15, cx, cy, nucR);
+      shellGrad.addColorStop(0, isProton ? 'rgba(244, 63, 94, 0.14)' : 'rgba(56, 189, 248, 0.14)');
+      shellGrad.addColorStop(0.8, isProton ? 'rgba(217, 70, 239, 0.08)' : 'rgba(99, 102, 241, 0.08)');
+      shellGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = shellGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, nucR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = isProton ? 'rgba(244, 114, 182, 0.4)' : 'rgba(129, 140, 248, 0.4)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, nucR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        isProton ? '質子 Proton (uud) ・ 淨電荷 +1 e' : '中子 Neutron (udd) ・ 淨電荷 0',
+        cx,
+        cy - nucR - 12
+      );
+      ctx.restore();
+
+      // 計算三顆夸克的即時位置（含自然微小振動與使用者拖曳的強力彈簧回復）
+      const orbitDist = nucR * 0.46;
+      const positions = state.quarks.map((q, idx) => {
+        const angle = q.baseAngle + Math.sin(state.gluonPhase * 0.4 + idx * 2) * 0.18;
+        const homeX = cx + Math.cos(angle) * orbitDist;
+        const homeY = cy + Math.sin(angle) * orbitDist;
+
+        if (!(pointer.isDown && pointer.draggedId === idx)) {
+          // 強交互作用力把被拉遠的夸克彈回核子內部
+          const ax = -q.dragX * 65;
+          const ay = -q.dragY * 65;
+          q.vx = (q.vx + ax * dt) * 0.82;
+          q.vy = (q.vy + ay * dt) * 0.82;
+          q.dragX += q.vx * dt;
+          q.dragY += q.vy * dt;
+        }
+        return {
+          x: homeX + q.dragX,
+          y: homeY + q.dragY,
+          stretch: Math.hypot(q.dragX, q.dragY)
+        };
+      });
+
+      // 繪製三顆夸克之間的「膠子場通量管 (Gluon Flux Tubes)」
+      let maxStretch = 0;
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3;
+        const p1 = positions[i];
+        const p2 = positions[j];
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        maxStretch = Math.max(maxStretch, positions[i].stretch);
+
+        ctx.save();
+        // 根據拉伸距離改變膠子弦線發光強度
+        const tension = Math.min(1, dist / (nucR * 1.4));
+        ctx.strokeStyle = tension > 0.7 ? 'rgba(251, 191, 36, 0.85)' : 'rgba(217, 70, 239, 0.55)';
+        ctx.lineWidth = 2 + tension * 2.5;
+
+        // 繪製波浪形膠子交換路徑
+        const steps = 24;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const nx = -dy / (dist || 1);
+        const ny = dx / (dist || 1);
+
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const env = Math.sin(t * Math.PI);
+          const wave = Math.sin(t * 18 - state.gluonPhase * 2.2) * (5 + tension * 4) * env;
+          const wx = p1.x + dx * t + nx * wave;
+          const wy = p1.y + dy * t + ny * wave;
+          if (s === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 更新並繪製 SLAC 高能電子深度非彈性散射測試粒子
+      for (let i = state.electrons.length - 1; i >= 0; i--) {
+        const el = state.electrons[i];
+        el.x += el.vx * dt;
+        el.y += el.vy * dt;
+        el.trail.push({ x: el.x, y: el.y });
+        if (el.trail.length > 26) el.trail.shift();
+
+        const targetQ = positions[el.targetIdx];
+        if (!el.scattered && Math.hypot(el.x - targetQ.x, el.y - targetQ.y) < 28) {
+          el.scattered = true;
+          const scatterDir = el.y <= targetQ.y ? -1 : 1;
+          el.vx = 180;
+          el.vy = scatterDir * 310;
+          state.scatterCount++;
+          showToast(`高能電子撞擊 ${state.quarks[el.targetIdx].flavor} 夸克發生大角度散射！`);
+        }
+
+        ctx.save();
+        ctx.strokeStyle = el.scattered ? '#fbbf24' : '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        el.trail.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(el.x, el.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (el.x > width + 20 || el.y < -20 || el.y > height + 20) {
+          state.electrons.splice(i, 1);
+        }
+      }
+
+      // 繪製三顆夸克本體與標籤
+      state.quarks.forEach((q, idx) => {
+        const pos = positions[idx];
+        const r = 22;
+        ctx.save();
+        const grad = ctx.createRadialGradient(pos.x - 6, pos.y - 6, 2, pos.x, pos.y, r);
+        grad.addColorStop(0, q.glow);
+        grad.addColorStop(0.65, q.fill);
+        grad.addColorStop(1, '#0f172a');
+
+        ctx.shadowColor = q.fill;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(q.flavor, pos.x, pos.y - 3);
+
+        ctx.font = '600 9px Inter, sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(`${q.charge}e`, pos.x, pos.y + 10);
+        ctx.restore();
+      });
+
+      const confinementStatus = maxStretch > nucR * 0.65
+        ? '強力場高度拉伸（夸克禁閉阻止單獨脫離！）'
+        : '膠子傳遞強交互作用，維持三色荷色中性平衡';
+      updateTelemetry([
+        `構成粒子：${isProton ? '2 上夸克 (u) + 1 下夸克 (d)' : '1 上夸克 (u) + 2 下夸克 (d)'}`,
+        `狀態：${confinementStatus}`
+      ]);
+    }
+
+    /** 繪製背景科技感微格線 */
+    function drawGrid(color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      const step = 36;
+      for (let x = 0; x < width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /** 更新畫布左下角遙測數據 */
+    function updateTelemetry(lines, isHtml = false) {
+      const box = document.getElementById('telemetryBox');
+      if (!box) return;
+      if (isHtml) {
+        box.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
+      } else {
+        box.innerHTML = lines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. 主動畫迴圈與響應式 Canvas 尺寸管理
+    // -------------------------------------------------------------------------
+    function resizeCanvas() {
+      if (!canvasWrapper || !canvas) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(280, rect.width);
+      height = Math.max(260, rect.height);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function animate(timestamp) {
+      try {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const modelId = MODELS_DATA[currentModelIndex].id;
+        if (modelId === 'dalton') updateAndDrawDalton(dt);
+        else if (modelId === 'thomson') updateAndDrawThomson(dt);
+        else if (modelId === 'rutherford') updateAndDrawRutherford(dt);
+        else if (modelId === 'bohr') updateAndDrawBohr(dt);
+        else if (modelId === 'quantum') updateAndDrawQuantum(dt);
+        else if (modelId === 'chadwick') updateAndDrawChadwick(dt);
+        else if (modelId === 'quark') updateAndDrawQuark(dt);
+      } catch (err) {
+        console.error('動畫更新發生錯誤:', err);
+      }
+      animationFrameId = requestAnimationFrame(animate);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. 畫布滑鼠與觸控互動事件
+    // -------------------------------------------------------------------------
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function handlePointerDown(e) {
+      const pos = getPointerPos(e);
+      pointer.isDown = true;
+      pointer.x = pos.x;
+      pointer.y = pos.y;
+      pointer.lastX = pos.x;
+      pointer.lastY = pos.y;
+      pointer.draggedId = null;
+
+      const modelId = MODELS_DATA[currentModelIndex].id;
+
+      if (modelId === 'dalton') {
+        spawnDaltonAtom(pos.x, pos.y);
+        showToast('已新增一顆不可分割實心原子！');
+      } else if (modelId === 'thomson') {
+        // 偵測是否抓到某顆電子
+        const cx = width / 2, cy = height / 2;
+        const sphereR = Math.min(width, height) * 0.32;
+        let closest = null, minDist = 28;
+        simState.thomson.electrons.forEach(el => {
+          const ex = cx + Math.cos(el.baseAngle) * (sphereR * el.baseFrac) + el.dx;
+          const ey = cy + Math.sin(el.baseAngle) * (sphereR * el.baseFrac) + el.dy;
+          const d = Math.hypot(pos.x - ex, pos.y - ey);
+          if (d < minDist) {
+            minDist = d;
+            closest = el.id;
+          }
+        });
+        pointer.draggedId = closest;
+      } else if (modelId === 'rutherford') {
+        fireAlphaParticle(pos.y);
+      } else if (modelId === 'bohr') {
+        // 依點擊距離決定躍遷至哪個能階軌道
+        const cx = width / 2, cy = height / 2 - 12;
+        const maxR = Math.min(width, height) * 0.39;
+        const dist = Math.hypot(pos.x - cx, pos.y - cy);
+        const level = Math.max(1, Math.min(4, Math.round((dist / maxR) * 4)));
+        setBohrLevel(level);
+      } else if (modelId === 'chadwick') {
+        fireChadwickExperiment();
+        renderControls();
+      } else if (modelId === 'quark') {
+        // 偵測是否抓到某顆夸克以測試強交互作用禁閉
+        const cx = width / 2, cy = height / 2;
+        const nucR = Math.min(width, height) * 0.29;
+        const orbitDist = nucR * 0.46;
+        let closest = null, minDist = 32;
+        simState.quark.quarks.forEach((q, idx) => {
+          const angle = q.baseAngle + Math.sin(simState.quark.gluonPhase * 0.4 + idx * 2) * 0.18;
+          const qx = cx + Math.cos(angle) * orbitDist + q.dragX;
+          const qy = cy + Math.sin(angle) * orbitDist + q.dragY;
+          const d = Math.hypot(pos.x - qx, pos.y - qy);
+          if (d < minDist) {
+            minDist = d;
+            closest = idx;
+          }
+        });
+        pointer.draggedId = closest;
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!pointer.isDown) return;
+      const pos = getPointerPos(e);
+      const dx = pos.x - pointer.lastX;
+      const dy = pos.y - pointer.lastY;
+      pointer.x = pos.x;
+      pointer.y = pos.y;
+      pointer.lastX = pos.x;
+      pointer.lastY = pos.y;
+
+      const modelId = MODELS_DATA[currentModelIndex].id;
+      if (modelId === 'quantum') {
+        simState.quantum.rotY += dx * 0.012;
+        simState.quantum.rotX += dy * 0.012;
+      } else if (modelId === 'quark' && pointer.draggedId !== null) {
+        const q = simState.quark.quarks[pointer.draggedId];
+        const maxPull = Math.min(width, height) * 0.34;
+        const nextX = q.dragX + dx;
+        const nextY = q.dragY + dy;
+        const pullDist = Math.hypot(nextX, nextY);
+        if (pullDist <= maxPull) {
+          q.dragX = nextX;
+          q.dragY = nextY;
+        }
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!pointer.isDown) return;
+      const pos = getPointerPos(e);
+      const dx = pos.x - pointer.lastX;
+      const dy = pos.y - pointer.lastY;
+      pointer.x = pos.x;
+      pointer.y = pos.y;
+      pointer.lastX = pos.x;
+      pointer.lastY = pos.y;
+
+      const modelId = MODELS_DATA[currentModelIndex].id;
+      if (modelId === 'quantum') {
+        simState.quantum.rotY += dx * 0.012;
+        simState.quantum.rotX += dy * 0.012;
+      }
+    }
+
+    function handlePointerUp() {
+      pointer.isDown = false;
+      pointer.draggedId = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. UI 渲染與模型切換控制
+    // -------------------------------------------------------------------------
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = MODELS_DATA.map((m, idx) => {
+        const isActive = idx === currentModelIndex;
+        const activeClasses = 'bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/15 ring-1 ring-cyan-400/40';
+        const idleClasses = 'bg-space-800/60 border-slate-700/70 text-slate-400 hover:bg-space-800 hover:text-slate-200 hover:border-slate-600';
+        return `
+          <button type="button" data-index="${idx}" class="timeline-btn text-left p-2.5 sm:p-3 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-0.5 ${isActive ? activeClasses : idleClasses}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-mono font-bold ${isActive ? 'text-cyan-300' : 'text-slate-500'}">${m.year}</span>
+              ${isActive ? '<span class="w-2 h-2 rounded-full bg-cyan-400"></span>' : ''}
+            </div>
+            <div class="text-sm font-bold truncate">${m.shortName}</div>
+            <div class="text-[11px] opacity-75 truncate">${m.nickname.split(' ')[0]}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.timeline-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectModel(Number(btn.dataset.index));
+        });
+      });
+    }
+
+    /** 根據當前模型產生底部互動控制按鈕與滑桿 */
+    function renderControls() {
+      const container = document.getElementById('controlsContainer');
+      const modelId = MODELS_DATA[currentModelIndex].id;
+
+      if (modelId === 'dalton') {
+        const isMol = simState.dalton.moleculeMode;
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnDaltonAdd" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+              + 新增原子球
+            </button>
+            <button id="btnDaltonWater" type="button" class="px-3.5 py-2 rounded-xl ${isMol ? 'bg-cyan-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'} text-xs sm:text-sm font-medium transition cursor-pointer">
+              ${isMol ? '解除水分子結合' : '合成水分子 (H₂O)'}
+            </button>
+            <button id="btnDaltonReset" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm transition cursor-pointer">
+              重置碰撞
+            </button>
+          </div>
+          <span class="text-xs text-slate-400">提示：點擊畫布空白處也可直接生成原子</span>
+        `;
+        document.getElementById('btnDaltonAdd').onclick = () => spawnDaltonAtom(width * (0.2 + Math.random() * 0.6), height * (0.2 + Math.random() * 0.6));
+        document.getElementById('btnDaltonWater').onclick = () => {
+          simState.dalton.moleculeMode = !simState.dalton.moleculeMode;
+          showToast(simState.dalton.moleculeMode ? '依定比定律以 2:1 合成水分子！' : '已恢復自由彈性碰撞');
+          renderControls();
+        };
+        document.getElementById('btnDaltonReset').onclick = () => { initDalton(); renderControls(); };
+      }
+      else if (modelId === 'thomson') {
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3 w-full">
+            <label for="electricFieldSlider" class="text-xs sm:text-sm font-medium text-rose-200 whitespace-nowrap">外加電場強度：</label>
+            <input id="electricFieldSlider" type="range" min="-100" max="100" value="${simState.thomson.electricField}" class="flex-1 min-w-[140px] accent-rose-500 cursor-pointer">
+            <button id="btnThomsonReset" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm transition cursor-pointer">
+              歸零電場
+            </button>
+          </div>
+        `;
+        const slider = document.getElementById('electricFieldSlider');
+        slider.oninput = (e) => { simState.thomson.electricField = Number(e.target.value); };
+        document.getElementById('btnThomsonReset').onclick = () => {
+          simState.thomson.electricField = 0;
+          slider.value = 0;
+          showToast('已關閉外加電場，電子回復平衡分佈');
+        };
+      }
+      else if (modelId === 'rutherford') {
+        const auto = simState.rutherford.autoFire;
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnFireOne" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+              精準轟擊原子核
+            </button>
+            <button id="btnToggleAuto" type="button" class="px-3.5 py-2 rounded-xl ${auto ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 border border-slate-700'} text-xs sm:text-sm font-medium transition cursor-pointer">
+              連續發射：${auto ? '開啟' : '暫停'}
+            </button>
+            <button id="btnResetStats" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm transition cursor-pointer">
+              清除統計
+            </button>
+          </div>
+          <span class="text-xs text-slate-400">綠＝穿透｜黃＝偏轉｜紅＝大角度反彈</span>
+        `;
+        document.getElementById('btnFireOne').onclick = () => {
+          // 刻意瞄準原子核附近發射，確保使用者能親眼見到反彈現象
+          fireAlphaParticle(height / 2 + (Math.random() - 0.5) * 14);
+          showToast('發射高能 α 粒子直擊原子核附近！');
+        };
+        document.getElementById('btnToggleAuto').onclick = () => {
+          simState.rutherford.autoFire = !simState.rutherford.autoFire;
+          renderControls();
+        };
+        document.getElementById('btnResetStats').onclick = () => {
+          simState.rutherford.stats = { total: 0, passed: 0, deflected: 0, backscattered: 0 };
+          simState.rutherford.alphaParticles = [];
+        };
+      }
+      else if (modelId === 'bohr') {
+        const cur = simState.bohr.targetN;
+        const levelBtns = [1, 2, 3, 4].map(n => `
+          <button type="button" data-level="${n}" class="bohr-lvl-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${cur === n ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'}">
+            n = ${n}
+          </button>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400 mr-1">切換電子能階：</span>
+            ${levelBtns}
+          </div>
+          <button id="btnBohrDrop" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            激發並釋放可見光 (n=3→2)
+          </button>
+        `;
+        container.querySelectorAll('.bohr-lvl-btn').forEach(b => {
+          b.onclick = () => setBohrLevel(Number(b.dataset.level));
+        });
+        document.getElementById('btnBohrDrop').onclick = () => {
+          if (simState.bohr.targetN !== 3) {
+            setBohrLevel(3);
+            setTimeout(() => {
+              if (MODELS_DATA[currentModelIndex].id === 'bohr') setBohrLevel(2);
+            }, 650);
+          } else {
+            setBohrLevel(2);
+          }
+        };
+      }
+      else if (modelId === 'quantum') {
+        const curOrb = simState.quantum.orbital;
+        const orbBtns = ['1s', '2s', '2p', '3d'].map(orb => `
+          <button type="button" data-orb="${orb}" class="orb-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${curOrb === orb ? 'bg-violet-500 text-white shadow-md shadow-violet-500/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'}">
+            ${orb} 軌域
+          </button>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            ${orbBtns}
+          </div>
+          <button id="btnMeasure" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            進行位置觀測 (波函數塌縮)
+          </button>
+        `;
+        container.querySelectorAll('.orb-btn').forEach(b => {
+          b.onclick = () => {
+            generateQuantumCloud(b.dataset.orb);
+            showToast(`已切換至氫原子 ${b.dataset.orb} 軌域機率雲`);
+            renderControls();
+          };
+        });
+        document.getElementById('btnMeasure').onclick = measureElectronPosition;
+      }
+      else if (modelId === 'chadwick') {
+        const isExp = simState.chadwick.mode === 'experiment';
+        const curIso = simState.chadwick.isotope;
+        const isoBtns = [
+          { key: 'H1', label: '¹H 氕' },
+          { key: 'H2', label: '²H 氘' },
+          { key: 'H3', label: '³H 氚' },
+          { key: 'He4', label: '⁴He 氦' }
+        ].map(item => `
+          <button type="button" data-iso="${item.key}" class="iso-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${!isExp && curIso === item.key ? 'bg-teal-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'}">
+            ${item.label}
+          </button>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnFireChadwick" type="button" class="px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/40 text-teal-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              發射 α 粒子轟擊鈹靶
+            </button>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-slate-400">同位素檢視：</span>
+              ${isoBtns}
+            </div>
+          </div>
+        `;
+        document.getElementById('btnFireChadwick').onclick = () => {
+          fireChadwickExperiment();
+          renderControls();
+        };
+        container.querySelectorAll('.iso-btn').forEach(b => {
+          b.onclick = () => setChadwickIsotope(b.dataset.iso);
+        });
+      }
+      else if (modelId === 'quark') {
+        const isProton = simState.quark.nucleonType === 'proton';
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnQuarkProton" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${isProton ? 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'}">
+              質子 Proton (uud)
+            </button>
+            <button id="btnQuarkNeutron" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${!isProton ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'}">
+              中子 Neutron (udd)
+            </button>
+            <button id="btnSlacFire" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+              高能電子散射測試 (SLAC)
+            </button>
+          </div>
+          <span class="text-xs text-slate-400">拖曳任一夸克可體驗強交互作用禁閉</span>
+        `;
+        document.getElementById('btnQuarkProton').onclick = () => {
+          initQuark('proton');
+          showToast('已切換至質子：由 2 個上夸克 (u) 與 1 個下夸克 (d) 組成');
+          renderControls();
+        };
+        document.getElementById('btnQuarkNeutron').onclick = () => {
+          initQuark('neutron');
+          showToast('已切換至中子：由 1 個上夸克 (u) 與 2 個下夸克 (d) 組成');
+          renderControls();
+        };
+        document.getElementById('btnSlacFire').onclick = fireSlacElectron;
+      }
+    }
+
+    /** 切換至指定索引的原子模型 */
+    function selectModel(index) {
+      if (index < 0 || index >= MODELS_DATA.length) return;
+      currentModelIndex = index;
+      const m = MODELS_DATA[index];
+
+      // 更新背景氛圍微光色彩
+      const glow1 = document.getElementById('bgGlow1');
+      const glow2 = document.getElementById('bgGlow2');
+      glow1.className = `absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl transition-colors duration-700 ${m.glow1}`;
+      glow2.className = `absolute top-1/2 -right-32 w-96 h-96 rounded-full blur-3xl transition-colors duration-700 ${m.glow2}`;
+
+      // 更新步驟指示與解析卡片文字
+      document.getElementById('stepIndicator').textContent = `${index + 1} / ${MODELS_DATA.length}`;
+      document.getElementById('labTitle').textContent = m.labTitle;
+      document.getElementById('labHint').textContent = m.labHint;
+
+      document.getElementById('infoYear').textContent = `${m.year} 年`;
+      document.getElementById('infoNickname').textContent = m.nickname;
+      document.getElementById('infoTitle').textContent = m.title;
+      document.getElementById('infoScientist').textContent = m.scientist;
+      document.getElementById('infoSummary').textContent = m.summary;
+      document.getElementById('infoExperiment').textContent = m.experiment;
+      document.getElementById('infoLimitation').textContent = m.limitation;
+
+      document.getElementById('infoPoints').innerHTML = m.points.map(pt => `
+        <li class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-2 shrink-0"></span>
+          <span>${escapeHtml(pt)}</span>
+        </li>
+      `).join('');
+
+      // 更新上下頁按鈕狀態
+      document.getElementById('prevModelBtn').disabled = index === 0;
+      document.getElementById('nextModelBtn').disabled = index === MODELS_DATA.length - 1;
+
+      // 初始化該模型的互動模擬
+      if (m.id === 'dalton') initDalton();
+      else if (m.id === 'thomson') initThomson();
+      else if (m.id === 'rutherford') initRutherford();
+      else if (m.id === 'bohr') initBohr();
+      else if (m.id === 'quantum') generateQuantumCloud(simState.quantum.orbital);
+      else if (m.id === 'chadwick') initChadwick();
+      else if (m.id === 'quark') initQuark(simState.quark.nucleonType);
+
+      renderTimeline();
+      renderControls();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. 彈窗功能：總表比較 與 隨堂測驗
+    // -------------------------------------------------------------------------
+    function openCompareModal() {
+      const tbody = document.getElementById('compareTableBody');
+      tbody.innerHTML = MODELS_DATA.map((m, idx) => `
+        <tr class="hover:bg-space-800/70 transition cursor-pointer" data-jump="${idx}">
+          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${m.year} ${m.shortName}</td>
+          <td class="py-3 px-3 text-cyan-300 font-medium">${m.nickname.split(' ')[0]}</td>
+          <td class="py-3 px-3">${m.tableSummary.discovery}</td>
+          <td class="py-3 px-3">${m.tableSummary.structure}</td>
+          <td class="py-3 px-3 text-slate-200">${m.tableSummary.breakthrough}</td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('tr').forEach(tr => {
+        tr.onclick = () => {
+          selectModel(Number(tr.dataset.jump));
+          closeModal('compareModal');
+        };
+      });
+
+      showModal('compareModal');
+    }
+
+    let quizState = { idx: 0, score: 0, answered: false };
+
+    function startQuiz() {
+      quizState = { idx: 0, score: 0, answered: false };
+      renderQuizQuestion();
+      showModal('quizModal');
+    }
+
+    function renderQuizQuestion() {
+      const body = document.getElementById('quizBody');
+      if (quizState.idx >= QUIZ_QUESTIONS.length) {
+        const pct = Math.round((quizState.score / QUIZ_QUESTIONS.length) * 100);
+        const comment = pct === 100 ? '太厲害了！你已經完全掌握原子模型的演進史！' :
+                        pct >= 60 ? '表現很棒！再複習一下細節就能滿分囉！' :
+                        '沒關係，多操作幾個互動實驗室再來挑戰吧！';
+        body.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border-2 border-cyan-400 text-2xl font-extrabold text-cyan-300">
+              ${quizState.score} / ${QUIZ_QUESTIONS.length}
+            </div>
+            <h4 class="text-xl font-bold text-white">測驗完成！（正確率 ${pct}%）</h4>
+            <p class="text-sm text-slate-300">${comment}</p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button id="retryQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition cursor-pointer">
+                再挑戰一次
+              </button>
+              <button id="finishQuizBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer">
+                返回實驗室
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('retryQuizBtn').onclick = startQuiz;
+        document.getElementById('finishQuizBtn').onclick = () => closeModal('quizModal');
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[quizState.idx];
+      body.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>第 ${quizState.idx + 1} 題 / 共 ${QUIZ_QUESTIONS.length} 題</span>
+          <span class="text-cyan-400 font-semibold">目前得分：${quizState.score}</span>
+        </div>
+        <h4 class="text-base sm:text-lg font-bold text-white leading-snug">${q.question}</h4>
+        <div id="quizOptions" class="space-y-2.5">
+          ${q.options.map((opt, i) => `
+            <button type="button" data-opt="${i}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl bg-space-800 hover:bg-slate-700/80 border border-slate-700 text-sm text-slate-200 transition cursor-pointer">
+              <span class="inline-block w-6 font-bold text-cyan-400">${String.fromCharCode(65 + i)}.</span> ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizFeedback" class="hidden rounded-xl p-3.5 text-sm leading-relaxed"></div>
+        <div class="flex justify-end pt-1">
+          <button id="nextQuizBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition cursor-pointer">
+            ${quizState.idx === QUIZ_QUESTIONS.length - 1 ? '查看總成績' : '下一題 →'}
+          </button>
+        </div>
+      `;
+
+      body.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (quizState.answered) return;
+          quizState.answered = true;
+          const chosen = Number(btn.dataset.opt);
+          const isCorrect = chosen === q.answer;
+          if (isCorrect) quizState.score++;
+
+          body.querySelectorAll('.quiz-opt-btn').forEach((b, idx) => {
+            b.disabled = true;
+            b.classList.remove('hover:bg-slate-700/80', 'cursor-pointer');
+            if (idx === q.answer) {
+              b.className = 'w-full text-left px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400 text-sm text-emerald-100 font-medium';
+            } else if (idx === chosen && !isCorrect) {
+              b.className = 'w-full text-left px-4 py-3 rounded-xl bg-rose-500/20 border border-rose-400 text-sm text-rose-100';
+            } else {
+              b.className = 'w-full text-left px-4 py-3 rounded-xl bg-space-800/40 border border-slate-800 text-sm text-slate-500';
+            }
+          });
+
+          const fb = document.getElementById('quizFeedback');
+          fb.classList.remove('hidden');
+          fb.className = `rounded-xl p-3.5 text-sm leading-relaxed border ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`;
+          fb.innerHTML = `<strong>${isCorrect ? '答對了！' : '答錯囉！'}</strong> ${q.explanation}`;
+
+          const nextBtn = document.getElementById('nextQuizBtn');
+          nextBtn.classList.remove('hidden');
+          nextBtn.onclick = () => {
+            quizState.idx++;
+            quizState.answered = false;
+            renderQuizQuestion();
+          };
+        };
+      });
+    }
+
+    function showModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. 程式啟動入口 (window.onload)
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      try {
+        canvas = document.getElementById('atomCanvas');
+        canvasWrapper = document.getElementById('canvasWrapper');
+        ctx = canvas.getContext('2d');
+
+        // 初始化畫布尺寸並監聽視窗縮放
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 綁定畫布 Pointer 事件（同時支援滑鼠與觸控）
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        window.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('pointercancel', handlePointerUp);
+
+        // 綁定上下模型切換按鈕與鍵盤左右方向鍵
+        document.getElementById('prevModelBtn').addEventListener('click', () => selectModel(currentModelIndex - 1));
+        document.getElementById('nextModelBtn').addEventListener('click', () => selectModel(currentModelIndex + 1));
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') selectModel(currentModelIndex - 1);
+          if (e.key === 'ArrowRight') selectModel(currentModelIndex + 1);
+          if (e.key === 'Escape') {
+            closeModal('compareModal');
+            closeModal('quizModal');
+          }
+        });
+
+        // 綁定彈窗按鈕與遮罩點擊關閉
+        document.getElementById('openCompareBtn').addEventListener('click', openCompareModal);
+        document.getElementById('closeCompareBtn').addEventListener('click', () => closeModal('compareModal'));
+        document.getElementById('compareModal').addEventListener('click', (e) => {
+          if (e.target.id === 'compareModal') closeModal('compareModal');
+        });
+
+        document.getElementById('openQuizBtn').addEventListener('click', startQuiz);
+        document.getElementById('closeQuizBtn').addEventListener('click', () => closeModal('quizModal'));
+        document.getElementById('quizModal').addEventListener('click', (e) => {
+          if (e.target.id === 'quizModal') closeModal('quizModal');
+        });
+
+        // 預設載入第一個模型（道爾頓）並啟動主動畫迴圈
+        selectModel(0);
+        animationFrameId = requestAnimationFrame(animate);
+      } catch (error) {
+        console.error('應用程式初始化失敗:', error);
+      }
+    };
+  </script>
+</body>
+</html>

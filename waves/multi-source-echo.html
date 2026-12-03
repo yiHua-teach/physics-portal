@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多波源回聲與聲納時間差實驗室 | 互動式聲學物理模擬</title>
+    <meta name="description" content="多波源同步聲波包傳播、鏡像反射弧、共用接收器與接收時間差 (Δt) 多通道示波器分析。">
+    <meta name="portal-badge" content="NEW">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        physics: {
+                            dark: '#070B14',
+                            card: '#111827',
+                            accent: '#00F0FF',
+                            wall: '#FFD700'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #050810;
+            color: #E2E8F0;
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.42);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.18s ease-in-out;
+            touch-action: manipulation;
+        }
+
+        .glass-button:hover {
+            background: rgba(0, 240, 255, 0.14);
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+
+        .glass-button.active {
+            background: rgba(0, 240, 255, 0.22);
+            border-color: #00F0FF;
+            color: #00F0FF;
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(8, 12, 22, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        canvas.cursor-crosshair { cursor: crosshair; }
+        canvas.cursor-grab { cursor: grab; }
+        canvas.cursor-grabbing { cursor: grabbing; }
+        canvas.cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-panel sticky top-0 z-50 px-4 py-3 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-cyan-500/25">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300">
+                        多波源回聲與聲納時間差實驗室
+                    </h1>
+                    <p class="text-xs text-gray-400 hidden sm:block">複數聲源同步波包傳播、鏡像反射弧與接收時間差 (Δt) 動態觀測</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono">
+                <div class="bg-gray-900/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 flex items-center gap-2">
+                    <span class="text-gray-400">聲速 v:</span>
+                    <span id="headerSoundSpeed" class="text-cyan-400 font-bold text-sm">340 m/s</span>
+                </div>
+                <div class="bg-gray-900/90 px-3 py-1.5 rounded-lg border border-amber-500/30 flex items-center gap-2">
+                    <span class="text-gray-400">時間差 Δt:</span>
+                    <span id="headerDeltaT" class="text-amber-400 font-bold text-sm">0.000 s</span>
+                </div>
+                <button id="soundToggleBtn" onclick="toggleAudio()" class="glass-button p-2 rounded-lg text-gray-300 hover:text-cyan-400" title="開啟/關閉聲波提示音">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="max-w-7xl mx-auto w-full px-2 sm:px-4 py-4 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left Sidebar: Multi-Source Controls, Δt Analyzer & Physics Settings (4 cols) -->
+        <section class="lg:col-span-4 flex flex-col gap-4">
+            
+            <!-- Reception Mode & Multi-Source Manager -->
+            <div class="glass-panel p-4 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i> 接收模式與複數聲源
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="addSourceAtDefault()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition flex items-center gap-1" title="新增一個聲源">
+                            <i class="fa-solid fa-plus"></i> 新增
+                        </button>
+                        <button id="removeLastSourceBtn" onclick="removeLastSource()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition flex items-center gap-1" title="移除最後一個聲源">
+                            <i class="fa-solid fa-minus"></i> 移除
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reception Mode Toggle -->
+                <div class="grid grid-cols-2 gap-1.5 bg-gray-950/80 p-1 rounded-xl border border-gray-800">
+                    <button id="modeTransceiverBtn" onclick="setReceptionMode('transceiver')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition bg-cyan-500/25 text-cyan-300 border border-cyan-500/50">
+                        各聲源獨立收發
+                    </button>
+                    <button id="modeReceiverBtn" onclick="setReceptionMode('receiver')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition text-gray-400 hover:text-gray-200 border border-transparent">
+                        共用接收器 Rx
+                    </button>
+                </div>
+                <p id="modeDescText" class="text-[11px] text-gray-400 leading-relaxed">
+                    各聲源 <span class="text-cyan-300 font-semibold">S₁, S₂...</span> 同步發射並各自接收回聲，觀察不同距離造成的回聲時間差 Δt。
+                </p>
+
+                <!-- Active Sources List -->
+                <div id="sourceListContainer" class="space-y-1.5 pt-1">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Time Difference (Δt) Live Analysis Card -->
+            <div class="glass-panel p-4 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-stopwatch"></i> 接收時間差 (Δt) 分析
+                    </h2>
+                    <select id="comparePairSelect" onchange="updateTimeDifferenceUI(); drawOscilloscope();" class="bg-gray-900 border border-amber-500/40 text-amber-200 text-[11px] font-mono rounded-lg px-2 py-1 focus:outline-none">
+                        <option value="0-1">比較 S₁ vs S₂</option>
+                    </select>
+                </div>
+
+                <!-- Individual Arrival Times -->
+                <div id="arrivalTimesList" class="space-y-1.5 text-xs font-mono">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <!-- Highlighted Δt Comparison Box -->
+                <div class="bg-gradient-to-r from-amber-950/65 to-cyan-950/55 p-3 rounded-xl border border-amber-500/40 space-y-1.5 font-mono">
+                    <div class="flex justify-between items-center text-xs">
+                        <span id="deltaTLabel" class="text-amber-200 font-bold">時間差 Δt (|t₂ - t₁|):</span>
+                        <span id="deltaTValue" class="text-amber-300 text-base font-black">0.000 s</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px] text-gray-300">
+                        <span>波程路徑差 ΔL (v·Δt):</span>
+                        <span id="deltaPathValue" class="text-cyan-300 font-bold">0.0 m</span>
+                    </div>
+                    <div id="deltaDistRow" class="flex justify-between items-center text-[11px] text-gray-300">
+                        <span>單程距離差 Δd (ΔL/2):</span>
+                        <span id="deltaDistValue" class="text-emerald-300 font-bold">0.0 m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physics Parameters & Display Toggles -->
+            <div class="glass-panel p-4 rounded-2xl space-y-3">
+                <h2 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> 物理參數與動畫視覺
+                </h2>
+
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <label class="text-gray-300 font-medium">介質聲速 v (m/s)</label>
+                        <span id="speedVal" class="font-mono text-cyan-400 font-bold">340 m/s</span>
+                    </div>
+                    <input id="speedSlider" type="range" min="100" max="1500" step="10" value="340" oninput="updateSoundSpeed(this.value)" class="w-full accent-cyan-400 cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-gray-400 mt-1 font-mono">
+                        <button onclick="setPresetSpeed(340)" class="hover:text-cyan-300 transition">空氣 (340)</button>
+                        <button onclick="setPresetSpeed(1480)" class="hover:text-cyan-300 transition">淡水 (1480)</button>
+                        <button onclick="setPresetSpeed(1500)" class="hover:text-cyan-300 transition">海水 (1500)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <label class="text-gray-300 font-medium">動畫播放速率 (慢動作)</label>
+                        <span id="simSpeedVal" class="font-mono text-amber-400 font-bold">0.50x</span>
+                    </div>
+                    <input id="simSpeedSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.50" oninput="updateSimSpeed(this.value)" class="w-full accent-amber-400 cursor-pointer">
+                </div>
+
+                <div class="pt-2 border-t border-gray-800 space-y-2">
+                    <label class="flex items-center justify-between text-xs text-gray-300 cursor-pointer hover:text-white">
+                        <span><i class="fa-solid fa-wifi text-cyan-400 mr-1.5"></i> 顯示多層聲波包與反射弧</span>
+                        <input id="toggleWavefronts" type="checkbox" checked onchange="draw()" class="rounded bg-gray-800 border-gray-700 text-cyan-400 focus:ring-0">
+                    </label>
+                    <label class="flex items-center justify-between text-xs text-gray-300 cursor-pointer hover:text-white">
+                        <span><i class="fa-solid fa-arrow-trend-up text-emerald-400 mr-1.5"></i> 顯示行進射線與前端箭頭</span>
+                        <input id="toggleRays" type="checkbox" checked onchange="draw()" class="rounded bg-gray-800 border-gray-700 text-emerald-400 focus:ring-0">
+                    </label>
+                    <label class="flex items-center justify-between text-xs text-gray-300 cursor-pointer hover:text-white">
+                        <span><i class="fa-solid fa-route text-amber-400 mr-1.5"></i> 顯示最短回聲/接收路徑</span>
+                        <input id="toggleEchoPaths" type="checkbox" checked onchange="draw()" class="rounded bg-gray-800 border-gray-700 text-amber-400 focus:ring-0">
+                    </label>
+                    <label class="flex items-center justify-between text-xs text-gray-300 cursor-pointer hover:text-white">
+                        <span><i class="fa-solid fa-border-all text-gray-400 mr-1.5"></i> 顯示比例網格 (1格 = 50m)</span>
+                        <input id="toggleGrid" type="checkbox" checked onchange="draw()" class="rounded bg-gray-800 border-gray-700 text-gray-400 focus:ring-0">
+                    </label>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Main Column: Canvas & Multi-Channel Oscilloscope (8 cols) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Toolbar: Drawing Tools & Quick Classroom Presets -->
+            <div class="glass-panel p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-cyan-400 mr-1"><i class="fa-solid fa-toolbox"></i> 工具:</span>
+                    <button id="toolSource" onclick="setTool('source')" class="glass-button active px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullseye text-cyan-400"></i> 放置/拖曳聲源
+                    </button>
+                    <button id="toolRemoveSource" onclick="setTool('removeSource')" class="glass-button px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 text-rose-300 hover:text-rose-200">
+                        <i class="fa-solid fa-circle-minus text-rose-400"></i> 移除聲源
+                    </button>
+                    <button id="toolLine" onclick="setTool('line')" class="glass-button px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                        <i class="fa-solid fa-ruler-combined text-amber-400"></i> 直線牆
+                    </button>
+                    <button id="toolFreehand" onclick="setTool('freehand')" class="glass-button px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-nib text-amber-400"></i> 自由繪畫
+                    </button>
+                    <button onclick="clearCanvasWalls()" class="glass-button px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 text-rose-400 hover:text-rose-300">
+                        <i class="fa-solid fa-trash-can"></i> 清除牆面
+                    </button>
+                </div>
+
+                <!-- Compact Quick Presets -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold text-gray-400">配置:</span>
+                    <button onclick="loadPreset('dualEcho')" class="glass-button px-2.5 py-1 rounded-lg text-[11px] text-sky-300 hover:text-white">
+                        雙波源回聲差
+                    </button>
+                    <button onclick="loadPreset('tdoaRx')" class="glass-button px-2.5 py-1 rounded-lg text-[11px] text-emerald-300 hover:text-white">
+                        三波源定位 Rx
+                    </button>
+                    <button onclick="loadPreset('multiWall')" class="glass-button px-2.5 py-1 rounded-lg text-[11px] text-amber-300 hover:text-white">
+                        雙牆多重回聲
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2D Acoustic Wave Simulation Canvas -->
+            <div class="glass-panel p-3 rounded-2xl flex flex-col relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                    <div class="flex items-center gap-2 text-xs">
+                        <span id="statusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="font-bold text-gray-200">2D 多波源聲波傳播與鏡像反射模擬區</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="flex items-center gap-1.5 text-xs text-gray-300 bg-gray-900/80 px-2.5 py-1.5 rounded-lg border border-gray-700/70 cursor-pointer hover:border-cyan-500/40">
+                            <input id="loopToggle" type="checkbox" checked class="rounded bg-gray-800 border-gray-700 text-cyan-400 focus:ring-0">
+                            <span>循環自動發射</span>
+                        </label>
+                        <button id="playPauseBtn" onclick="togglePulseAnimation()" class="px-3.5 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-pause"></i> 暫停
+                        </button>
+                        <button onclick="firePulse()" class="px-2.5 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg text-xs transition flex items-center gap-1" title="立即重新發射脈衝">
+                            <i class="fa-solid fa-rotate-left"></i> 重發
+                        </button>
+                    </div>
+                </div>
+
+                <div id="canvasParent" class="relative w-full aspect-[16/9] bg-physics-dark rounded-xl border border-gray-800 overflow-hidden shadow-inner">
+                    <canvas id="simCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+                    <!-- Top-Left Real-Time Clock HUD -->
+                    <div class="absolute top-3 left-3 pointer-events-none bg-gray-950/85 backdrop-blur border border-gray-700/60 px-3 py-2 rounded-xl font-mono text-xs space-y-1 shadow-lg">
+                        <div class="text-cyan-400 font-bold flex items-center justify-between gap-4">
+                            <span>經過時間 t:</span>
+                            <span id="hudElapsed" class="text-white">0.000 s</span>
+                        </div>
+                        <div class="text-amber-400 flex items-center justify-between gap-4">
+                            <span>比較時間差 Δt:</span>
+                            <span id="hudDeltaT" class="text-white">0.000 s</span>
+                        </div>
+                    </div>
+
+                    <!-- Toast Notification Banner (Non-blocking) -->
+                    <div id="toastBanner" class="hidden absolute top-3 right-3 bg-amber-950/90 border border-amber-400/50 text-amber-200 px-3 py-1.5 rounded-xl text-xs shadow-lg transition-opacity">
+                    </div>
+
+                    <!-- Bottom Instruction Pill -->
+                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none bg-gray-950/90 border border-cyan-500/30 px-3.5 py-1.5 rounded-full text-[11px] text-cyan-200 flex items-center gap-2 shadow-xl whitespace-nowrap max-w-[95%] overflow-hidden text-ellipsis">
+                        <i class="fa-solid fa-hand-pointer text-cyan-400"></i>
+                        <span id="canvasHintText">點擊空白處新增聲源，或直接拖曳聲源 (S₁~S₄) 與接收器 (Rx)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Channel Oscilloscope -->
+            <div class="glass-panel p-3.5 rounded-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="text-xs font-bold text-pink-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wave-square"></i> 多通道聲波接收示波器 (即時標記 Δt 時間差)
+                    </h3>
+                    <div class="flex items-center gap-3 text-[10px] font-mono text-gray-300">
+                        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-cyan-400"></span> 實線：直達/發射波</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span> 虛線標記：反射回波</span>
+                        <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 bg-amber-400/30 border border-amber-400"></span> Δt 時間差區間</span>
+                    </div>
+                </div>
+                <div id="scopeParent" class="w-full h-48 bg-gray-950 rounded-xl border border-gray-800 relative overflow-hidden">
+                    <canvas id="scopeCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="glass-panel mt-4 px-4 py-3 border-t border-gray-800 text-center text-xs text-gray-500">
+        多波源回聲與聲納互動物理模擬系統 — 支援複數聲源波包反射、接收瞬間閃光回饋與接收時間差 (Δt) 即時分析
+    </footer>
+
+    <script>
+        // Canvas & Contexts
+        let canvas, ctx, scopeCanvas, scopeCtx;
+        let lastTimestamp = 0;
+
+        // Acoustic Physics Constants & State
+        let soundSpeed = 340; // m/s
+        let simSpeed = 0.50;  // slow-motion multiplier
+        const metersPerPixel = 1.0;
+
+        // Distinct Source Color Palette (S1 - S4)
+        const SOURCE_PALETTE = [
+            { name: 'S₁', color: '#00F0FF', echoColor: '#38BDF8', glow: 'rgba(0, 240, 255, 0.35)', pitch: 880 },
+            { name: 'S₂', color: '#FF9F1C', echoColor: '#FBBF24', glow: 'rgba(255, 159, 28, 0.35)', pitch: 659.25 },
+            { name: 'S₃', color: '#10B981', echoColor: '#34D399', glow: 'rgba(16, 185, 129, 0.35)', pitch: 554.37 },
+            { name: 'S₄', color: '#C084FC', echoColor: '#E879F9', glow: 'rgba(192, 132, 252, 0.35)', pitch: 440 }
+        ];
+
+        // Reception Mode: 'transceiver' (each source receives its own echo) or 'receiver' (shared Rx receives all)
+        let receptionMode = 'transceiver';
+
+        // Multi-source, Receiver & Walls state
+        let sources = [];
+        let receiverNode = { x: 140, y: 310 };
+        let walls = [];
+
+        // Interaction & Drawing state
+        let currentTool = 'source';
+        let isDrawingWall = false;
+        let lineStart = null;
+        let tempLineEnd = null;
+        let freehandPoints = [];
+        let draggedItem = null; // { type: 'source', index: number } or { type: 'receiver' }
+        let hoveredSourceIdx = -1;
+        let pointerDownPos = null;
+        let hasMovedDuringDrag = false;
+
+        // Simulation Pulse & Visual Ripple Bursts State
+        let isAnimating = true;
+        let elapsedTime = 0;
+        let maxCycleDuration = 2.6;
+        let arrivalEventsBySource = []; // Array of arrays of arrival objects per source
+        let triggeredEventKeys = new Set();
+        let receptionBursts = []; // Visual flash rings when waves arrive at receivers
+
+        // Web Audio Synthesizer
+        let audioEnabled = true;
+        let audioCtx = null;
+        let toastTimeout = null;
+
+        function ensureAudioContext() {
+            if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('soundIcon');
+            if (icon) {
+                icon.className = audioEnabled
+                    ? 'fa-solid fa-volume-high text-sm text-cyan-400'
+                    : 'fa-solid fa-volume-xmark text-sm text-gray-500';
+            }
+            showToast(audioEnabled ? '已開啟聲波提示音' : '已靜音聲波提示音');
+        }
+
+        function playPingSound(freq = 660, duration = 0.14, gainPeak = 0.08) {
+            if (!audioEnabled) return;
+            try {
+                ensureAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {
+                // Ignore audio autoplay errors gracefully
+            }
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            if (!banner) return;
+            banner.textContent = msg;
+            banner.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 2600);
+        }
+
+        // Geometry Helpers
+        function dist(a, b) {
+            return Math.hypot(b.x - a.x, b.y - a.y);
+        }
+
+        function reflectPointAcrossLine(pt, wall) {
+            const dx = wall.x2 - wall.x1;
+            const dy = wall.y2 - wall.y1;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq < 1e-6) return { x: pt.x, y: pt.y };
+            const t = ((pt.x - wall.x1) * dx + (pt.y - wall.y1) * dy) / lenSq;
+            const footX = wall.x1 + t * dx;
+            const footY = wall.y1 + t * dy;
+            return {
+                x: 2 * footX - pt.x,
+                y: 2 * footY - pt.y
+            };
+        }
+
+        function signedDistanceToWallLine(pt, wall) {
+            const dx = wall.x2 - wall.x1;
+            const dy = wall.y2 - wall.y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 1e-6) return 0;
+            const nx = -dy / len;
+            const ny = dx / len;
+            return (pt.x - wall.x1) * nx + (pt.y - wall.y1) * ny;
+        }
+
+        function segmentIntersection(p1, p2, p3, p4) {
+            const s1x = p2.x - p1.x;
+            const s1y = p2.y - p1.y;
+            const s2x = p4.x - p3.x;
+            const s2y = p4.y - p3.y;
+            const denom = -s2x * s1y + s1x * s2y;
+            if (Math.abs(denom) < 1e-7) return null;
+
+            const s = (-s1y * (p1.x - p3.x) + s1x * (p1.y - p3.y)) / denom;
+            const t = (s2x * (p1.y - p3.y) - s2y * (p1.x - p3.x)) / denom;
+
+            if (s >= 0 && s <= 1 && t >= 0 && t <= 1) {
+                return {
+                    x: p1.x + t * s1x,
+                    y: p1.y + t * s1y,
+                    t: t,
+                    s: s
+                };
+            }
+            return null;
+        }
+
+        function isSegmentBlocked(p1, p2, ignoreWallIdx = -1) {
+            for (let i = 0; i < walls.length; i++) {
+                if (i === ignoreWallIdx) continue;
+                const w = walls[i];
+                const hit = segmentIntersection(p1, p2, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 });
+                if (hit && hit.t > 0.01 && hit.t < 0.99) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Compute All Arrival Times (Direct + Specular Reflections) for Each Source
+        function recomputeAllPhysics() {
+            arrivalEventsBySource = sources.map((src, sIdx) => {
+                const target = receptionMode === 'transceiver' ? src : receiverNode;
+                const events = [];
+
+                // 1. In shared receiver mode, check direct path S -> Rx
+                if (receptionMode === 'receiver') {
+                    const directDistPx = dist(src, target);
+                    const blocked = isSegmentBlocked(src, target, -1);
+                    if (!blocked && directDistPx > 1) {
+                        const pathMeters = directDistPx * metersPerPixel;
+                        events.push({
+                            time: pathMeters / soundSpeed,
+                            pathLength: pathMeters,
+                            type: 'direct',
+                            bouncePoint: null,
+                            wallIndex: -1,
+                            amplitude: Math.max(0.35, 1.0 / (1 + pathMeters / 700))
+                        });
+                    }
+                }
+
+                // 2. First-order specular reflection off each wall segment
+                walls.forEach((w, wIdx) => {
+                    const sSide = signedDistanceToWallLine(src, w);
+                    const tSide = signedDistanceToWallLine(target, w);
+                    // Source and receiver must be on the same side of the reflecting wall
+                    if (sSide * tSide <= 0 || Math.abs(sSide) < 2 || Math.abs(tSide) < 2) return;
+
+                    const mirrorSrc = reflectPointAcrossLine(src, w);
+                    const hit = segmentIntersection(
+                        mirrorSrc,
+                        target,
+                        { x: w.x1, y: w.y1 },
+                        { x: w.x2, y: w.y2 }
+                    );
+
+                    if (hit) {
+                        const bouncePt = { x: hit.x, y: hit.y };
+                        // Check occlusion on incident leg (src -> bouncePt) and reflected leg (bouncePt -> target)
+                        if (!isSegmentBlocked(src, bouncePt, wIdx) && !isSegmentBlocked(bouncePt, target, wIdx)) {
+                            const totalDistPx = dist(src, bouncePt) + dist(bouncePt, target);
+                            const pathMeters = totalDistPx * metersPerPixel;
+                            const decayAmp = Math.max(0.22, 0.78 / (1 + pathMeters / 550));
+                            events.push({
+                                time: pathMeters / soundSpeed,
+                                pathLength: pathMeters,
+                                type: 'echo',
+                                bouncePoint: bouncePt,
+                                wallIndex: wIdx,
+                                amplitude: decayAmp
+                            });
+                        }
+                    }
+                });
+
+                events.sort((a, b) => a.time - b.time);
+                return events;
+            });
+
+            // Determine adaptive cycle duration so all primary arrivals fit nicely
+            let maxT = 1.6;
+            arrivalEventsBySource.forEach(evList => {
+                if (evList.length > 0) {
+                    const earliest = evList[0].time;
+                    if (earliest * 1.35 > maxT) {
+                        maxT = Math.min(6.0, earliest * 1.35);
+                    }
+                }
+            });
+            maxCycleDuration = maxT;
+
+            updateTimeDifferenceUI();
+        }
+
+        // Update Left Sidebar Δt Analysis & Header Readouts
+        function updateTimeDifferenceUI() {
+            const listEl = document.getElementById('arrivalTimesList');
+            const pairSelect = document.getElementById('comparePairSelect');
+            if (!listEl || !pairSelect) return;
+
+            // Render each source's earliest arrival
+            listEl.innerHTML = sources.map((src, idx) => {
+                const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                const evs = arrivalEventsBySource[idx] || [];
+                const first = evs[0];
+                if (!first) {
+                    return `
+                        <div class="flex items-center justify-between bg-gray-900/60 px-2.5 py-1.5 rounded-lg border border-gray-800">
+                            <span class="font-bold" style="color:${pal.color}">${pal.name}</span>
+                            <span class="text-gray-500">尚未接收到回波</span>
+                        </div>
+                    `;
+                }
+                const tag = first.type === 'direct' ? '直達' : '回聲';
+                return `
+                    <div class="flex items-center justify-between bg-gray-900/75 px-2.5 py-1.5 rounded-lg border border-gray-800">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background:${pal.color}"></span>
+                            <span class="font-bold text-white">${pal.name}</span>
+                            <span class="text-[10px] px-1.5 py-0.2 rounded bg-gray-800 text-gray-300">${tag}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold" style="color:${pal.color}">t${idx + 1} = ${first.time.toFixed(3)} s</span>
+                            <span class="text-gray-400 text-[10px] ml-1">(${first.pathLength.toFixed(0)}m)</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Parse selected pair
+            const pairVal = pairSelect.value || '0-1';
+            let idxA = 0;
+            let idxB = sources.length > 1 ? 1 : 0;
+
+            if (pairVal === 'min-max' && sources.length >= 2) {
+                let minT = Infinity, maxT = -Infinity;
+                sources.forEach((_, idx) => {
+                    const ev = arrivalEventsBySource[idx]?.[0];
+                    if (ev) {
+                        if (ev.time < minT) { minT = ev.time; idxA = idx; }
+                        if (ev.time > maxT) { maxT = ev.time; idxB = idx; }
+                    }
+                });
+            } else {
+                const parts = pairVal.split('-').map(Number);
+                if (parts.length === 2 && parts[0] < sources.length && parts[1] < sources.length) {
+                    idxA = parts[0];
+                    idxB = parts[1];
+                }
+            }
+
+            const evA = arrivalEventsBySource[idxA]?.[0];
+            const evB = arrivalEventsBySource[idxB]?.[0];
+            const labelEl = document.getElementById('deltaTLabel');
+            const valEl = document.getElementById('deltaTValue');
+            const pathEl = document.getElementById('deltaPathValue');
+            const distEl = document.getElementById('deltaDistValue');
+            const distRow = document.getElementById('deltaDistRow');
+
+            if (distRow) {
+                distRow.style.display = receptionMode === 'transceiver' ? 'flex' : 'none';
+            }
+
+            if (sources.length < 2) {
+                if (labelEl) labelEl.textContent = '時間差 Δt (需至少 2 個聲源):';
+                if (valEl) valEl.textContent = '---';
+                if (pathEl) pathEl.textContent = '---';
+                if (distEl) distEl.textContent = '---';
+                document.getElementById('headerDeltaT').textContent = '---';
+                document.getElementById('hudDeltaT').textContent = '---';
+                return;
+            }
+
+            if (labelEl) {
+                labelEl.textContent = `時間差 Δt (|t${idxB + 1} - t${idxA + 1}|):`;
+            }
+
+            if (evA && evB) {
+                const dt = Math.abs(evB.time - evA.time);
+                const dL = dt * soundSpeed;
+                const dDist = dL / 2;
+                const dtStr = `${dt.toFixed(3)} s`;
+
+                if (valEl) valEl.textContent = dtStr;
+                if (pathEl) pathEl.textContent = `${dL.toFixed(1)} m`;
+                if (distEl) distEl.textContent = `${dDist.toFixed(1)} m`;
+                document.getElementById('headerDeltaT').textContent = dtStr;
+                document.getElementById('hudDeltaT').textContent = dtStr;
+            } else {
+                if (valEl) valEl.textContent = '待接收回波';
+                if (pathEl) pathEl.textContent = '---';
+                if (distEl) distEl.textContent = '---';
+                document.getElementById('headerDeltaT').textContent = '---';
+                document.getElementById('hudDeltaT').textContent = '---';
+            }
+        }
+
+        function updatePairDropdownOptions() {
+            const pairSelect = document.getElementById('comparePairSelect');
+            if (!pairSelect) return;
+            const prevVal = pairSelect.value;
+
+            if (sources.length < 2) {
+                pairSelect.innerHTML = '<option value="0-0">僅 1 個聲源</option>';
+                return;
+            }
+
+            const options = [];
+            for (let i = 0; i < sources.length; i++) {
+                for (let j = i + 1; j < sources.length; j++) {
+                    const nameA = SOURCE_PALETTE[i % SOURCE_PALETTE.length].name;
+                    const nameB = SOURCE_PALETTE[j % SOURCE_PALETTE.length].name;
+                    options.push(`<option value="${i}-${j}">比較 ${nameA} vs ${nameB}</option>`);
+                }
+            }
+            if (sources.length >= 3) {
+                options.push('<option value="min-max">最早 vs 最晚抵達</option>');
+            }
+            pairSelect.innerHTML = options.join('');
+
+            // Restore previous selection if still valid
+            const exists = Array.from(pairSelect.options).some(opt => opt.value === prevVal);
+            if (exists) pairSelect.value = prevVal;
+        }
+
+        // Reception Mode & Source Management
+        function setReceptionMode(mode) {
+            receptionMode = mode;
+            const btnTrans = document.getElementById('modeTransceiverBtn');
+            const btnRecv = document.getElementById('modeReceiverBtn');
+            const desc = document.getElementById('modeDescText');
+
+            if (mode === 'transceiver') {
+                btnTrans.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-cyan-500/25 text-cyan-300 border border-cyan-500/50';
+                btnRecv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-gray-400 hover:text-gray-200 border border-transparent';
+                if (desc) {
+                    desc.innerHTML = '各聲源 <span class="text-cyan-300 font-semibold">S₁, S₂...</span> 同步發射並各自接收回聲，觀察不同距離造成的回聲時間差 Δt。';
+                }
+            } else {
+                btnRecv.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-emerald-500/25 text-emerald-300 border border-emerald-500/50';
+                btnTrans.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-gray-400 hover:text-gray-200 border border-transparent';
+                if (desc) {
+                    desc.innerHTML = '所有聲源同步發射，由畫布上的共用接收器 <span class="text-emerald-300 font-semibold">Rx</span> 接收訊號，觀察到達時間差 (TDOA)。';
+                }
+            }
+
+            recomputeAllPhysics();
+            firePulse();
+        }
+
+        function addSource(x, y) {
+            if (sources.length >= 4) {
+                showToast('最多支援 4 個同步聲源 (S₁ ~ S₄)。');
+                return;
+            }
+            sources.push({ x, y });
+            const newName = SOURCE_PALETTE[(sources.length - 1) % SOURCE_PALETTE.length].name;
+            recomputeAllPhysics();
+            renderSourceListUI();
+            firePulse();
+            showToast(`已新增聲源 ${newName}`);
+        }
+
+        function addSourceAtDefault() {
+            if (!canvas) return;
+            const w = canvas.width || 720;
+            const h = canvas.height || 405;
+            const offsets = [
+                { x: w * 0.24, y: h * 0.30 },
+                { x: w * 0.24, y: h * 0.70 },
+                { x: w * 0.42, y: h * 0.22 },
+                { x: w * 0.42, y: h * 0.78 }
+            ];
+            const pos = offsets[sources.length % offsets.length];
+            addSource(Math.round(pos.x), Math.round(pos.y));
+        }
+
+        function removeSource(idx) {
+            if (sources.length <= 1) {
+                showToast('至少需保留 1 個聲源進行模擬。');
+                return;
+            }
+            const removedName = SOURCE_PALETTE[idx % SOURCE_PALETTE.length].name;
+            sources.splice(idx, 1);
+            hoveredSourceIdx = -1;
+            recomputeAllPhysics();
+            renderSourceListUI();
+            draw();
+            showToast(`已移除聲源 ${removedName}`);
+        }
+
+        function removeLastSource() {
+            if (sources.length <= 1) {
+                showToast('至少需保留 1 個聲源進行模擬。');
+                return;
+            }
+            removeSource(sources.length - 1);
+        }
+
+        function renderSourceListUI() {
+            const container = document.getElementById('sourceListContainer');
+            if (!container) return;
+
+            const canRemove = sources.length > 1;
+            const removeLastBtn = document.getElementById('removeLastSourceBtn');
+            if (removeLastBtn) {
+                removeLastBtn.classList.toggle('opacity-40', !canRemove);
+                removeLastBtn.classList.toggle('cursor-not-allowed', !canRemove);
+            }
+
+            container.innerHTML = sources.map((src, idx) => {
+                const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                return `
+                    <div class="flex items-center justify-between bg-gray-900/80 px-3 py-1.5 rounded-xl border border-gray-800 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full inline-block shadow" style="background-color: ${pal.color}; box-shadow: 0 0 8px ${pal.color};"></span>
+                            <span class="font-bold text-white">${pal.name}</span>
+                            <span class="font-mono text-gray-400 text-[11px]">(${Math.round(src.x)}m, ${Math.round(src.y)}m)</span>
+                        </div>
+                        <button onclick="removeSource(${idx})" class="${canRemove ? 'text-rose-400 hover:bg-rose-500/20 border-rose-500/30' : 'text-gray-600 border-gray-800 cursor-not-allowed'} border transition px-2 py-0.5 rounded-lg text-[11px] font-medium flex items-center gap-1" title="移除此聲源">
+                            <i class="fa-solid fa-trash-can text-[10px]"></i> 移除
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            updatePairDropdownOptions();
+        }
+
+        // Toolbar Tools & Presets
+        function setTool(tool) {
+            currentTool = tool;
+            hoveredSourceIdx = -1;
+            ['toolSource', 'toolRemoveSource', 'toolLine', 'toolFreehand'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.classList.remove('active');
+            });
+
+            const hintEl = document.getElementById('canvasHintText');
+            if (tool === 'source') {
+                document.getElementById('toolSource').classList.add('active');
+                if (hintEl) hintEl.innerText = '點擊空白處新增聲源，或直接拖曳聲源 (S₁~S₄) 與接收器 (Rx)';
+            } else if (tool === 'removeSource') {
+                document.getElementById('toolRemoveSource').classList.add('active');
+                if (hintEl) hintEl.innerText = '點擊畫面上的任一聲源 (S₁~S₄) 即可將其移除（至少保留 1 個）';
+            } else if (tool === 'line') {
+                document.getElementById('toolLine').classList.add('active');
+                if (hintEl) hintEl.innerText = '在畫面上按住並拖曳以繪製直線反射牆';
+            } else if (tool === 'freehand') {
+                document.getElementById('toolFreehand').classList.add('active');
+                if (hintEl) hintEl.innerText = '在畫面上自由繪製任意形狀的障礙物牆面';
+            }
+            if (canvas) canvas.className = 'w-full h-full block cursor-crosshair';
+            draw();
+        }
+
+        function clearCanvasWalls() {
+            walls = [];
+            recomputeAllPhysics();
+            draw();
+            showToast('已清除所有反射牆面');
+        }
+
+        function loadPreset(presetName) {
+            const w = canvas ? canvas.width : 760;
+            const h = canvas ? canvas.height : 427;
+
+            if (presetName === 'dualEcho') {
+                setReceptionMode('transceiver');
+                sources = [
+                    { x: Math.round(w * 0.25), y: Math.round(h * 0.34) },
+                    { x: Math.round(w * 0.44), y: Math.round(h * 0.68) }
+                ];
+                walls = [
+                    { x1: Math.round(w * 0.78), y1: Math.round(h * 0.12), x2: Math.round(w * 0.78), y2: Math.round(h * 0.88) }
+                ];
+                showToast('已載入：雙波源回聲時間差配置');
+            } else if (presetName === 'tdoaRx') {
+                setReceptionMode('receiver');
+                sources = [
+                    { x: Math.round(w * 0.22), y: Math.round(h * 0.25) },
+                    { x: Math.round(w * 0.22), y: Math.round(h * 0.75) },
+                    { x: Math.round(w * 0.56), y: Math.round(h * 0.22) }
+                ];
+                receiverNode = { x: Math.round(w * 0.62), y: Math.round(h * 0.68) };
+                walls = [
+                    { x1: Math.round(w * 0.84), y1: Math.round(h * 0.15), x2: Math.round(w * 0.84), y2: Math.round(h * 0.85) }
+                ];
+                showToast('已載入：三波源共用接收器 (Rx) 定位配置');
+            } else if (presetName === 'multiWall') {
+                setReceptionMode('transceiver');
+                sources = [
+                    { x: Math.round(w * 0.36), y: Math.round(h * 0.42) },
+                    { x: Math.round(w * 0.56), y: Math.round(h * 0.58) }
+                ];
+                walls = [
+                    { x1: Math.round(w * 0.14), y1: Math.round(h * 0.15), x2: Math.round(w * 0.14), y2: Math.round(h * 0.85) },
+                    { x1: Math.round(w * 0.85), y1: Math.round(h * 0.15), x2: Math.round(w * 0.85), y2: Math.round(h * 0.85) }
+                ];
+                showToast('已載入：雙牆夾擊多重回聲配置');
+            }
+
+            recomputeAllPhysics();
+            renderSourceListUI();
+            firePulse();
+        }
+
+        // Physics Parameters Control
+        function updateSoundSpeed(val) {
+            soundSpeed = Number(val);
+            document.getElementById('speedVal').textContent = `${soundSpeed} m/s`;
+            document.getElementById('headerSoundSpeed').textContent = `${soundSpeed} m/s`;
+            recomputeAllPhysics();
+            draw();
+        }
+
+        function setPresetSpeed(val) {
+            const slider = document.getElementById('speedSlider');
+            if (slider) slider.value = val;
+            updateSoundSpeed(val);
+        }
+
+        function updateSimSpeed(val) {
+            simSpeed = Number(val);
+            document.getElementById('simSpeedVal').textContent = `${simSpeed.toFixed(2)}x`;
+        }
+
+        // Animation & Pulse Playback
+        function togglePulseAnimation() {
+            isAnimating = !isAnimating;
+            const btn = document.getElementById('playPauseBtn');
+            const dot = document.getElementById('statusDot');
+            if (btn) {
+                btn.innerHTML = isAnimating
+                    ? '<i class="fa-solid fa-pause"></i> 暫停'
+                    : '<i class="fa-solid fa-play"></i> 繼續';
+            }
+            if (dot) {
+                dot.classList.toggle('animate-ping', isAnimating);
+            }
+        }
+
+        function firePulse() {
+            elapsedTime = 0;
+            triggeredEventKeys.clear();
+            receptionBursts = [];
+            playPingSound(920, 0.09, 0.04);
+            draw();
+        }
+
+        // Pointer / Touch Hit-Testing & Drawing Handlers
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: Math.max(8, Math.min(canvas.width - 8, (clientX - rect.left) * (canvas.width / rect.width))),
+                y: Math.max(8, Math.min(canvas.height - 8, (clientY - rect.top) * (canvas.height / rect.height)))
+            };
+        }
+
+        function findDraggableAt(pos) {
+            for (let i = sources.length - 1; i >= 0; i--) {
+                if (dist(pos, sources[i]) <= 18) {
+                    return { type: 'source', index: i };
+                }
+            }
+            if (receptionMode === 'receiver' && dist(pos, receiverNode) <= 20) {
+                return { type: 'receiver' };
+            }
+            return null;
+        }
+
+        function handlePointerStart(pos) {
+            pointerDownPos = { ...pos };
+            hasMovedDuringDrag = false;
+
+            const hitNode = findDraggableAt(pos);
+            if (currentTool === 'removeSource') {
+                if (hitNode && hitNode.type === 'source') {
+                    removeSource(hitNode.index);
+                } else {
+                    showToast('請直接點擊要移除的聲源節點 (S₁~S₄)');
+                }
+                return;
+            }
+
+            if (hitNode) {
+                draggedItem = hitNode;
+                canvas.classList.add('cursor-grabbing');
+                return;
+            }
+
+            if (currentTool === 'line' || currentTool === 'freehand') {
+                isDrawingWall = true;
+                lineStart = { ...pos };
+                tempLineEnd = { ...pos };
+                freehandPoints = [{ ...pos }];
+            }
+        }
+
+        function handlePointerMove(pos) {
+            if (pointerDownPos && Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 4) {
+                hasMovedDuringDrag = true;
+            }
+
+            if (!draggedItem && !isDrawingWall) {
+                const hoverNode = findDraggableAt(pos);
+                const prevHoverIdx = hoveredSourceIdx;
+                hoveredSourceIdx = (currentTool === 'removeSource' && hoverNode && hoverNode.type === 'source')
+                    ? hoverNode.index
+                    : -1;
+
+                if (hoverNode) {
+                    canvas.classList.remove('cursor-crosshair');
+                    canvas.classList.add(currentTool === 'removeSource' ? 'cursor-pointer' : 'cursor-grab');
+                } else {
+                    canvas.classList.remove('cursor-grab', 'cursor-pointer');
+                    canvas.classList.add('cursor-crosshair');
+                }
+
+                if (prevHoverIdx !== hoveredSourceIdx) draw();
+            }
+
+            if (draggedItem) {
+                if (draggedItem.type === 'source') {
+                    sources[draggedItem.index].x = Math.round(pos.x);
+                    sources[draggedItem.index].y = Math.round(pos.y);
+                    renderSourceListUI();
+                } else if (draggedItem.type === 'receiver') {
+                    receiverNode.x = Math.round(pos.x);
+                    receiverNode.y = Math.round(pos.y);
+                }
+                recomputeAllPhysics();
+                draw();
+                return;
+            }
+
+            if (isDrawingWall) {
+                if (currentTool === 'line') {
+                    tempLineEnd = { ...pos };
+                } else if (currentTool === 'freehand') {
+                    const lastPt = freehandPoints[freehandPoints.length - 1];
+                    if (dist(lastPt, pos) >= 10) {
+                        walls.push({ x1: lastPt.x, y1: lastPt.y, x2: pos.x, y2: pos.y });
+                        freehandPoints.push({ ...pos });
+                        recomputeAllPhysics();
+                    }
+                }
+                draw();
+            }
+        }
+
+        function handlePointerEnd() {
+            if (draggedItem) {
+                draggedItem = null;
+                canvas.classList.remove('cursor-grabbing');
+                recomputeAllPhysics();
+                draw();
+                return;
+            }
+
+            if (isDrawingWall) {
+                if (currentTool === 'line' && lineStart && tempLineEnd && dist(lineStart, tempLineEnd) > 8) {
+                    walls.push({
+                        x1: Math.round(lineStart.x),
+                        y1: Math.round(lineStart.y),
+                        x2: Math.round(tempLineEnd.x),
+                        y2: Math.round(tempLineEnd.y)
+                    });
+                    recomputeAllPhysics();
+                }
+                isDrawingWall = false;
+                lineStart = null;
+                tempLineEnd = null;
+                freehandPoints = [];
+                draw();
+                return;
+            }
+
+            // Click on empty space in 'source' tool adds a new source
+            if (currentTool === 'source' && pointerDownPos && !hasMovedDuringDrag) {
+                if (!findDraggableAt(pointerDownPos)) {
+                    addSource(Math.round(pointerDownPos.x), Math.round(pointerDownPos.y));
+                }
+            }
+            pointerDownPos = null;
+        }
+
+        // Ray-Tracing Helper for Directional Rays & Tip Arrows
+        function traceRaySegments(origin, angleRad, maxDist) {
+            const segments = [];
+            let curX = origin.x;
+            let curY = origin.y;
+            let dirX = Math.cos(angleRad);
+            let dirY = Math.sin(angleRad);
+            let remaining = maxDist;
+
+            for (let bounce = 0; bounce < 2 && remaining > 1; bounce++) {
+                let closestHit = null;
+                let closestWall = null;
+
+                for (let i = 0; i < walls.length; i++) {
+                    const w = walls[i];
+                    const farPt = { x: curX + dirX * (remaining + 5), y: curY + dirY * (remaining + 5) };
+                    const hit = segmentIntersection({ x: curX, y: curY }, farPt, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 });
+                    if (hit) {
+                        const hitDist = Math.hypot(hit.x - curX, hit.y - curY);
+                        if (hitDist > 1.5 && hitDist <= remaining) {
+                            if (!closestHit || hitDist < closestHit.dist) {
+                                closestHit = { x: hit.x, y: hit.y, dist: hitDist };
+                                closestWall = w;
+                            }
+                        }
+                    }
+                }
+
+                if (closestHit && closestWall) {
+                    segments.push({
+                        x1: curX,
+                        y1: curY,
+                        x2: closestHit.x,
+                        y2: closestHit.y,
+                        isReflected: bounce > 0,
+                        isTip: false
+                    });
+                    remaining -= closestHit.dist;
+
+                    // Specular reflection direction
+                    const wx = closestWall.x2 - closestWall.x1;
+                    const wy = closestWall.y2 - closestWall.y1;
+                    const wLen = Math.hypot(wx, wy);
+                    if (wLen < 1e-6) break;
+                    const nx = -wy / wLen;
+                    const ny = wx / wLen;
+                    const dot = dirX * nx + dirY * ny;
+                    dirX = dirX - 2 * dot * nx;
+                    dirY = dirY - 2 * dot * ny;
+                    curX = closestHit.x + dirX * 0.5;
+                    curY = closestHit.y + dirY * 0.5;
+                } else {
+                    segments.push({
+                        x1: curX,
+                        y1: curY,
+                        x2: curX + dirX * remaining,
+                        y2: curY + dirY * remaining,
+                        isReflected: bounce > 0,
+                        isTip: true
+                    });
+                    remaining = 0;
+                }
+            }
+            return segments;
+        }
+
+        function drawArrowHead(x, y, angle, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-size, -size * 0.48);
+            ctx.lineTo(-size * 0.72, 0);
+            ctx.lineTo(-size, size * 0.48);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Draw Specular Mirror-Image Reflected Wavefront Arcs
+        function drawReflectedWaveArcs(src, radius, pal) {
+            if (radius <= 2) return;
+            walls.forEach(w => {
+                const sSide = signedDistanceToWallLine(src, w);
+                const perpDist = Math.abs(sSide);
+                if (radius <= perpDist || perpDist < 2) return;
+
+                const mirrorSrc = reflectPointAcrossLine(src, w);
+                const dx = w.x2 - w.x1;
+                const dy = w.y2 - w.y1;
+                const wLen = Math.hypot(dx, dy);
+                if (wLen < 1e-6) return;
+
+                const ux = dx / wLen;
+                const uy = dy / wLen;
+                const footX = (src.x + mirrorSrc.x) * 0.5;
+                const footY = (src.y + mirrorSrc.y) * 0.5;
+                const halfChord = Math.sqrt(Math.max(0, radius * radius - perpDist * perpDist));
+
+                const sFoot = (footX - w.x1) * ux + (footY - w.y1) * uy;
+                const sMin = Math.max(0, sFoot - halfChord);
+                const sMax = Math.min(wLen, sFoot + halfChord);
+                if (sMax <= sMin + 0.5) return;
+
+                const pStart = { x: w.x1 + sMin * ux, y: w.y1 + sMin * uy };
+                const pEnd = { x: w.x1 + sMax * ux, y: w.y1 + sMax * uy };
+
+                let a1 = Math.atan2(pStart.y - mirrorSrc.y, pStart.x - mirrorSrc.x);
+                let a2 = Math.atan2(pEnd.y - mirrorSrc.y, pEnd.x - mirrorSrc.x);
+
+                // Ensure arc sweeps across the midpoint of the illuminated wall segment
+                const pMid = { x: (pStart.x + pEnd.x) * 0.5, y: (pStart.y + pEnd.y) * 0.5 };
+                const aMid = Math.atan2(pMid.y - mirrorSrc.y, pMid.x - mirrorSrc.x);
+
+                let diff = a2 - a1;
+                while (diff <= -Math.PI) diff += Math.PI * 2;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+
+                let diffMid = aMid - a1;
+                while (diffMid <= -Math.PI) diffMid += Math.PI * 2;
+                while (diffMid > Math.PI) diffMid -= Math.PI * 2;
+
+                const anticlockwise = (diff > 0) !== (diffMid > 0 && diffMid < diff || diffMid < 0 && diffMid > diff);
+
+                // Draw 2-layer reflected wave packet
+                [0, -9].forEach((offset, layerIdx) => {
+                    const rLayer = radius + offset;
+                    if (rLayer <= perpDist) return;
+                    ctx.save();
+                    ctx.strokeStyle = pal.echoColor;
+                    ctx.globalAlpha = layerIdx === 0 ? 0.85 : 0.35;
+                    ctx.lineWidth = layerIdx === 0 ? 2.4 : 1.4;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.arc(mirrorSrc.x, mirrorSrc.y, rLayer, a1, a2, anticlockwise);
+                    ctx.stroke();
+                    ctx.restore();
+                });
+            });
+        }
+
+        // Main 2D Simulation Canvas Render
+        function draw() {
+            if (!canvas || !ctx) return;
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Background Subtle Grid (1 cell = 50m)
+            if (document.getElementById('toggleGrid')?.checked) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.lineWidth = 1;
+                const step = 50;
+                for (let x = 0; x <= w; x += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, h);
+                    ctx.stroke();
+                }
+                for (let y = 0; y <= h; y += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            const showWavefronts = document.getElementById('toggleWavefronts')?.checked;
+            const showRays = document.getElementById('toggleRays')?.checked;
+            const showEchoPaths = document.getElementById('toggleEchoPaths')?.checked;
+            const waveRadius = elapsedTime * soundSpeed / metersPerPixel;
+
+            // 1. Shortest Echo / Reception Paths Overlay
+            if (showEchoPaths) {
+                sources.forEach((src, idx) => {
+                    const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                    const firstEv = arrivalEventsBySource[idx]?.[0];
+                    if (!firstEv) return;
+                    const target = receptionMode === 'transceiver' ? src : receiverNode;
+
+                    ctx.save();
+                    ctx.strokeStyle = pal.color;
+                    ctx.globalAlpha = 0.38;
+                    ctx.lineWidth = 1.6;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(src.x, src.y);
+                    if (firstEv.bouncePoint) {
+                        ctx.lineTo(firstEv.bouncePoint.x, firstEv.bouncePoint.y);
+                    }
+                    ctx.lineTo(target.x, target.y);
+                    ctx.stroke();
+
+                    if (firstEv.bouncePoint) {
+                        ctx.fillStyle = pal.color;
+                        ctx.beginPath();
+                        ctx.arc(firstEv.bouncePoint.x, firstEv.bouncePoint.y, 3.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+            }
+
+            // 2. Multi-Layer Incident Wavefronts & Specular Mirror-Image Reflected Wave Arcs
+            if (showWavefronts && waveRadius > 0) {
+                sources.forEach((src, idx) => {
+                    const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+
+                    // Incident wave packet (3 concentric rings)
+                    [0, -10, -20].forEach((offset, ringIdx) => {
+                        const r = waveRadius + offset;
+                        if (r <= 2) return;
+                        ctx.save();
+                        ctx.strokeStyle = pal.color;
+                        ctx.globalAlpha = ringIdx === 0 ? 0.72 : (ringIdx === 1 ? 0.32 : 0.14);
+                        ctx.lineWidth = ringIdx === 0 ? 2.2 : 1.3;
+                        ctx.beginPath();
+                        ctx.arc(src.x, src.y, r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+
+                    // Specular reflected wave arcs off walls
+                    drawReflectedWaveArcs(src, waveRadius, pal);
+                });
+            }
+
+            // 3. Directional Rays with Tip Arrows
+            if (showRays && waveRadius > 4) {
+                const rayCount = sources.length > 2 ? 12 : 18;
+                sources.forEach((src, idx) => {
+                    const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                    for (let r = 0; r < rayCount; r++) {
+                        const angle = (r / rayCount) * Math.PI * 2;
+                        const segs = traceRaySegments(src, angle, waveRadius);
+                        segs.forEach(seg => {
+                            ctx.save();
+                            ctx.strokeStyle = seg.isReflected ? pal.echoColor : pal.color;
+                            ctx.globalAlpha = seg.isReflected ? 0.65 : 0.42;
+                            ctx.lineWidth = 1.3;
+                            if (seg.isReflected) ctx.setLineDash([3, 3]);
+                            ctx.beginPath();
+                            ctx.moveTo(seg.x1, seg.y1);
+                            ctx.lineTo(seg.x2, seg.y2);
+                            ctx.stroke();
+                            ctx.restore();
+
+                            if (seg.isTip) {
+                                const tipAngle = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
+                                drawArrowHead(seg.x2, seg.y2, tipAngle, 7, seg.isReflected ? pal.echoColor : pal.color);
+                            }
+                        });
+                    }
+                });
+            }
+
+            // 4. Reflective Walls (Committed + In-Progress Preview)
+            ctx.save();
+            walls.forEach(wall => {
+                ctx.strokeStyle = '#FFD700';
+                ctx.shadowColor = 'rgba(255, 215, 0, 0.45)';
+                ctx.shadowBlur = 8;
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(wall.x1, wall.y1);
+                ctx.lineTo(wall.x2, wall.y2);
+                ctx.stroke();
+            });
+
+            if (isDrawingWall && currentTool === 'line' && lineStart && tempLineEnd) {
+                ctx.strokeStyle = '#FDE047';
+                ctx.setLineDash([6, 4]);
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(lineStart.x, lineStart.y);
+                ctx.lineTo(tempLineEnd.x, tempLineEnd.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            ctx.restore();
+
+            // 5. Shared Receiver Node (Rx) in 'receiver' mode
+            if (receptionMode === 'receiver') {
+                ctx.save();
+                ctx.fillStyle = '#10B981';
+                ctx.shadowColor = '#10B981';
+                ctx.shadowBlur = 16;
+                ctx.beginPath();
+                ctx.arc(receiverNode.x, receiverNode.y, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ECFDF5';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(receiverNode.x, receiverNode.y, 5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#6EE7B7';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('Rx (共用接收器)', receiverNode.x - 36, receiverNode.y + 24);
+                ctx.restore();
+            }
+
+            // 6. Visual Reception Flash Bursts
+            receptionBursts.forEach(b => {
+                const progress = b.age / b.maxAge;
+                const alpha = Math.max(0, 1 - progress);
+                const radius = 12 + progress * 34;
+
+                ctx.save();
+                ctx.strokeStyle = b.color;
+                ctx.globalAlpha = alpha;
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = b.color;
+                ctx.font = 'bold 11px monospace';
+                ctx.fillText(b.label, b.x + 14, b.y - 10 - progress * 12);
+                ctx.restore();
+            });
+
+            // 7. Multi-Sources S1, S2, ...
+            ctx.save();
+            sources.forEach((src, idx) => {
+                const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                const isMarkedForDelete = (currentTool === 'removeSource' && hoveredSourceIdx === idx);
+
+                if (isMarkedForDelete) {
+                    ctx.strokeStyle = '#FB7185';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.arc(src.x, src.y, 16, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                ctx.fillStyle = isMarkedForDelete ? '#F43F5E' : pal.color;
+                ctx.shadowColor = isMarkedForDelete ? '#F43F5E' : pal.color;
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.arc(src.x, src.y, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#050810';
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.arc(src.x, src.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = isMarkedForDelete ? '#FDA4AF' : pal.color;
+                ctx.font = 'bold 12px sans-serif';
+                const suffix = isMarkedForDelete
+                    ? ' [點擊移除]'
+                    : (receptionMode === 'transceiver' ? ' (收發)' : ' (波源)');
+                ctx.fillText(`${pal.name}${suffix}`, src.x - 28, src.y - 14);
+            });
+            ctx.restore();
+
+            // Update HUD Clock
+            const hudElapsed = document.getElementById('hudElapsed');
+            if (hudElapsed) hudElapsed.textContent = `${elapsedTime.toFixed(3)} s`;
+
+            drawOscilloscope();
+        }
+
+        // Multi-Channel Oscilloscope Render with Δt Highlight Interval
+        function drawOscilloscope() {
+            if (!scopeCanvas || !scopeCtx) return;
+            const w = scopeCanvas.width;
+            const h = scopeCanvas.height;
+            scopeCtx.clearRect(0, 0, w, h);
+
+            const leftPad = 44;
+            const rightPad = 18;
+            const topPad = 16;
+            const bottomPad = 24;
+            const plotW = Math.max(40, w - leftPad - rightPad);
+            const plotH = Math.max(40, h - topPad - bottomPad);
+            const tMax = maxCycleDuration;
+
+            // Time Grid & Axis Labels
+            scopeCtx.save();
+            scopeCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            scopeCtx.fillStyle = '#94A3B8';
+            scopeCtx.font = '10px monospace';
+            scopeCtx.lineWidth = 1;
+
+            const ticks = 6;
+            for (let i = 0; i <= ticks; i++) {
+                const frac = i / ticks;
+                const x = leftPad + frac * plotW;
+                scopeCtx.beginPath();
+                scopeCtx.moveTo(x, topPad);
+                scopeCtx.lineTo(x, topPad + plotH);
+                scopeCtx.stroke();
+                scopeCtx.fillText(`${(frac * tMax).toFixed(2)}s`, x - 14, h - 7);
+            }
+            scopeCtx.restore();
+
+            // Highlight Δt Interval Between Selected Pair
+            const pairSelect = document.getElementById('comparePairSelect');
+            if (sources.length >= 2 && pairSelect) {
+                const pairVal = pairSelect.value || '0-1';
+                let idxA = 0, idxB = 1;
+                if (pairVal === 'min-max' && sources.length >= 3) {
+                    let minT = Infinity, maxT = -Infinity;
+                    sources.forEach((_, idx) => {
+                        const ev = arrivalEventsBySource[idx]?.[0];
+                        if (ev) {
+                            if (ev.time < minT) { minT = ev.time; idxA = idx; }
+                            if (ev.time > maxT) { maxT = ev.time; idxB = idx; }
+                        }
+                    });
+                } else {
+                    const parts = pairVal.split('-').map(Number);
+                    if (parts.length === 2 && parts[0] < sources.length && parts[1] < sources.length) {
+                        idxA = parts[0];
+                        idxB = parts[1];
+                    }
+                }
+
+                const evA = arrivalEventsBySource[idxA]?.[0];
+                const evB = arrivalEventsBySource[idxB]?.[0];
+                if (evA && evB) {
+                    const x1 = leftPad + Math.min(1, evA.time / tMax) * plotW;
+                    const x2 = leftPad + Math.min(1, evB.time / tMax) * plotW;
+                    const xStart = Math.min(x1, x2);
+                    const xEnd = Math.max(x1, x2);
+
+                    scopeCtx.save();
+                    scopeCtx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+                    scopeCtx.fillRect(xStart, topPad, Math.max(2, xEnd - xStart), plotH);
+
+                    scopeCtx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+                    scopeCtx.setLineDash([3, 3]);
+                    scopeCtx.beginPath();
+                    scopeCtx.moveTo(xStart, topPad);
+                    scopeCtx.lineTo(xStart, topPad + plotH);
+                    scopeCtx.moveTo(xEnd, topPad);
+                    scopeCtx.lineTo(xEnd, topPad + plotH);
+                    scopeCtx.stroke();
+                    scopeCtx.setLineDash([]);
+
+                    const dt = Math.abs(evB.time - evA.time);
+                    scopeCtx.fillStyle = '#FCD34D';
+                    scopeCtx.font = 'bold 10px monospace';
+                    scopeCtx.fillText(`Δt = ${dt.toFixed(3)}s`, (xStart + xEnd) * 0.5 - 28, topPad + 11);
+                    scopeCtx.restore();
+                }
+            }
+
+            // Plot Each Channel Waveform
+            const numChannels = Math.max(1, sources.length);
+            const rowH = plotH / numChannels;
+
+            sources.forEach((src, idx) => {
+                const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                const baseY = topPad + (idx + 0.72) * rowH;
+                const ampScale = rowH * 0.55;
+                const evList = arrivalEventsBySource[idx] || [];
+
+                // Channel label
+                scopeCtx.save();
+                scopeCtx.fillStyle = pal.color;
+                scopeCtx.font = 'bold 11px monospace';
+                scopeCtx.fillText(pal.name, 10, baseY + 3);
+
+                // Baseline & Wavelet Pulses
+                scopeCtx.strokeStyle = pal.color;
+                scopeCtx.lineWidth = 1.6;
+                scopeCtx.beginPath();
+
+                const steps = Math.floor(plotW);
+                for (let px = 0; px <= steps; px++) {
+                    const t = (px / plotW) * tMax;
+                    let signal = 0;
+
+                    // Emitted burst at t = 0
+                    if (t < 0.08) {
+                        const env = Math.exp(-Math.pow((t - 0.025) / 0.015, 2));
+                        signal += 0.85 * env * Math.sin(t * 280);
+                    }
+
+                    // Arrival wavelets (direct + echoes)
+                    evList.forEach(ev => {
+                        const dt = t - ev.time;
+                        if (Math.abs(dt) < 0.09) {
+                            const env = Math.exp(-Math.pow(dt / 0.018, 2));
+                            signal += ev.amplitude * env * Math.sin(dt * 280);
+                        }
+                    });
+
+                    const y = baseY - signal * ampScale;
+                    if (px === 0) scopeCtx.moveTo(leftPad + px, y);
+                    else scopeCtx.lineTo(leftPad + px, y);
+                }
+                scopeCtx.stroke();
+
+                // Peak Arrival Markers
+                evList.forEach(ev => {
+                    if (ev.time <= tMax) {
+                        const mx = leftPad + (ev.time / tMax) * plotW;
+                        scopeCtx.strokeStyle = ev.type === 'direct' ? pal.color : '#F43F5E';
+                        scopeCtx.setLineDash([2, 2]);
+                        scopeCtx.beginPath();
+                        scopeCtx.moveTo(mx, baseY - ampScale * 0.9);
+                        scopeCtx.lineTo(mx, baseY + 4);
+                        scopeCtx.stroke();
+                        scopeCtx.setLineDash([]);
+
+                        scopeCtx.fillStyle = ev.type === 'direct' ? pal.color : '#FDA4AF';
+                        scopeCtx.font = '9px monospace';
+                        scopeCtx.fillText(`${ev.time.toFixed(2)}s`, mx + 3, baseY - ampScale * 0.55);
+                    }
+                });
+                scopeCtx.restore();
+            });
+
+            // Real-Time Playhead Line
+            const playheadX = leftPad + Math.min(1, elapsedTime / tMax) * plotW;
+            scopeCtx.save();
+            scopeCtx.strokeStyle = '#FFFFFF';
+            scopeCtx.lineWidth = 1.5;
+            scopeCtx.beginPath();
+            scopeCtx.moveTo(playheadX, topPad);
+            scopeCtx.lineTo(playheadX, topPad + plotH);
+            scopeCtx.stroke();
+            scopeCtx.restore();
+        }
+
+        // Main Animation Loop
+        function animateLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dtReal = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+            lastTimestamp = timestamp;
+
+            if (isAnimating) {
+                elapsedTime += dtReal * simSpeed;
+
+                // Trigger visual bursts & chimes when wave arrives at receivers
+                sources.forEach((src, idx) => {
+                    const pal = SOURCE_PALETTE[idx % SOURCE_PALETTE.length];
+                    const target = receptionMode === 'transceiver' ? src : receiverNode;
+                    const evList = arrivalEventsBySource[idx] || [];
+
+                    evList.forEach((ev, eIdx) => {
+                        const key = `${idx}-${eIdx}`;
+                        if (elapsedTime >= ev.time && !triggeredEventKeys.has(key)) {
+                            triggeredEventKeys.add(key);
+                            const label = receptionMode === 'transceiver'
+                                ? `${pal.name} 收到! ${ev.time.toFixed(3)}s`
+                                : `Rx←${pal.name} ${ev.time.toFixed(3)}s`;
+                            receptionBursts.push({
+                                x: target.x,
+                                y: target.y,
+                                color: pal.color,
+                                label: label,
+                                age: 0,
+                                maxAge: 0.95
+                            });
+                            playPingSound(pal.pitch, 0.12, 0.06);
+                        }
+                    });
+                });
+
+                // Update burst animations
+                receptionBursts.forEach(b => { b.age += dtReal; });
+                receptionBursts = receptionBursts.filter(b => b.age < b.maxAge);
+
+                // Loop cycle check
+                if (elapsedTime >= maxCycleDuration) {
+                    if (document.getElementById('loopToggle')?.checked) {
+                        elapsedTime = 0;
+                        triggeredEventKeys.clear();
+                    } else {
+                        elapsedTime = maxCycleDuration;
+                    }
+                }
+            }
+
+            draw();
+            requestAnimationFrame(animateLoop);
+        }
+
+        // Responsive Canvas Sizing
+        function resizeCanvases() {
+            const parent = document.getElementById('canvasParent');
+            if (parent && canvas) {
+                const rect = parent.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    canvas.width = Math.round(rect.width);
+                    canvas.height = Math.round(rect.height);
+                }
+            }
+            const scopeParent = document.getElementById('scopeParent');
+            if (scopeParent && scopeCanvas) {
+                const sRect = scopeParent.getBoundingClientRect();
+                if (sRect.width > 0 && sRect.height > 0) {
+                    scopeCanvas.width = Math.round(sRect.width);
+                    scopeCanvas.height = Math.round(sRect.height);
+                }
+            }
+            recomputeAllPhysics();
+            draw();
+        }
+
+        // Initialization on Window Load
+        window.onload = function () {
+            canvas = document.getElementById('simCanvas');
+            ctx = canvas.getContext('2d');
+            scopeCanvas = document.getElementById('scopeCanvas');
+            scopeCtx = scopeCanvas.getContext('2d');
+
+            resizeCanvases();
+            loadPreset('dualEcho');
+
+            // Mouse & Touch Event Listeners
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.button === 0) handlePointerStart(getCanvasPos(e));
+            });
+            canvas.addEventListener('contextmenu', (e) => {
+                const pos = getCanvasPos(e);
+                const hitNode = findDraggableAt(pos);
+                if (hitNode && hitNode.type === 'source') {
+                    e.preventDefault();
+                    removeSource(hitNode.index);
+                }
+            });
+            canvas.addEventListener('mousemove', (e) => handlePointerMove(getCanvasPos(e)));
+            window.addEventListener('mouseup', handlePointerEnd);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handlePointerStart(getCanvasPos(e));
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                handlePointerMove(getCanvasPos(e));
+            }, { passive: false });
+            window.addEventListener('touchend', handlePointerEnd);
+
+            window.addEventListener('resize', resizeCanvases);
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>

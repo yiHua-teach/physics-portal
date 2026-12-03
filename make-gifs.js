@@ -404,6 +404,22 @@ async function createGifForHtml(browser, pageUrl, htmlPath, gifPath) {
                 michelsonTab.click();
                 return 'michelson';
             }
+
+            if (document.getElementById('btnPlayPause') && document.getElementById('timeChartCanvas')) {
+                return 'ideal_gas';
+            }
+
+            if (document.getElementById('btnPlayPause') && document.getElementById('energyBarCanvas')) {
+                return 'gravitation';
+            }
+
+            if (document.getElementById('btnPlayPause') && document.getElementById('chartXT')) {
+                return 'physics_blackboard';
+            }
+
+            if (document.getElementById('atomCanvas') && document.getElementById('timelineContainer')) {
+                return 'atomic_evolution';
+            }
             return '';
         });
 
@@ -432,6 +448,37 @@ async function createGifForHtml(browser, pageUrl, htmlPath, gifPath) {
                 document.getElementById('tab-michelson')?.click();
             });
             await new Promise(r => setTimeout(r, 600));
+        } else if (clickedAction === 'ideal_gas') {
+            await page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => { });
+            await page.evaluate(() => {
+                document.getElementById('btnPlayPause')?.click();
+            });
+            await new Promise(r => setTimeout(r, 450));
+        } else if (clickedAction === 'physics_blackboard') {
+            await page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => { });
+            await page.evaluate(() => {
+                document.getElementById('btnTogglePanel')?.click();
+                document.getElementById('togEnergy')?.click();
+                const ts = document.getElementById('timeScaleSelect');
+                if (ts) { ts.value = '0.25'; ts.dispatchEvent(new Event('change')); }
+                document.getElementById('btnPlayPause')?.click();
+            });
+            await new Promise(r => setTimeout(r, 200));
+        } else if (clickedAction === 'gravitation') {
+            await page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => { });
+            await page.evaluate(() => {
+                document.getElementById('btnCollapseDesktop')?.click();
+                const toast = document.getElementById('guideToast');
+                if (toast) toast.style.display = 'none';
+                document.getElementById('btnPlayPause')?.click();
+            });
+            await new Promise(r => setTimeout(r, 450));
+        } else if (clickedAction === 'atomic_evolution') {
+            await page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => { });
+            await page.evaluate(() => {
+                document.querySelector('#timelineContainer .timeline-btn[data-index="3"]')?.click();
+            });
+            await new Promise(r => setTimeout(r, 450));
         } else {
             await new Promise(r => setTimeout(r, 350));
         }
