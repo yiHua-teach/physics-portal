@@ -3,12 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>02｜加熱曲線、比熱比較與「潛熱（相變）」微觀拔河賽</title>
-  <meta name="description" content="比較比熱大小與加熱爐火力對加熱曲線的影響，搭配冰塊／蠟相變曲線與分子鍵結微觀模擬器看懂潛熱與汽化。" />
-  <meta name="portal-tags" content="熱學, 國中理化, 比熱, 潛熱相變" />
+  <title>02｜水的三相變化（升／降溫）與比熱物質比較實驗室</title>
+  <meta name="description" content="分頁探索水依真實比熱（冰0.50、水1.00、水蒸氣0.48）進行三相升溫與降溫的潛熱曲線，並於無相變實驗室比較銅、鋁、食用油與純水等不同比熱物質。" />
+  <meta name="portal-tags" content="熱學, 國中理化, 比熱, 潛熱相變, 冷卻曲線" />
   <meta name="portal-badge" content="國中理化" />
   <link rel="stylesheet" href="styles.css" />
   <style>
+    .tab-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px;
+    }
+    .tab-btn {
+      flex: 1 1 260px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tab-btn:hover {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(37, 99, 235, 0.25));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+    }
+    .tab-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
     .energy-split {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -25,6 +65,10 @@
     .e-card.active-ke {
       border-color: rgba(251, 113, 133, 0.7);
       box-shadow: 0 0 18px rgba(251, 113, 133, 0.18);
+    }
+    .e-card.active-ke-cool {
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
     }
     .e-card.active-pe {
       border-color: rgba(251, 191, 36, 0.75);
@@ -56,11 +100,16 @@
       background: rgba(251, 191, 36, 0.18);
       color: #fde68a;
     }
+    .phase-banner.cool {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(14, 165, 233, 0.18);
+      color: #bae6fd;
+    }
     .ctrl-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px 18px;
+      gap: 12px 14px;
       width: 100%;
     }
     .ctrl-cluster {
@@ -79,6 +128,36 @@
       font-weight: 800;
       margin-right: 2px;
       white-space: nowrap;
+    }
+    .water-consts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .const-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      transition: all 0.16s ease;
+    }
+    .const-pill.active-const {
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.75);
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+    .const-pill.active-latent {
+      color: #fef08a;
+      border-color: rgba(251, 191, 36, 0.75);
+      background: rgba(251, 191, 36, 0.18);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.18);
     }
     .compare-bar {
       display: flex;
@@ -123,6 +202,9 @@
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.3);
     }
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -130,7 +212,7 @@
     <div class="topbar-left">
       <a class="back-btn" href="../index.html#thermodynamics">← 返回主選單</a>
       <span class="module-badge badge-junior">國中理化</span>
-      <h1 class="topbar-title">2. 加熱曲線、比熱與「潛熱（相變）」微觀拔河賽</h1>
+      <h1 class="topbar-title">2. 水的三相變化與不同比熱物質冷熱曲線</h1>
     </div>
     <div class="topbar-right">
       <div class="phase-banner" id="phaseBanner">固態升溫中</div>
@@ -138,12 +220,19 @@
   </header>
 
   <main class="sim-container">
-    <div class="callout" id="pedagogyCallout">
-      <strong>教學關鍵：</strong>
-      ① <strong>比熱大小</strong>決定升溫斜線的陡緩（$H = m \cdot s \cdot \Delta T$，比熱越小升溫越快、斜率越陡）；
-      ② <strong>加熱爐火力</strong>決定單位時間供熱速率（大火爐斜率較陡、水平段較短，但<strong>熔點與沸點溫度完全相同</strong>）；
-      ③ 進入 <strong>0°C 熔化 / 100°C 沸騰</strong>水平段時，熱量化為<strong>「剪刀 ✂️」</strong>剪斷分子鍵結（位能↑，動能不變，溫度計不動）！
-    </div>
+    <!-- Two-Tab Navigation -->
+    <nav class="tab-switcher" aria-label="實驗分頁切換">
+      <button class="tab-btn active" id="tabWaterBtn" data-tab="water">
+        <span>🧊 分頁 1：水的三相變化與潛熱（升溫 ⇄ 降溫）</span>
+        <span class="tab-sub">固定採用水的真實物理常數（冰 0.50、水 1.00、水蒸氣 0.48），可調質量與火爐／散熱倍率</span>
+      </button>
+      <button class="tab-btn" id="tabSpecificBtn" data-tab="specific">
+        <span>🧪 分頁 2：不同比熱物質比較（無相變・單相區間）</span>
+        <span class="tab-sub">比較銅、鋁、食用油與純水在 20°C ↔ 95°C 區間的升溫與降溫斜率，無熔點／沸點水平段</span>
+      </button>
+    </nav>
+
+    <div class="callout" id="pedagogyCallout"></div>
 
     <!-- Controls -->
     <section class="control-bar" style="flex-direction:column; align-items:stretch; gap:12px;">
@@ -154,80 +243,81 @@
         </div>
 
         <div class="ctrl-cluster">
-          <span class="ctrl-tag">物質型態：</span>
-          <button class="btn btn-sm active" id="matIce">🧊 冰塊 (結晶體)</button>
-          <button class="btn btn-sm" id="matWax">🕯️ 蠟 (非晶體)</button>
-          <button class="btn btn-sm" id="matPure">🧪 純比熱探究 (無相變)</button>
+          <span class="ctrl-tag">過程方向：</span>
+          <button class="btn btn-sm active" id="dirHeatBtn">🔥 加熱升溫</button>
+          <button class="btn btn-sm" id="dirCoolBtn">❄️ 降溫冷卻</button>
         </div>
 
         <div class="ctrl-cluster">
-          <span class="ctrl-tag">質量：</span>
-          <button class="btn btn-sm active" id="mass100">100 g</button>
-          <button class="btn btn-sm" id="mass200">200 g (雙倍)</button>
+          <span class="ctrl-tag">質量 <i>m</i>：</span>
+          <button class="btn btn-sm active" data-mass="100">100 g</button>
+          <button class="btn btn-sm" data-mass="200">200 g (雙倍)</button>
         </div>
 
-        <div class="control-group" style="flex:1 1 240px;">
+        <div class="ctrl-cluster">
+          <span class="ctrl-tag" id="powerClusterTag">火爐火力：</span>
+          <button class="btn btn-sm" data-power="1" id="pwr1Btn">小 (1x)</button>
+          <button class="btn btn-sm active" data-power="2" id="pwr2Btn">中 (2x)</button>
+          <button class="btn btn-sm" data-power="3" id="pwr3Btn">大 (3x)</button>
+        </div>
+
+        <div class="control-group" style="flex:1 1 220px;">
           <div class="control-label">
-            <span>加熱時間軸進度（可拖曳跳轉）</span>
-            <span class="control-value" id="timeLabel">0.0 min｜Q = 0.0 kJ</span>
+            <span>時間軸進度（可拖曳跳轉）</span>
+            <span class="control-value" id="timeLabel">0.0 min｜Q = 0.0 kcal</span>
           </div>
           <input type="range" id="timeSlider" min="0" max="100" step="0.2" value="0" />
         </div>
       </div>
 
-      <div class="ctrl-row">
-        <!-- Specific Heat Control -->
-        <div class="ctrl-cluster" style="flex:1 1 420px;">
-          <span class="ctrl-tag">比熱 $s$：</span>
-          <button class="btn btn-sm" data-sh="0.25">⚡ 低 0.25</button>
-          <button class="btn btn-sm" data-sh="0.5">🔸 中 0.50</button>
-          <button class="btn btn-sm active" data-sh="1.0">💧 標準 1.00</button>
-          <button class="btn btn-sm" data-sh="1.5">🛡️ 高 1.50</button>
-          <input type="range" id="shSlider" min="0.2" max="1.8" step="0.05" value="1.0" style="width:110px;" title="微調比熱數值" />
-          <span class="sh-badge" id="shBadge">s = 1.00 cal/g·°C</span>
-        </div>
+      <!-- Tab 1 Only: Water Real Constants Read-Only Strip -->
+      <div class="water-consts" id="waterConstsRow">
+        <span class="ctrl-tag">水的真實物理常數（固定）：</span>
+        <span class="const-pill" id="constIce">🧊 冰比熱 s = 0.50 cal/g·°C</span>
+        <span class="const-pill" id="constMelt">⚖️ 0°C 熔化/凝固潛熱 = 80 cal/g</span>
+        <span class="const-pill" id="constWater">💧 液態水比熱 s = 1.00 cal/g·°C</span>
+        <span class="const-pill" id="constBoil">💨 100°C 汽化/凝結潛熱 = 540 cal/g</span>
+        <span class="const-pill" id="constSteam">☁️ 水蒸氣比熱 s = 0.48 cal/g·°C（無上方水平段）</span>
+      </div>
 
-        <!-- Burner Power Comparison Control -->
-        <div class="ctrl-cluster" style="flex:1 1 380px;">
-          <span class="ctrl-tag">加熱爐火力：</span>
-          <button class="btn btn-sm" data-power="1">🔥 小火爐 (1x)</button>
-          <button class="btn btn-sm active" data-power="2">🔥🔥 中火爐 (2x)</button>
-          <button class="btn btn-sm" data-power="3">🔥🔥🔥 大火爐 (3x)</button>
+      <!-- Tab 2 Only: Specific Heat Controls (Real Substances + Custom Slider) -->
+      <div class="ctrl-row hidden" id="specificControlsRow">
+        <div class="ctrl-cluster" style="flex:1 1 560px;">
+          <span class="ctrl-tag">物質／比熱 <i>s</i>：</span>
+          <button class="btn btn-sm" data-sh="0.09" data-sub="銅 Cu">🥉 銅 (0.09)</button>
+          <button class="btn btn-sm" data-sh="0.22" data-sub="鋁 Al">⚙️ 鋁 (0.22)</button>
+          <button class="btn btn-sm" data-sh="0.47" data-sub="食用油">🫒 食用油 (0.47)</button>
+          <button class="btn btn-sm active" data-sh="1.00" data-sub="純水">💧 純水 (1.00)</button>
+          <input type="range" id="shSlider" min="0.08" max="1.50" step="0.01" value="1.00" style="width:120px;" title="微調比熱數值" />
+          <span class="sh-badge" id="shBadge">純水｜s = 1.00 cal/g·°C</span>
         </div>
       </div>
     </section>
 
     <!-- Main Split View -->
     <section class="split-grid">
-      <!-- Left: Heating Curve -->
+      <!-- Left: Heating / Cooling Curve -->
       <div class="panel">
         <div class="panel-header" style="flex-wrap:wrap;">
-          <div class="panel-title">📈 即時「溫度－時間」加熱曲線</div>
+          <div class="panel-title" id="curvePanelTitle">📈 即時「溫度－時間」三相加熱曲線</div>
           <button class="btn btn-sm btn-emerald" id="pinCurveBtn">📌 釘選目前曲線為對照</button>
         </div>
 
-        <div class="compare-bar">
-          <span class="ctrl-tag">同圖比較模式：</span>
-          <button class="btn btn-sm active" data-cmp="ref">標準 100g 冰塊中火</button>
-          <button class="btn btn-sm" data-cmp="sh">📊 比熱大小比較 (0.25~1.5)</button>
-          <button class="btn btn-sm" data-cmp="power">🔥 加熱爐火力比較 (小/中/大)</button>
-          <button class="btn btn-sm" data-cmp="none">僅顯示主曲線</button>
-        </div>
+        <div class="compare-bar" id="compareBar"></div>
 
         <div class="canvas-wrap">
           <canvas id="curveCanvas" width="720" height="470"></canvas>
         </div>
 
-        <!-- Live Comparison Readout Strip -->
         <div class="compare-strip" id="compareStrip"></div>
 
         <div class="metrics-row">
           <div class="metric-box">
             <div class="metric-label">主曲線目前溫度</div>
-            <div class="metric-val" id="tempVal" style="color:#38bdf8;">-20.0 °C</div>
+            <div class="metric-val" id="tempVal" style="color:#38bdf8;">-40.0 °C</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">累積吸收熱量 Q</div>
+            <div class="metric-label" id="heatMetricLabel">累積吸收熱量 Q</div>
             <div class="metric-val" id="heatVal" style="color:#fbbf24;">0.0 kcal</div>
           </div>
           <div class="metric-box">
@@ -237,10 +327,10 @@
         </div>
       </div>
 
-      <!-- Right: Micro Lattice & Scissors -->
+      <!-- Right: Micro Lattice & Energy Flow -->
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">🔬 微觀拔河賽：分子晶格、加熱爐與熱能流向</div>
+          <div class="panel-title">🔬 微觀分子模擬：熱能流向與分子運動</div>
           <span id="bondCountLabel" style="font-size:13px; font-weight:700; color:#fbbf24;">分子束縛完整度：100%</span>
         </div>
         <div class="canvas-wrap">
@@ -250,13 +340,13 @@
           <div class="e-card" id="keCard">
             <div class="control-label">
               <span>🏃 分子平均動能（決定溫度高低）</span>
-              <span class="control-value" id="kePct" style="color:#fb7185;">吸收中</span>
+              <span class="control-value" id="kePct" style="color:#fb7185;">0%</span>
             </div>
             <div class="e-track"><div class="e-fill" id="keBar" style="width:10%;background:#fb7185;"></div></div>
           </div>
           <div class="e-card" id="peCard">
             <div class="control-label">
-              <span>✂️ 分子位能（剪斷鍵結＝相變）</span>
+              <span id="peTitleLabel">✂️ 分子位能（相變斷鍵／成鍵）</span>
               <span class="control-value" id="pePct" style="color:#fbbf24;">0%</span>
             </div>
             <div class="e-track"><div class="e-fill" id="peBar" style="width:0%;background:#fbbf24;"></div></div>
@@ -267,16 +357,36 @@
   </main>
 
   <script>
+    // True Physical Constants for H2O (cal / g / °C, cal / g)
+    const WATER_CONSTS = {
+      sIce: 0.50,
+      sWater: 1.00,
+      sSteam: 0.48,
+      Lf: 80,
+      Lv: 540,
+      tStartHeat: -40,
+      tStartCool: 160
+    };
+
+    const SPECIFIC_PRESETS = [
+      { sh: 0.09, name: '銅 Cu', color: '#fb7185', isSolid: true },
+      { sh: 0.22, name: '鋁 Al', color: '#38bdf8', isSolid: true },
+      { sh: 0.47, name: '食用油', color: '#fbbf24', isSolid: false },
+      { sh: 1.00, name: '純水', color: '#34d399', isSolid: false }
+    ];
+
     const state = {
-      material: 'ice',    // 'ice' | 'wax' | 'pure'
-      mass: 100,          // 100 | 200
-      specificHeat: 1.0,  // 0.2 .. 1.8
-      power: 2,           // 1 | 2 | 3
-      time: 0,            // 0 .. maxTime (min)
-      maxTime: 30,
+      tab: 'water',          // 'water' | 'specific'
+      direction: 'heat',     // 'heat' | 'cool'
+      mass: 100,             // 100 | 200 (g)
+      power: 2,              // 1 | 2 | 3
+      specificHeat: 1.00,    // Tab 2 specific heat
+      substanceName: '純水', // Tab 2 label
+      time: 0,               // min
+      maxTime: 28,
       playing: false,
-      compareMode: 'ref', // 'ref' | 'sh' | 'power' | 'none'
-      pinnedConfig: null, // { material, mass, specificHeat, power, label }
+      compareMode: 'ref',    // Tab 1: 'ref' | 'mass' | 'power' | 'none'; Tab 2: 'substances' | 'mass' | 'power' | 'none'
+      pinnedConfig: null,
       lastTs: 0
     };
 
@@ -285,13 +395,13 @@
     const microCanvas = document.getElementById('microCanvas');
     const mctx = microCanvas.getContext('2d');
 
-    // Elements
     const playBtn = document.getElementById('playBtn');
     const resetBtn = document.getElementById('resetBtn');
     const timeSlider = document.getElementById('timeSlider');
     const timeLabel = document.getElementById('timeLabel');
     const tempVal = document.getElementById('tempVal');
     const heatVal = document.getElementById('heatVal');
+    const heatMetricLabel = document.getElementById('heatMetricLabel');
     const stateVal = document.getElementById('stateVal');
     const phaseBanner = document.getElementById('phaseBanner');
     const bondCountLabel = document.getElementById('bondCountLabel');
@@ -301,123 +411,199 @@
     const peBar = document.getElementById('peBar');
     const kePct = document.getElementById('kePct');
     const pePct = document.getElementById('pePct');
+    const peTitleLabel = document.getElementById('peTitleLabel');
     const shSlider = document.getElementById('shSlider');
     const shBadge = document.getElementById('shBadge');
+    const compareBar = document.getElementById('compareBar');
     const compareStrip = document.getElementById('compareStrip');
     const pinCurveBtn = document.getElementById('pinCurveBtn');
 
-    // Render math-free crisp text in callout (replace inline $...$)
-    document.getElementById('pedagogyCallout').innerHTML =
-      '<strong>教學關鍵：</strong>' +
-      '① <strong>比熱大小</strong>決定升溫斜線的陡緩（<code>H = m · s · ΔT</code>，比熱越小升溫越快、斜率越陡）；' +
-      '② <strong>加熱爐火力</strong>決定單位時間供熱速率（大火爐斜率較陡、較快到達熔沸點且水平段較短，但<strong>熔點與沸點溫度完全相同</strong>）；' +
-      '③ 進入 <strong>0°C 熔化 / 100°C 沸騰</strong>水平段時，熱量化為<strong>「剪刀 ✂️」</strong>剪斷分子鍵結（位能↑，動能不變，溫度計不動）！';
+    function getRateKcalPerMin(tab, power) {
+      // Water 3-phase spans ~77 kcal/100g (due to Lv = 540 cal/g);
+      // Single-phase 20↔95°C spans ~7.5 kcal/100g for water
+      return tab === 'water' ? power * 3.0 : power * 0.45;
+    }
 
-    // Replace $s$ in ctrl-tag
-    document.querySelectorAll('.ctrl-tag').forEach(el => {
-      el.innerHTML = el.innerHTML.replace('$s$', '<i>s</i>');
-    });
+    function computeDynamicMaxTime() {
+      if (state.tab === 'specific') {
+        return 12;
+      }
+      // Pick axis span so the slowest visible curve shows all 3 phases and steam/ice tail cleanly
+      let maxMass = state.mass;
+      let minPower = state.power;
+      if (state.compareMode === 'mass') maxMass = Math.max(maxMass, 200);
+      if (state.compareMode === 'power') minPower = 1;
+      if (state.compareMode === 'ref') {
+        maxMass = Math.max(maxMass, 100);
+        minPower = Math.min(minPower, 2);
+      }
+      if (state.pinnedConfig && state.pinnedConfig.tab === 'water') {
+        maxMass = Math.max(maxMass, state.pinnedConfig.mass);
+        minPower = Math.min(minPower, state.pinnedConfig.power);
+      }
+      const totalQ = 76.88 * (maxMass / 100);
+      const slowRate = getRateKcalPerMin('water', minPower);
+      return Math.ceil((totalQ / slowRate) * 1.08);
+    }
 
-    // Thermodynamic Curve Model
-    function evalCurve(tMin, mat, mass, power, sh = 1.0) {
-      const Q = tMin * power * 0.85; // kcal supplied (0.85 / 1.70 / 2.55 kcal/min)
-      const scale = mass / 100;
+    /**
+     * Evaluate Water Three-Phase Curve using true physical constants:
+     * s_ice = 0.50, L_f = 80, s_water = 1.00, L_v = 540, s_steam = 0.48 (cal/g·°C).
+     * Steam continues linearly with NO top horizontal plateau; cooling ice continues linearly with NO bottom plateau.
+     */
+    function evalWaterCurve(tMin, direction, mass, power) {
+      const rate = getRateKcalPerMin('water', power);
+      const Q = tMin * rate; // kcal transferred
+      const qIce = (mass * WATER_CONSTS.sIce * 40) / 1000;      // -40°C <-> 0°C (2.0 kcal @ 100g)
+      const qMelt = (mass * WATER_CONSTS.Lf) / 1000;            // 0°C plateau (8.0 kcal @ 100g)
+      const qWater = (mass * WATER_CONSTS.sWater * 100) / 1000; // 0°C <-> 100°C (10.0 kcal @ 100g)
+      const qBoil = (mass * WATER_CONSTS.Lv) / 1000;            // 100°C plateau (54.0 kcal @ 100g)
+      const steamCap = (mass * WATER_CONSTS.sSteam) / 1000;     // kcal per °C
+      const iceCap = (mass * WATER_CONSTS.sIce) / 1000;         // kcal per °C
 
-      if (mat === 'ice') {
-        // Sensible heat segments scale with specificHeat; latent heat plateaus depend only on mass!
-        const q1 = 1.8 * scale * sh;  // -20 -> 0°C
-        const q2 = 4.6 * scale;       // 0°C melt plateau
-        const q3 = 6.2 * scale * sh;  // 0 -> 100°C
-        const q4 = 9.0 * scale;       // 100°C boil plateau
-        const q5 = 3.0 * scale * sh;  // 100 -> 135°C
-
-        let temp, phase, isLatent = false, keFrac, peFrac, bondIntegrity, modeLabel;
-        if (Q < q1) {
-          const u = Q / q1;
-          temp = -20 + 20 * u;
+      if (direction === 'heat') {
+        let temp, phase, isLatent = false, keFrac, peFrac, bondIntegrity, modeLabel, activeConst = '';
+        if (Q < qIce) {
+          const u = Q / qIce;
+          temp = -40 + 40 * u;
           phase = 'solid';
-          modeLabel = '固態升溫（晶格振動加劇）';
-          keFrac = 0.08 + 0.14 * u;
+          activeConst = 'constIce';
+          modeLabel = '冰塊升溫中（s = 0.50，斜率陡）';
+          keFrac = 0.06 + 0.14 * u;
           peFrac = 0.0;
           bondIntegrity = 1.0;
-        } else if (Q < q1 + q2) {
-          const u = (Q - q1) / q2;
+        } else if (Q < qIce + qMelt) {
+          const u = (Q - qIce) / qMelt;
           temp = 0;
           phase = 'melting';
           isLatent = true;
-          modeLabel = '熔化水平段 0°C（熱量剪斷氫鍵！）';
-          keFrac = 0.22;
-          peFrac = 0.42 * u;
+          activeConst = 'constMelt';
+          modeLabel = '0°C 熔化水平段（吸熱 80 cal/g 剪斷晶格！）';
+          keFrac = 0.20;
+          peFrac = 0.25 * u;
           bondIntegrity = 1.0 - 0.55 * u;
-        } else if (Q < q1 + q2 + q3) {
-          const u = (Q - q1 - q2) / q3;
+        } else if (Q < qIce + qMelt + qWater) {
+          const u = (Q - qIce - qMelt) / qWater;
           temp = 100 * u;
           phase = 'liquid';
-          modeLabel = '液態升溫（分子運動加速）';
-          keFrac = 0.22 + 0.48 * u;
-          peFrac = 0.42;
+          activeConst = 'constWater';
+          modeLabel = '液態水升溫中（s = 1.00，升溫較緩）';
+          keFrac = 0.20 + 0.45 * u;
+          peFrac = 0.25;
           bondIntegrity = 0.45 - 0.10 * u;
-        } else if (Q < q1 + q2 + q3 + q4) {
-          const u = (Q - q1 - q2 - q3) / q4;
+        } else if (Q < qIce + qMelt + qWater + qBoil) {
+          const u = (Q - qIce - qMelt - qWater) / qBoil;
           temp = 100;
           phase = 'boiling';
           isLatent = true;
-          modeLabel = '沸騰水平段 100°C（剪斷全部束縛！）';
-          keFrac = 0.70;
-          peFrac = 0.42 + 0.58 * u;
+          activeConst = 'constBoil';
+          modeLabel = '100°C 沸騰水平段（吸熱 540 cal/g 剪斷全部氫鍵！）';
+          keFrac = 0.65;
+          peFrac = 0.25 + 0.75 * u;
           bondIntegrity = 0.35 * (1 - u);
         } else {
-          const u = Math.min(1, (Q - q1 - q2 - q3 - q4) / q5);
-          temp = 100 + 35 * u;
+          // Unclamped linear rise for steam (NO horizontal plateau after becoming vapor!)
+          temp = 100 + (Q - (qIce + qMelt + qWater + qBoil)) / steamCap;
           phase = 'gas';
-          modeLabel = '氣態升溫（水蒸氣高速飛散）';
-          keFrac = 0.70 + 0.30 * u;
+          activeConst = 'constSteam';
+          const gasProg = Math.min(1, (temp - 100) / 80);
+          modeLabel = '水蒸氣持續升溫（s = 0.48，斜率再度變陡、無水平段）';
+          keFrac = Math.min(1, 0.65 + 0.35 * gasProg);
           peFrac = 1.0;
           bondIntegrity = 0;
         }
-        return { Q, temp, phase, isLatent, keFrac, peFrac, bondIntegrity, modeLabel };
-      } else if (mat === 'wax') {
-        const qNorm = Q / scale;
-        const t1 = 3.0 * sh;
-        const t2 = t1 + 9.0 * (0.4 + 0.6 * sh);
-        let temp;
-        if (qNorm < t1) {
-          temp = 20 + (qNorm / t1) * 25;
-        } else if (qNorm < t2) {
-          const u = (qNorm - t1) / (t2 - t1);
-          temp = 45 + 32 * (0.65 * u + 0.35 * u * u);
-        } else {
-          const u = Math.min(1.5, (qNorm - t2) / (10 * sh));
-          temp = 77 + 58 * u;
-        }
-        temp = Math.min(135, temp);
-        const softProg = Math.max(0, Math.min(1, (temp - 42) / 40));
-        return {
-          Q,
-          temp,
-          phase: temp < 45 ? 'wax_solid' : (temp < 78 ? 'wax_soft' : 'wax_liquid'),
-          isLatent: false,
-          keFrac: Math.max(0.15, Math.min(1, (temp - 10) / 125)),
-          peFrac: softProg * 0.65,
-          bondIntegrity: 1 - softProg * 0.85,
-          modeLabel: temp < 45 ? '非晶體固態升溫' : (temp < 78 ? '蠟逐漸軟化熔融（無固定熔點！）' : '液態蠟持續升溫')
-        };
+        return { Q, temp, phase, isLatent, keFrac, peFrac, bondIntegrity, modeLabel, activeConst };
       } else {
-        // Pure Specific Heat Experiment (no phase change, linear ΔT = Q / (m * s))
-        const dT = (Q / (scale * sh)) * 3.0;
-        const temp = Math.min(135, 20 + dT);
-        const prog = (temp - 20) / 115;
-        return {
-          Q,
-          temp,
-          phase: 'pure_liquid',
-          isLatent: false,
-          keFrac: 0.14 + prog * 0.82,
-          peFrac: 0.25,
-          bondIntegrity: 0.25,
-          modeLabel: '純比熱升溫（無相變，斜率 ∝ 1/比熱）'
-        };
+        // Cooling Direction: 160°C Steam -> 100°C Condense -> 0°C Water -> 0°C Freeze -> -40°C Ice (unclamped!)
+        const qSteamCool = steamCap * 60; // 160°C -> 100°C (2.88 kcal @ 100g)
+        let temp, phase, isLatent = false, keFrac, peFrac, bondIntegrity, modeLabel, activeConst = '';
+        if (Q < qSteamCool) {
+          const u = Q / qSteamCool;
+          temp = 160 - 60 * u;
+          phase = 'gas';
+          activeConst = 'constSteam';
+          modeLabel = '水蒸氣降溫中（s = 0.48，放熱下降斜率陡）';
+          keFrac = 0.92 - 0.27 * u;
+          peFrac = 1.0;
+          bondIntegrity = 0;
+        } else if (Q < qSteamCool + qBoil) {
+          const u = (Q - qSteamCool) / qBoil;
+          temp = 100;
+          phase = 'condensing';
+          isLatent = true;
+          activeConst = 'constBoil';
+          modeLabel = '100°C 凝結水平段（釋放潛熱 540 cal/g・分子聚攏成液）';
+          keFrac = 0.65;
+          peFrac = 1.0 - 0.75 * u;
+          bondIntegrity = 0.35 * u;
+        } else if (Q < qSteamCool + qBoil + qWater) {
+          const u = (Q - qSteamCool - qBoil) / qWater;
+          temp = 100 - 100 * u;
+          phase = 'liquid';
+          activeConst = 'constWater';
+          modeLabel = '液態水降溫中（s = 1.00，放熱降溫較緩）';
+          keFrac = 0.65 - 0.45 * u;
+          peFrac = 0.25;
+          bondIntegrity = 0.35 + 0.10 * u;
+        } else if (Q < qSteamCool + qBoil + qWater + qMelt) {
+          const u = (Q - qSteamCool - qBoil - qWater) / qMelt;
+          temp = 0;
+          phase = 'freezing';
+          isLatent = true;
+          activeConst = 'constMelt';
+          modeLabel = '0°C 凝固水平段（釋放潛熱 80 cal/g・排列成冰晶格）';
+          keFrac = 0.20;
+          peFrac = 0.25 * (1 - u);
+          bondIntegrity = 0.45 + 0.55 * u;
+        } else {
+          // Unclamped linear cooling for solid ice
+          temp = 0 - (Q - (qSteamCool + qBoil + qWater + qMelt)) / iceCap;
+          phase = 'solid';
+          activeConst = 'constIce';
+          const iceProg = Math.min(1, Math.abs(temp) / 60);
+          modeLabel = '冰塊持續降溫（s = 0.50，放熱斜率再度變陡）';
+          keFrac = Math.max(0.03, 0.20 - 0.16 * iceProg);
+          peFrac = 0.0;
+          bondIntegrity = 1.0;
+        }
+        return { Q, temp, phase, isLatent, keFrac, peFrac, bondIntegrity, modeLabel, activeConst };
       }
+    }
+
+    /**
+     * Evaluate Pure Specific Heat Curve (Single Phase, NO Melting/Boiling Plateaus!).
+     * ΔT = ± (Q * 1000) / (m * s), strictly linear straight lines!
+     */
+    function evalSpecificCurve(tMin, direction, mass, power, sh) {
+      const rate = getRateKcalPerMin('specific', power);
+      const Q = tMin * rate; // kcal
+      const dT = (Q * 1000) / (mass * sh); // °C change
+      const temp = direction === 'heat' ? (20 + dT) : (95 - dT);
+      const prog = Math.max(0, Math.min(1, (temp - 10) / 100));
+      const slopeDesc = sh < 0.30
+        ? `低比熱 (s=${sh.toFixed(2)})：單位質量吸/放熱溫差大，直線極陡！`
+        : (sh >= 0.85
+          ? `高比熱 (s=${sh.toFixed(2)})：吸/放等量熱量溫差小，直線平緩！`
+          : `中等比熱 (s=${sh.toFixed(2)})：溫度線性${direction === 'heat' ? '上升' : '下降'}（無相變）`);
+      const isSolidLike = sh < 0.35;
+      return {
+        Q,
+        temp,
+        phase: isSolidLike ? 'pure_solid' : 'pure_liquid',
+        isLatent: false,
+        keFrac: 0.10 + prog * 0.85,
+        peFrac: isSolidLike ? 0.05 : 0.28,
+        bondIntegrity: isSolidLike ? 1.0 : 0.28,
+        modeLabel: `${direction === 'heat' ? '單相升溫' : '單相降溫'}（無相變）｜${slopeDesc}`,
+        activeConst: ''
+      };
+    }
+
+    function evalActiveCurve(tMin) {
+      if (state.tab === 'water') {
+        return evalWaterCurve(tMin, state.direction, state.mass, state.power);
+      }
+      return evalSpecificCurve(tMin, state.direction, state.mass, state.power, state.specificHeat);
     }
 
     // Micro Lattice Particles (6x4 = 24 molecules)
@@ -441,8 +627,8 @@
             hy: startY + r * dy,
             x: startX + c * dx + jitterX,
             y: startY + r * dy,
-            vx: (Math.random() - 0.5) * 80,
-            vy: (Math.random() - 0.5) * 80,
+            vx: (Math.random() - 0.5) * 90,
+            vy: (Math.random() - 0.5) * 90,
             phase: Math.random() * Math.PI * 2
           });
         }
@@ -466,59 +652,162 @@
 
     function getCompareSeries() {
       const list = [];
-      if (state.compareMode === 'sh') {
-        const shValues = [
-          { sh: 0.25, color: '#fb7185', label: '低比熱 s=0.25 (如銅/金屬)' },
-          { sh: 0.50, color: '#fbbf24', label: '中比熱 s=0.50 (如冰/油)' },
-          { sh: 1.00, color: '#38bdf8', label: '標準 s=1.00 (如水)' },
-          { sh: 1.50, color: '#a78bfa', label: '高比熱 s=1.50' }
-        ];
-        shValues.forEach(item => {
-          list.push({
-            label: item.label,
-            short: `s=${item.sh.toFixed(2)}`,
-            color: item.color,
-            mat: state.material,
-            mass: state.mass,
-            power: state.power,
-            sh: item.sh,
-            isPrimary: Math.abs(item.sh - state.specificHeat) < 0.03
+      if (state.tab === 'water') {
+        if (state.compareMode === 'mass') {
+          const masses = [
+            { m: 100, color: '#38bdf8', label: '質量 100 g' },
+            { m: 200, color: '#fbbf24', label: '質量 200 g (平台與升溫皆需2倍時間)' }
+          ];
+          masses.forEach(item => {
+            list.push({
+              label: item.label,
+              short: `${item.m}g`,
+              color: item.color,
+              tab: 'water',
+              direction: state.direction,
+              mass: item.m,
+              power: state.power,
+              sh: null,
+              isPrimary: item.m === state.mass
+            });
           });
-        });
-      } else if (state.compareMode === 'power') {
-        const powers = [
-          { p: 1, color: '#38bdf8', label: '🔥 小火爐 (1x: 0.85 kcal/min)' },
-          { p: 2, color: '#fbbf24', label: '🔥🔥 中火爐 (2x: 1.70 kcal/min)' },
-          { p: 3, color: '#fb7185', label: '🔥🔥🔥 大火爐 (3x: 2.55 kcal/min)' }
-        ];
-        powers.forEach(item => {
-          list.push({
-            label: item.label,
-            short: `${item.p}x 火力`,
-            color: item.color,
-            mat: state.material,
-            mass: state.mass,
-            power: item.p,
-            sh: state.specificHeat,
-            isPrimary: item.p === state.power
+        } else if (state.compareMode === 'power') {
+          const actVerb = state.direction === 'heat' ? '火力' : '散熱';
+          const powers = [
+            { p: 1, color: '#38bdf8', label: `小${actVerb} (1x: 3.0 kcal/min)` },
+            { p: 2, color: '#fbbf24', label: `中${actVerb} (2x: 6.0 kcal/min)` },
+            { p: 3, color: '#fb7185', label: `大${actVerb} (3x: 9.0 kcal/min)` }
+          ];
+          powers.forEach(item => {
+            list.push({
+              label: item.label,
+              short: `${item.p}x${actVerb}`,
+              color: item.color,
+              tab: 'water',
+              direction: state.direction,
+              mass: state.mass,
+              power: item.p,
+              sh: null,
+              isPrimary: item.p === state.power
+            });
           });
-        });
+        }
+      } else {
+        if (state.compareMode === 'substances') {
+          SPECIFIC_PRESETS.forEach(item => {
+            list.push({
+              label: `${item.name} (s=${item.sh.toFixed(2)})`,
+              short: item.name,
+              color: item.color,
+              tab: 'specific',
+              direction: state.direction,
+              mass: state.mass,
+              power: state.power,
+              sh: item.sh,
+              isPrimary: Math.abs(item.sh - state.specificHeat) < 0.015
+            });
+          });
+          // If user dragged slider to a custom specific heat, include it too!
+          if (!list.some(s => s.isPrimary)) {
+            list.push({
+              label: `自訂 (s=${state.specificHeat.toFixed(2)})`,
+              short: `s=${state.specificHeat.toFixed(2)}`,
+              color: '#e879f9',
+              tab: 'specific',
+              direction: state.direction,
+              mass: state.mass,
+              power: state.power,
+              sh: state.specificHeat,
+              isPrimary: true
+            });
+          }
+        } else if (state.compareMode === 'mass') {
+          const masses = [
+            { m: 100, color: '#38bdf8', label: `質量 100 g (s=${state.specificHeat.toFixed(2)})` },
+            { m: 200, color: '#fbbf24', label: `質量 200 g (斜率減半)` }
+          ];
+          masses.forEach(item => {
+            list.push({
+              label: item.label,
+              short: `${item.m}g`,
+              color: item.color,
+              tab: 'specific',
+              direction: state.direction,
+              mass: item.m,
+              power: state.power,
+              sh: state.specificHeat,
+              isPrimary: item.m === state.mass
+            });
+          });
+        } else if (state.compareMode === 'power') {
+          const actVerb = state.direction === 'heat' ? '火力' : '散熱';
+          const powers = [
+            { p: 1, color: '#38bdf8', label: `小${actVerb} (1x)` },
+            { p: 2, color: '#fbbf24', label: `中${actVerb} (2x)` },
+            { p: 3, color: '#fb7185', label: `大${actVerb} (3x)` }
+          ];
+          powers.forEach(item => {
+            list.push({
+              label: item.label,
+              short: `${item.p}x`,
+              color: item.color,
+              tab: 'specific',
+              direction: state.direction,
+              mass: state.mass,
+              power: item.p,
+              sh: state.specificHeat,
+              isPrimary: item.p === state.power
+            });
+          });
+        }
       }
       return list;
     }
 
-    function drawSingleOverlayCurve(toX, toY, mat, mass, power, sh, color, dashed, width = 2.5) {
+    function evalSeriesPoint(s, tMin) {
+      if (s.tab === 'water') return evalWaterCurve(tMin, s.direction, s.mass, s.power);
+      return evalSpecificCurve(tMin, s.direction, s.mass, s.power, s.sh);
+    }
+
+    function drawClippedCurve(toX, toY, evalFn, tEnd, color, dashed, lineWidth, pad, pw, ph, colorByLatent = false) {
       cctx.save();
-      cctx.strokeStyle = color;
-      if (dashed) cctx.setLineDash([6, 5]);
-      cctx.lineWidth = width;
       cctx.beginPath();
-      for (let t = 0; t <= state.maxTime; t += 0.25) {
-        const p = evalCurve(t, mat, mass, power, sh);
-        const x = toX(t), y = toY(p.temp);
-        if (t === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+      cctx.rect(pad.left, pad.top, pw, ph);
+      cctx.clip();
+
+      if (dashed) cctx.setLineDash([6, 5]);
+      cctx.lineWidth = lineWidth;
+      cctx.lineCap = 'round';
+      cctx.lineJoin = 'round';
+
+      if (!colorByLatent) {
+        cctx.strokeStyle = color;
+        cctx.beginPath();
+        const step = Math.max(0.05, state.maxTime / 320);
+        for (let t = 0; t <= tEnd + 1e-6; t += step) {
+          const tt = Math.min(tEnd, t);
+          const p = evalFn(tt);
+          const x = toX(tt), y = toY(p.temp);
+          if (t === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+        }
+        cctx.stroke();
+      } else {
+        let prevPt = null;
+        const step = Math.max(0.05, state.maxTime / 360);
+        for (let t = 0; t <= tEnd + 1e-6; t += step) {
+          const tt = Math.min(tEnd, t);
+          const p = evalFn(tt);
+          const x = toX(tt), y = toY(p.temp);
+          if (prevPt) {
+            cctx.strokeStyle = p.isLatent ? '#fbbf24' : (state.direction === 'heat' ? '#fb7185' : '#38bdf8');
+            cctx.beginPath();
+            cctx.moveTo(prevPt.x, prevPt.y);
+            cctx.lineTo(x, y);
+            cctx.stroke();
+          }
+          prevPt = { x, y };
+        }
       }
-      cctx.stroke();
       cctx.restore();
     }
 
@@ -531,24 +820,30 @@
       const pw = w - pad.left - pad.right;
       const ph = h - pad.top - pad.bottom;
 
-      const minTemp = -30, maxTemp = 140;
+      const minTemp = state.tab === 'water' ? -45 : 0;
+      const maxTemp = state.tab === 'water' ? 165 : 115;
+      const tickStep = state.tab === 'water' ? 20 : 20;
+      const tickStart = state.tab === 'water' ? -40 : 0;
+      const tickEnd = state.tab === 'water' ? 160 : 100;
+
       const toX = (t) => pad.left + (t / state.maxTime) * pw;
       const toY = (T) => pad.top + ph - ((T - minTemp) / (maxTemp - minTemp)) * ph;
 
-      // Grid & Horizontal reference lines
+      // Grid & Horizontal ticks
       cctx.strokeStyle = 'rgba(148,163,184,0.12)';
       cctx.lineWidth = 1;
-      for (let T = -20; T <= 140; T += 20) {
+      for (let T = tickStart; T <= tickEnd; T += tickStep) {
         const y = toY(T);
         cctx.beginPath(); cctx.moveTo(pad.left, y); cctx.lineTo(w - pad.right, y); cctx.stroke();
-        cctx.fillStyle = (T === 0 || T === 100) ? '#fbbf24' : '#94a3b8';
-        cctx.font = (T === 0 || T === 100) ? 'bold 13px sans-serif' : '12px sans-serif';
+        const isPhaseRef = state.tab === 'water' && (T === 0 || T === 100);
+        cctx.fillStyle = isPhaseRef ? '#fbbf24' : '#94a3b8';
+        cctx.font = isPhaseRef ? 'bold 13px sans-serif' : '12px sans-serif';
         cctx.textAlign = 'right';
         cctx.fillText(`${T}°C`, pad.left - 10, y + 4);
       }
 
-      // Highlight 0°C and 100°C dashed lines when ice is active
-      if (state.material === 'ice') {
+      // Highlight 0°C and 100°C dashed phase lines ONLY in Tab 1 (Water)!
+      if (state.tab === 'water') {
         [0, 100].forEach((T, idx) => {
           const y = toY(T);
           cctx.save();
@@ -559,13 +854,25 @@
           cctx.fillStyle = idx === 0 ? '#7dd3fc' : '#fda4af';
           cctx.font = 'bold 12px Microsoft JhengHei';
           cctx.textAlign = 'left';
-          cctx.fillText(idx === 0 ? '熔點 0°C (冰水共存)' : '沸點 100°C (水與水蒸氣共存)', pad.left + 8, y - 6);
+          const label = idx === 0
+            ? (state.direction === 'heat' ? '熔點 0°C (冰→水 80 cal/g)' : '凝固點 0°C (水→冰 80 cal/g)')
+            : (state.direction === 'heat' ? '沸點 100°C (水→水蒸氣 540 cal/g)' : '凝結點 100°C (水蒸氣→水 540 cal/g)');
+          cctx.fillText(label, pad.left + 8, y - 6);
           cctx.restore();
         });
+      } else {
+        // Tab 2: explicitly annotate no phase change range
+        cctx.save();
+        cctx.fillStyle = 'rgba(148,163,184,0.65)';
+        cctx.font = '12px Microsoft JhengHei';
+        cctx.textAlign = 'left';
+        cctx.fillText('單相感熱區間（無熔／沸點水平段）', pad.left + 10, pad.top + ph - 10);
+        cctx.restore();
       }
 
       // Vertical time ticks
-      for (let t = 0; t <= state.maxTime; t += 5) {
+      const xStep = state.maxTime <= 15 ? 2 : (state.maxTime <= 35 ? 5 : 10);
+      for (let t = 0; t <= state.maxTime; t += xStep) {
         const x = toX(t);
         cctx.strokeStyle = 'rgba(148,163,184,0.12)';
         cctx.beginPath(); cctx.moveTo(x, pad.top); cctx.lineTo(x, pad.top + ph); cctx.stroke();
@@ -601,64 +908,76 @@
       cctx.fillStyle = '#e2e8f0';
       cctx.font = 'bold 13px Microsoft JhengHei';
       cctx.textAlign = 'center';
-      cctx.fillText('加熱時間 t (分鐘)', pad.left + pw / 2, h - 10);
+      cctx.fillText(state.direction === 'heat' ? '加熱時間 t (分鐘)' : '散熱降溫時間 t (分鐘)', pad.left + pw / 2, h - 10);
       cctx.textAlign = 'left';
       cctx.fillText('溫度 (°C)', 14, 22);
 
-      // Pinned Curve (always drawn if user pinned one)
-      if (state.pinnedConfig) {
+      // Pinned Curve
+      if (state.pinnedConfig && state.pinnedConfig.tab === state.tab) {
         const pc = state.pinnedConfig;
-        drawSingleOverlayCurve(toX, toY, pc.material, pc.mass, pc.power, pc.specificHeat, 'rgba(52, 211, 153, 0.72)', true, 2.6);
-        const pCur = evalCurve(state.time, pc.material, pc.mass, pc.power, pc.specificHeat);
-        cctx.beginPath();
-        cctx.arc(toX(state.time), toY(pCur.temp), 5.5, 0, Math.PI * 2);
-        cctx.fillStyle = '#34d399';
-        cctx.fill();
+        const evalPin = (t) => pc.tab === 'water'
+          ? evalWaterCurve(t, pc.direction, pc.mass, pc.power)
+          : evalSpecificCurve(t, pc.direction, pc.mass, pc.power, pc.specificHeat);
+        drawClippedCurve(toX, toY, evalPin, state.maxTime, 'rgba(52, 211, 153, 0.72)', true, 2.5, pad, pw, ph);
+        const pCur = evalPin(state.time);
+        if (pCur.temp >= minTemp && pCur.temp <= maxTemp) {
+          cctx.beginPath();
+          cctx.arc(toX(state.time), toY(pCur.temp), 5.5, 0, Math.PI * 2);
+          cctx.fillStyle = '#34d399';
+          cctx.fill();
+        }
       }
 
       // Comparison Mode Overlays
       const cmpSeries = getCompareSeries();
       if (cmpSeries.length > 0) {
-        // Draw ghost + active traced curve for each series
         cmpSeries.forEach(s => {
-          drawSingleOverlayCurve(toX, toY, s.mat, s.mass, s.power, s.sh, s.color + '33', false, 2.2);
+          const fn = (t) => evalSeriesPoint(s, t);
+          drawClippedCurve(toX, toY, fn, state.maxTime, s.color + '38', false, 2.0, pad, pw, ph);
+          drawClippedCurve(toX, toY, fn, state.time, s.color, false, s.isPrimary ? 4.2 : 3.0, pad, pw, ph);
 
-          cctx.save();
-          cctx.strokeStyle = s.color;
-          cctx.lineWidth = s.isPrimary ? 4.2 : 3.0;
-          cctx.lineCap = 'round';
-          cctx.beginPath();
-          for (let t = 0; t <= state.time; t += 0.18) {
-            const p = evalCurve(t, s.mat, s.mass, s.power, s.sh);
-            const x = toX(t), y = toY(p.temp);
-            if (t === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+          const pt = fn(state.time);
+          const dx = toX(state.time);
+          const offTop = pt.temp > maxTemp;
+          const offBot = pt.temp < minTemp;
+          const offBounds = offTop || offBot;
+
+          if (!offBounds) {
+            cctx.beginPath();
+            cctx.arc(dx, toY(pt.temp), s.isPrimary ? 7.5 : 5.5, 0, Math.PI * 2);
+            cctx.fillStyle = s.color;
+            cctx.fill();
+            cctx.lineWidth = 2;
+            cctx.strokeStyle = '#fff';
+            cctx.stroke();
+
+            cctx.fillStyle = s.color;
+            cctx.font = 'bold 12px Microsoft JhengHei';
+            cctx.textAlign = 'left';
+            const lblX = Math.min(w - 118, dx + 10);
+            const lblY = Math.max(pad.top + 14, Math.min(pad.top + ph - 8, toY(pt.temp) + 4));
+            cctx.fillText(`${s.short}: ${pt.temp.toFixed(0)}°C`, lblX, lblY);
+          } else if (s.tab === 'specific') {
+            // Place exited curve label neatly along the exit point on top/bottom edge (no overlap!)
+            const rate = getRateKcalPerMin('specific', s.power);
+            const tStart = s.direction === 'heat' ? 20 : 95;
+            const dTExit = s.direction === 'heat' ? (maxTemp - tStart) : (tStart - minTemp);
+            const tExit = ((dTExit * s.mass * s.sh) / 1000) / rate;
+            const exitX = Math.max(pad.left + 32, Math.min(w - pad.right - 36, toX(tExit)));
+            cctx.fillStyle = s.color;
+            cctx.font = 'bold 11.5px Microsoft JhengHei';
+            cctx.textAlign = 'center';
+            cctx.fillText(`${s.short} ${offTop ? '↑' : '↓'}`, exitX, offTop ? pad.top + 14 : pad.top + ph - 8);
           }
-          cctx.stroke();
-          cctx.restore();
-
-          const pt = evalCurve(state.time, s.mat, s.mass, s.power, s.sh);
-          const dx = toX(state.time), dy = toY(pt.temp);
-          cctx.beginPath();
-          cctx.arc(dx, dy, s.isPrimary ? 7.5 : 5.5, 0, Math.PI * 2);
-          cctx.fillStyle = s.color;
-          cctx.fill();
-          cctx.lineWidth = 2;
-          cctx.strokeStyle = '#fff';
-          cctx.stroke();
-
-          // Small label right next to dot
-          cctx.fillStyle = s.color;
-          cctx.font = 'bold 12px Microsoft JhengHei';
-          cctx.textAlign = 'left';
-          const lblX = Math.min(w - 110, dx + 10);
-          cctx.fillText(`${s.short}: ${pt.temp.toFixed(0)}°C`, lblX, dy + 4);
         });
 
-        // Legend Box at bottom-right
-        const boxW = 248;
+        // Legend box (place at top-right if cooling or bottom-right if heating to minimize overlap)
+        const boxW = 276;
         const boxH = 26 + cmpSeries.length * 22;
         const lx = w - pad.right - boxW - 8;
-        const ly = pad.top + ph - boxH - 10;
+        const ly = (state.direction === 'cool' && state.tab === 'specific')
+          ? pad.top + 10
+          : pad.top + ph - boxH - 10;
         cctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
         cctx.strokeStyle = 'rgba(148,163,184,0.35)';
         cctx.lineWidth = 1.2;
@@ -669,7 +988,10 @@
         cctx.fillStyle = '#e2e8f0';
         cctx.font = 'bold 12px Microsoft JhengHei';
         cctx.textAlign = 'left';
-        cctx.fillText(state.compareMode === 'sh' ? '📊 比熱大小對照 (同熱源同質量)' : '🔥 加熱爐火力對照 (同物質同質量)', lx + 10, ly + 18);
+        const legTitle = state.compareMode === 'substances'
+          ? '📊 不同比熱物質對照 (同質量同熱源)'
+          : (state.compareMode === 'mass' ? '⚖️ 質量大小對照 (雙倍質量需雙倍時間)' : '🔥 火力／冷卻速率對照');
+        cctx.fillText(legTitle, lx + 10, ly + 18);
 
         cmpSeries.forEach((s, idx) => {
           const ry = ly + 38 + idx * 22;
@@ -681,59 +1003,45 @@
         });
       }
 
-      // Standard Reference Curve (100g Ice, Power 2, s=1.0)
-      if (state.compareMode === 'ref') {
-        drawSingleOverlayCurve(toX, toY, 'ice', 100, 2, 1.0, 'rgba(148, 163, 184, 0.45)', true, 2.2);
+      // Standard Reference Curve for Water tab (100g, 2x power, same direction)
+      if (state.tab === 'water' && state.compareMode === 'ref') {
+        const evalRef = (t) => evalWaterCurve(t, state.direction, 100, 2);
+        drawClippedCurve(toX, toY, evalRef, state.maxTime, 'rgba(148, 163, 184, 0.48)', true, 2.2, pad, pw, ph);
       }
 
-      // If not in multi-series mode (or primary isn't one of the presets), draw active primary curve prominently
+      // Active Primary Curve (prominent trace when not already highlighted inside cmpSeries)
       const primaryDrawnInCmp = cmpSeries.some(s => s.isPrimary);
       if (!primaryDrawnInCmp) {
-        drawSingleOverlayCurve(toX, toY, state.material, state.mass, state.power, state.specificHeat, 'rgba(56, 189, 248, 0.18)', false, 3);
+        const evalPrim = (t) => evalActiveCurve(t);
+        drawClippedCurve(toX, toY, evalPrim, state.maxTime, 'rgba(56, 189, 248, 0.22)', false, 3, pad, pw, ph);
+        drawClippedCurve(toX, toY, evalPrim, state.time, '#38bdf8', false, 4.5, pad, pw, ph, true);
 
-        cctx.save();
-        cctx.lineWidth = 4.5;
-        cctx.lineCap = 'round';
-        cctx.lineJoin = 'round';
-        let prevPt = null;
-        for (let t = 0; t <= state.time; t += 0.15) {
-          const p = evalCurve(t, state.material, state.mass, state.power, state.specificHeat);
-          const x = toX(t), y = toY(p.temp);
-          if (prevPt) {
-            cctx.strokeStyle = p.isLatent ? '#fbbf24' : '#fb7185';
-            cctx.beginPath();
-            cctx.moveTo(prevPt.x, prevPt.y);
-            cctx.lineTo(x, y);
-            cctx.stroke();
-          }
-          prevPt = { x, y };
-        }
-        cctx.restore();
-
-        // Current Dot
         const cx = toX(state.time);
-        const cy = toY(cur.temp);
-        cctx.beginPath();
-        cctx.arc(cx, cy, 8, 0, Math.PI * 2);
-        cctx.fillStyle = cur.isLatent ? '#fbbf24' : '#38bdf8';
-        cctx.fill();
-        cctx.lineWidth = 3;
-        cctx.strokeStyle = '#fff';
-        cctx.stroke();
+        const cyRaw = toY(cur.temp);
+        const cyClamped = Math.max(pad.top + 8, Math.min(pad.top + ph - 8, cyRaw));
+        if (cur.temp >= minTemp && cur.temp <= maxTemp) {
+          cctx.beginPath();
+          cctx.arc(cx, cyRaw, 8, 0, Math.PI * 2);
+          cctx.fillStyle = cur.isLatent ? '#fbbf24' : (state.direction === 'heat' ? '#38bdf8' : '#7dd3fc');
+          cctx.fill();
+          cctx.lineWidth = 3;
+          cctx.strokeStyle = '#fff';
+          cctx.stroke();
+        }
 
-        // Floating Label near dot
         cctx.fillStyle = '#0f172a';
         cctx.strokeStyle = cur.isLatent ? '#fbbf24' : '#38bdf8';
         cctx.lineWidth = 1.5;
-        const boxX = Math.min(w - 175, cx + 14);
-        const boxY = Math.max(pad.top + 8, cy - 38);
+        const boxX = Math.min(w - 190, cx + 14);
+        const boxY = Math.max(pad.top + 8, cyClamped - 38);
         cctx.beginPath();
-        cctx.roundRect(boxX, boxY, 156, 30, 8);
+        cctx.roundRect(boxX, boxY, 174, 30, 8);
         cctx.fill(); cctx.stroke();
         cctx.fillStyle = '#f8fafc';
         cctx.font = 'bold 13px Microsoft JhengHei';
         cctx.textAlign = 'left';
-        cctx.fillText(`${cur.temp.toFixed(1)}°C｜${cur.isLatent ? '溫度不變!' : '升溫中'}`, boxX + 10, boxY + 20);
+        const statusWord = cur.isLatent ? '相變定溫!' : (state.direction === 'heat' ? '升溫中' : '降溫中');
+        cctx.fillText(`${cur.temp.toFixed(1)}°C｜${statusWord}`, boxX + 10, boxY + 20);
       }
     }
 
@@ -745,32 +1053,36 @@
       const simDt = Math.min(0.035, dt);
       const now = performance.now() * 0.006;
 
-      // Beaker frame inside micro view
+      // Container / Beaker frame
       mctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
       mctx.fillRect(75, 45, 570, 340);
       mctx.strokeStyle = '#64748b';
       mctx.lineWidth = 3;
       mctx.strokeRect(75, 45, 570, 340);
 
-      // Liquid tint
-      if (cur.phase !== 'solid' && cur.phase !== 'wax_solid' && cur.phase !== 'gas') {
-        const tint = state.material === 'ice' ? 'rgba(56, 189, 248, 0.11)'
-          : (state.material === 'wax' ? 'rgba(251, 191, 36, 0.11)' : 'rgba(52, 211, 153, 0.11)');
+      // Background tint based on substance/phase
+      if (state.tab === 'water') {
+        if (cur.phase !== 'solid' && cur.phase !== 'gas') {
+          mctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+          mctx.fillRect(77, 145, 566, 238);
+        }
+      } else {
+        const tint = cur.phase === 'pure_solid' ? 'rgba(251, 113, 133, 0.08)' : 'rgba(52, 211, 153, 0.10)';
         mctx.fillStyle = tint;
         mctx.fillRect(77, 145, 566, 238);
       }
 
-      const speedScale = 0.25 + cur.keFrac * 2.8;
+      const speedScale = 0.22 + cur.keFrac * 2.8;
       const brokenRatio = 1 - cur.bondIntegrity;
 
       mols.forEach((m, idx) => {
         const isFree = (idx / mols.length) < brokenRatio;
         if (!isFree) {
-          const vibAmp = 2.5 + cur.keFrac * 14;
+          const vibAmp = 2.0 + cur.keFrac * 14;
           m.x = m.hx + Math.sin(now * (1.8 + cur.keFrac * 2) + m.phase) * vibAmp;
           m.y = m.hy + Math.cos(now * (2.1 + cur.keFrac * 2) + m.phase * 1.3) * vibAmp;
         } else {
-          const canFly = cur.phase === 'boiling' || cur.phase === 'gas';
+          const canFly = cur.phase === 'boiling' || cur.phase === 'condensing' || cur.phase === 'gas';
           const topBound = canFly ? 60 : 160;
           m.x += m.vx * speedScale * simDt * 1.4;
           m.y += m.vy * speedScale * simDt * 1.4;
@@ -781,81 +1093,94 @@
         }
       });
 
-      // Draw bonds
-      bonds.forEach(b => {
-        if (b.threshold <= brokenRatio) return;
-        const ma = mols[b.a], mb = mols[b.b];
-        const dist = Math.hypot(ma.x - mb.x, ma.y - mb.y);
-        if (dist > 150) return;
-        mctx.save();
-        mctx.strokeStyle = cur.isLatent ? 'rgba(251, 191, 36, 0.78)' : 'rgba(125, 211, 252, 0.55)';
-        mctx.lineWidth = cur.isLatent ? 3 : 2;
-        mctx.setLineDash([5, 4]);
-        mctx.beginPath();
-        mctx.moveTo(ma.x, ma.y);
-        mctx.lineTo(mb.x, mb.y);
-        mctx.stroke();
-        mctx.restore();
-      });
+      // Draw bonds (only in Water 3-phase tab where latent heat breaks/forms bonds)
+      if (state.tab === 'water') {
+        bonds.forEach(b => {
+          if (b.threshold <= brokenRatio) return;
+          const ma = mols[b.a], mb = mols[b.b];
+          const dist = Math.hypot(ma.x - mb.x, ma.y - mb.y);
+          if (dist > 150) return;
+          mctx.save();
+          mctx.strokeStyle = cur.isLatent ? 'rgba(251, 191, 36, 0.78)' : 'rgba(125, 211, 252, 0.55)';
+          mctx.lineWidth = cur.isLatent ? 3 : 2;
+          mctx.setLineDash([5, 4]);
+          mctx.beginPath();
+          mctx.moveTo(ma.x, ma.y);
+          mctx.lineTo(mb.x, mb.y);
+          mctx.stroke();
+          mctx.restore();
+        });
+      }
 
       // Draw molecules
       mols.forEach(m => {
         mctx.save();
         mctx.translate(m.x, m.y);
-        if (state.material === 'ice') {
-          const hueColor = cur.keFrac < 0.3 ? '#38bdf8' : (cur.keFrac < 0.7 ? '#fbbf24' : '#fb7185');
+        if (state.tab === 'water') {
+          const hueColor = cur.keFrac < 0.25 ? '#38bdf8' : (cur.keFrac < 0.65 ? '#fbbf24' : '#fb7185');
           mctx.fillStyle = hueColor;
           mctx.beginPath(); mctx.arc(0, 0, 11, 0, Math.PI * 2); mctx.fill();
           mctx.fillStyle = '#e2e8f0';
           mctx.beginPath(); mctx.arc(-9, -8, 5.5, 0, Math.PI * 2); mctx.fill();
           mctx.beginPath(); mctx.arc(9, -8, 5.5, 0, Math.PI * 2); mctx.fill();
-        } else if (state.material === 'wax') {
-          const hueColor = cur.keFrac < 0.45 ? '#fde047' : '#fb923c';
-          mctx.fillStyle = hueColor;
-          mctx.beginPath(); mctx.roundRect(-14, -7, 28, 14, 7); mctx.fill();
-          mctx.strokeStyle = '#fff';
-          mctx.lineWidth = 1.2;
-          mctx.stroke();
         } else {
-          // Pure specific heat liquid spheres
-          const hueColor = cur.keFrac < 0.35 ? '#34d399' : (cur.keFrac < 0.7 ? '#fbbf24' : '#fb7185');
+          const hueColor = state.specificHeat < 0.15 ? '#fb7185'
+            : (state.specificHeat < 0.35 ? '#38bdf8' : (state.specificHeat < 0.70 ? '#fbbf24' : '#34d399'));
           mctx.fillStyle = hueColor;
           mctx.beginPath(); mctx.arc(0, 0, 11.5, 0, Math.PI * 2); mctx.fill();
-          mctx.strokeStyle = 'rgba(255,255,255,0.5)';
+          mctx.strokeStyle = 'rgba(255,255,255,0.55)';
           mctx.lineWidth = 1.5;
           mctx.stroke();
         }
         mctx.restore();
       });
 
-      // Burner Base & Flames (clearly distinguishes 小火爐 vs 中火爐 vs 大火爐)
+      // Bottom Heat / Cooling Source Visual
       mctx.fillStyle = '#334155';
       mctx.beginPath();
       mctx.roundRect(140, 424, 440, 16, 6);
       mctx.fill();
 
-      const flameCount = state.power === 1 ? 3 : (state.power === 2 ? 5 : 8);
-      const flameSpread = state.power === 1 ? 52 : (state.power === 2 ? 46 : 40);
-      for (let i = 0; i < flameCount; i++) {
-        const fx = 360 + (i - (flameCount - 1) / 2) * flameSpread;
-        const fy = 424;
-        const fh = (state.power === 1 ? 18 : state.power === 2 ? 28 : 38) + Math.sin(now * 3.2 + i) * 6;
-        const fw = state.power === 1 ? 9 : (state.power === 2 ? 12 : 14);
-        mctx.fillStyle = state.power === 3 ? '#ef4444' : '#f97316';
-        mctx.beginPath();
-        mctx.moveTo(fx - fw, fy);
-        mctx.quadraticCurveTo(fx, fy - fh, fx + fw, fy);
-        mctx.fill();
-        mctx.fillStyle = state.power === 3 ? '#bae6fd' : '#fef08a';
-        mctx.beginPath();
-        mctx.moveTo(fx - fw * 0.5, fy);
-        mctx.quadraticCurveTo(fx, fy - fh * 0.58, fx + fw * 0.5, fy);
-        mctx.fill();
+      const unitCount = state.power === 1 ? 3 : (state.power === 2 ? 5 : 8);
+      const unitSpread = state.power === 1 ? 52 : (state.power === 2 ? 46 : 40);
+
+      if (state.direction === 'heat') {
+        for (let i = 0; i < unitCount; i++) {
+          const fx = 360 + (i - (unitCount - 1) / 2) * unitSpread;
+          const fy = 424;
+          const fh = (state.power === 1 ? 18 : state.power === 2 ? 28 : 38) + Math.sin(now * 3.2 + i) * 6;
+          const fw = state.power === 1 ? 9 : (state.power === 2 ? 12 : 14);
+          mctx.fillStyle = state.power === 3 ? '#ef4444' : '#f97316';
+          mctx.beginPath();
+          mctx.moveTo(fx - fw, fy);
+          mctx.quadraticCurveTo(fx, fy - fh, fx + fw, fy);
+          mctx.fill();
+          mctx.fillStyle = state.power === 3 ? '#bae6fd' : '#fef08a';
+          mctx.beginPath();
+          mctx.moveTo(fx - fw * 0.5, fy);
+          mctx.quadraticCurveTo(fx, fy - fh * 0.58, fx + fw * 0.5, fy);
+          mctx.fill();
+        }
+      } else {
+        // Cooling Ice-Bath / Cold Sink Fins
+        for (let i = 0; i < unitCount; i++) {
+          const fx = 360 + (i - (unitCount - 1) / 2) * unitSpread;
+          const fy = 424;
+          const fh = 16 + state.power * 6;
+          mctx.fillStyle = '#0284c7';
+          mctx.beginPath();
+          mctx.roundRect(fx - 10, fy - fh, 20, fh, 4);
+          mctx.fill();
+          mctx.fillStyle = '#bae6fd';
+          mctx.font = 'bold 12px sans-serif';
+          mctx.textAlign = 'center';
+          mctx.fillText('❄', fx, fy - fh + 14);
+        }
       }
 
-      // Energy Visualization (Scissors vs Acceleration Arrows)
-      if (state.time > 0.1) {
-        if (cur.isLatent) {
+      // Energy Direction Banner & Arrows
+      if (state.time > 0.05) {
+        if (cur.isLatent && state.direction === 'heat') {
           const activeBonds = bonds.filter(b => b.threshold > brokenRatio);
           scissors.forEach((sc, idx) => {
             if (activeBonds.length === 0) return;
@@ -881,63 +1206,90 @@
           mctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
           mctx.strokeStyle = '#fbbf24';
           mctx.lineWidth = 2;
-          mctx.beginPath(); mctx.roundRect(140, 56, 440, 38, 10); mctx.fill(); mctx.stroke();
+          mctx.beginPath(); mctx.roundRect(120, 56, 480, 38, 10); mctx.fill(); mctx.stroke();
           mctx.fillStyle = '#fef08a';
-          mctx.font = 'bold 16px Microsoft JhengHei';
+          mctx.font = 'bold 15px Microsoft JhengHei';
           mctx.textAlign = 'center';
-          mctx.fillText('✂️ 熱量化身為剪刀：專心剪斷束縛（位能↑，溫度不動！）', 360, 81);
+          mctx.fillText('✂️ 吸熱剪斷束縛：位能↑、動能不變（溫度維持不變！）', 360, 81);
+        } else if (cur.isLatent && state.direction === 'cool') {
+          mctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+          mctx.strokeStyle = '#fbbf24';
+          mctx.lineWidth = 2;
+          mctx.beginPath(); mctx.roundRect(110, 56, 500, 38, 10); mctx.fill(); mctx.stroke();
+          mctx.fillStyle = '#fef08a';
+          mctx.font = 'bold 15px Microsoft JhengHei';
+          mctx.textAlign = 'center';
+          mctx.fillText('🔗 放熱形成分子鍵結：位能↓抵消散熱，溫度暫時停住！', 360, 81);
         } else {
+          const isHeat = state.direction === 'heat';
           const arrowCount = state.power * 2 + 1;
           for (let i = 0; i < arrowCount; i++) {
             const ax = 360 + (i - (arrowCount - 1) / 2) * 58;
-            const ay = 378 - ((now * (18 + state.power * 10) + i * 25) % 58);
+            const shift = (now * (18 + state.power * 10) + i * 25) % 58;
+            const ay = isHeat ? (378 - shift) : (320 + shift);
+            const arrowColor = isHeat ? '#fb7185' : '#38bdf8';
             mctx.save();
-            mctx.strokeStyle = '#fb7185';
-            mctx.fillStyle = '#fb7185';
+            mctx.strokeStyle = arrowColor;
+            mctx.fillStyle = arrowColor;
             mctx.lineWidth = 3.5;
             mctx.beginPath();
             mctx.moveTo(ax, ay + 22);
             mctx.lineTo(ax, ay);
             mctx.stroke();
             mctx.beginPath();
-            mctx.moveTo(ax, ay - 6);
-            mctx.lineTo(ax - 7, ay + 6);
-            mctx.lineTo(ax + 7, ay + 6);
+            if (isHeat) {
+              mctx.moveTo(ax, ay - 6);
+              mctx.lineTo(ax - 7, ay + 6);
+              mctx.lineTo(ax + 7, ay + 6);
+            } else {
+              mctx.moveTo(ax, ay + 28);
+              mctx.lineTo(ax - 7, ay + 16);
+              mctx.lineTo(ax + 7, ay + 16);
+            }
             mctx.closePath();
             mctx.fill();
             mctx.restore();
           }
 
-          mctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
-          mctx.strokeStyle = '#fb7185';
+          mctx.fillStyle = isHeat ? 'rgba(244, 63, 94, 0.18)' : 'rgba(56, 189, 248, 0.18)';
+          mctx.strokeStyle = isHeat ? '#fb7185' : '#38bdf8';
           mctx.lineWidth = 1.5;
-          mctx.beginPath(); mctx.roundRect(120, 56, 480, 36, 10); mctx.fill(); mctx.stroke();
-          mctx.fillStyle = '#fecdd3';
+          mctx.beginPath(); mctx.roundRect(105, 56, 510, 36, 10); mctx.fill(); mctx.stroke();
+          mctx.fillStyle = isHeat ? '#fecdd3' : '#bae6fd';
           mctx.font = 'bold 14px Microsoft JhengHei';
           mctx.textAlign = 'center';
-          const shNote = state.specificHeat < 0.6
-            ? `⚡ 低比熱 (s=${state.specificHeat.toFixed(2)})：分子容易加速 → 溫度飆升快！`
-            : (state.specificHeat > 1.1
-              ? `🛡️ 高比熱 (s=${state.specificHeat.toFixed(2)})：需大量熱能才能加速 → 升溫慢！`
-              : `⚡ 熱量加速分子運動（動能↑ ＝ 溫度上升！）`);
-          mctx.fillText(shNote, 360, 79);
+          let bannerMsg;
+          if (state.tab === 'specific') {
+            bannerMsg = isHeat
+              ? `🔥 ${state.substanceName} (s=${state.specificHeat.toFixed(2)}) 吸熱加速（無相變・純改變動能）`
+              : `❄️ ${state.substanceName} (s=${state.specificHeat.toFixed(2)}) 散熱減速（無相變・純降低動能）`;
+          } else {
+            bannerMsg = isHeat
+              ? '⚡ 吸收熱量全用於加速分子運動（動能↑ ＝ 溫度上升！）'
+              : '❄️ 持續向外散熱，分子運動減緩（動能↓ ＝ 溫度下降！）';
+          }
+          mctx.fillText(bannerMsg, 360, 79);
         }
       }
 
-      // Legend bottom
-      const powerText = state.power === 1 ? '小火爐 (0.85 kcal/min)' : (state.power === 2 ? '中火爐 (1.70 kcal/min)' : '大火爐 (2.55 kcal/min)');
+      // Bottom legend
+      const rateVal = getRateKcalPerMin(state.tab, state.power);
+      const actLabel = state.direction === 'heat' ? '火爐供熱' : '冷卻散熱';
+      const shLabel = state.tab === 'water'
+        ? (cur.phase === 'solid' ? '冰 s=0.50' : (cur.phase === 'gas' ? '水蒸氣 s=0.48' : '水 s=1.00'))
+        : `${state.substanceName} s=${state.specificHeat.toFixed(2)}`;
       mctx.fillStyle = '#cbd5e1';
       mctx.font = 'bold 13px Microsoft JhengHei';
       mctx.textAlign = 'center';
-      mctx.fillText(`${'🔥'.repeat(state.power)} ${powerText} ｜ 質量 ${state.mass} g ｜ 比熱 s = ${state.specificHeat.toFixed(2)}`, 360, 459);
+      mctx.fillText(`${state.power}x ${actLabel} (${rateVal.toFixed(2)} kcal/min) ｜ 質量 ${state.mass} g ｜ ${shLabel}`, 360, 459);
     }
 
-    function updateCompareStrip(cur) {
+    function updateCompareStrip() {
       const cmpSeries = getCompareSeries();
       if (cmpSeries.length > 0) {
         compareStrip.style.display = 'grid';
         compareStrip.innerHTML = cmpSeries.map(s => {
-          const p = evalCurve(state.time, s.mat, s.mass, s.power, s.sh);
+          const p = evalSeriesPoint(s, state.time);
           return `
             <div class="cmp-chip" style="border-left-color:${s.color};">
               <div class="cmp-title">${s.short}${s.isPrimary ? ' ★' : ''}</div>
@@ -946,13 +1298,16 @@
             </div>
           `;
         }).join('');
-      } else if (state.pinnedConfig) {
-        compareStrip.style.display = 'grid';
+      } else if (state.pinnedConfig && state.pinnedConfig.tab === state.tab) {
         const pc = state.pinnedConfig;
-        const pCur = evalCurve(state.time, pc.material, pc.mass, pc.power, pc.specificHeat);
+        const pCur = pc.tab === 'water'
+          ? evalWaterCurve(state.time, pc.direction, pc.mass, pc.power)
+          : evalSpecificCurve(state.time, pc.direction, pc.mass, pc.power, pc.specificHeat);
+        const cur = evalActiveCurve(state.time);
+        compareStrip.style.display = 'grid';
         compareStrip.innerHTML = `
           <div class="cmp-chip" style="border-left-color:#38bdf8;">
-            <div class="cmp-title">目前主曲線 (s=${state.specificHeat.toFixed(2)}, ${state.power}x火)</div>
+            <div class="cmp-title">目前主曲線 (${state.mass}g, ${state.power}x)</div>
             <div class="cmp-val" style="color:#38bdf8;">${cur.temp.toFixed(1)} °C</div>
           </div>
           <div class="cmp-chip" style="border-left-color:#34d399;">
@@ -968,89 +1323,184 @@
 
     function updateUI(cur) {
       timeSlider.value = (state.time / state.maxTime) * 100;
-      timeLabel.textContent = `${state.time.toFixed(1)} min｜Q = ${(cur.Q * 4.18).toFixed(1)} kJ`;
+      timeLabel.textContent = `${state.time.toFixed(1)} min｜Q = ${cur.Q.toFixed(1)} kcal`;
       tempVal.textContent = `${cur.temp.toFixed(1)} °C`;
+      heatMetricLabel.textContent = state.direction === 'heat' ? '累積吸收熱量 Q' : '累積釋放熱量 Q';
       heatVal.textContent = `${cur.Q.toFixed(1)} kcal`;
       stateVal.textContent = cur.modeLabel.split('（')[0];
 
       phaseBanner.textContent = cur.modeLabel;
       phaseBanner.classList.toggle('latent', cur.isLatent);
-      bondCountLabel.textContent = `分子束縛完整度：${Math.round(cur.bondIntegrity * 100)}%`;
+      phaseBanner.classList.toggle('cool', !cur.isLatent && state.direction === 'cool');
+      bondCountLabel.textContent = state.tab === 'water'
+        ? `分子束縛完整度：${Math.round(cur.bondIntegrity * 100)}%`
+        : `單相分子結構（無相變發生）`;
 
       keBar.style.width = `${Math.round(cur.keFrac * 100)}%`;
       peBar.style.width = `${Math.round(cur.peFrac * 100)}%`;
 
-      keCard.classList.toggle('active-ke', state.time > 0 && !cur.isLatent);
+      keCard.classList.toggle('active-ke', state.time > 0 && !cur.isLatent && state.direction === 'heat');
+      keCard.classList.toggle('active-ke-cool', state.time > 0 && !cur.isLatent && state.direction === 'cool');
       peCard.classList.toggle('active-pe', state.time > 0 && cur.isLatent);
 
-      kePct.textContent = cur.isLatent ? '持平（溫度不變）' : `${Math.round(cur.keFrac * 100)}% (上升中)`;
-      pePct.textContent = cur.isLatent ? '🔥 急遽增加中！' : `${Math.round(cur.peFrac * 100)}%`;
+      kePct.textContent = cur.isLatent
+        ? '持平（溫度不變）'
+        : `${Math.round(cur.keFrac * 100)}% (${state.direction === 'heat' ? '上升中' : '下降中'})`;
+      pePct.textContent = state.tab === 'specific'
+        ? '固定（無相變）'
+        : (cur.isLatent ? (state.direction === 'heat' ? '🔥 急遽增加！' : '❄️ 釋放減少！') : `${Math.round(cur.peFrac * 100)}%`);
 
-      updateCompareStrip(cur);
+      // Highlight active physical constant pill in Water tab
+      if (state.tab === 'water') {
+        ['constIce', 'constMelt', 'constWater', 'constBoil', 'constSteam'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('active-const', 'active-latent');
+          if (id === cur.activeConst) {
+            el.classList.add(cur.isLatent ? 'active-latent' : 'active-const');
+          }
+        });
+      }
+
+      updateCompareStrip();
     }
 
-    function setSpecificHeat(val) {
+    function renderCompareBar() {
+      if (state.tab === 'water') {
+        const opts = [
+          { key: 'ref', text: '對照標準 100g 中速 (2x)' },
+          { key: 'mass', text: '⚖️ 質量比較 (100g vs 200g)' },
+          { key: 'power', text: `🔥 ${state.direction === 'heat' ? '火力' : '散熱'}大小比較 (1x/2x/3x)` },
+          { key: 'none', text: '僅顯示主曲線' }
+        ];
+        compareBar.innerHTML = `<span class="ctrl-tag">同圖比較模式：</span>` + opts.map(o =>
+          `<button class="btn btn-sm ${state.compareMode === o.key ? 'active' : ''}" data-cmp="${o.key}">${o.text}</button>`
+        ).join('');
+      } else {
+        const opts = [
+          { key: 'substances', text: '📊 銅／鋁／油／水 比熱大對決' },
+          { key: 'mass', text: '⚖️ 質量比較 (100g vs 200g)' },
+          { key: 'power', text: `🔥 ${state.direction === 'heat' ? '火力' : '散熱'}大小比較 (1x/2x/3x)` },
+          { key: 'none', text: '僅顯示主曲線' }
+        ];
+        compareBar.innerHTML = `<span class="ctrl-tag">同圖比較模式：</span>` + opts.map(o =>
+          `<button class="btn btn-sm ${state.compareMode === o.key ? 'active' : ''}" data-cmp="${o.key}">${o.text}</button>`
+        ).join('');
+      }
+
+      compareBar.querySelectorAll('[data-cmp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.compareMode = btn.dataset.cmp;
+          state.maxTime = computeDynamicMaxTime();
+          if (state.time > state.maxTime) state.time = state.maxTime;
+          renderCompareBar();
+        });
+      });
+    }
+
+    function refreshTabUI() {
+      const isWater = state.tab === 'water';
+      document.getElementById('tabWaterBtn').classList.toggle('active', isWater);
+      document.getElementById('tabSpecificBtn').classList.toggle('active', !isWater);
+      document.getElementById('waterConstsRow').classList.toggle('hidden', !isWater);
+      document.getElementById('specificControlsRow').classList.toggle('hidden', isWater);
+
+      peTitleLabel.textContent = isWater ? '✂️ 分子位能（相變斷鍵／成鍵）' : '🧱 分子位能（單相維持不變）';
+      document.getElementById('powerClusterTag').textContent = state.direction === 'heat' ? '火爐火力：' : '冷卻速率：';
+      document.getElementById('pwr1Btn').textContent = state.direction === 'heat' ? '🔥 小火 (1x)' : '❄️ 慢冷 (1x)';
+      document.getElementById('pwr2Btn').textContent = state.direction === 'heat' ? '🔥🔥 中火 (2x)' : '❄️❄️ 中冷 (2x)';
+      document.getElementById('pwr3Btn').textContent = state.direction === 'heat' ? '🔥🔥🔥 大火 (3x)' : '❄️❄️❄️ 快冷 (3x)';
+
+      document.getElementById('curvePanelTitle').textContent = isWater
+        ? (state.direction === 'heat' ? '📈 水的三相「溫度－時間」加熱曲線' : '📉 水的三相「溫度－時間」降溫曲線')
+        : (state.direction === 'heat' ? '📈 不同比熱物質「加熱升溫」曲線（無相變）' : '📉 不同比熱物質「散熱降溫」曲線（無相變）');
+
+      document.getElementById('pedagogyCallout').innerHTML = isWater
+        ? '<strong>教學關鍵（水的真實三相曲線）：</strong>' +
+          '① 水在各相態有固定比熱（<strong>冰 0.50、液態水 1.00、水蒸氣 0.48 cal/g·°C</strong>），因此冰與水蒸氣升／降溫斜率皆比液態水陡約 2 倍；' +
+          '② 進入 <strong>0°C（80 cal/g）</strong> 與 <strong>100°C（540 cal/g）</strong> 相變水平段時，溫度計停住不動；' +
+          '③ 完全成為水蒸氣（＞100°C）或完全結冰（＜0°C）後，溫度隨熱量<strong>線性持續變化，不再有水平線</strong>！'
+        : '<strong>教學關鍵（不同比熱＝不同物質，於單相區間實驗）：</strong>' +
+          '① 本分頁專注於 <strong>H = m · s · ΔT</strong>，在 20°C ↔ 95°C 單相區間比較<strong>銅（0.09）、鋁（0.22）、油（0.47）、純水（1.00）</strong>；' +
+          '② <strong>不設定共同熔／沸點水平線</strong>，不同物質依各自比熱呈現筆直的升溫／降溫斜線；' +
+          '③ 質量或比熱越小，斜率越陡、升溫與降溫都越快！';
+
+      state.maxTime = computeDynamicMaxTime();
+      renderCompareBar();
+    }
+
+    function setTab(tabName) {
+      if (state.tab === tabName) return;
+      state.tab = tabName;
+      state.compareMode = tabName === 'water' ? 'ref' : 'substances';
+      state.time = 0;
+      state.playing = false;
+      playBtn.textContent = state.direction === 'heat' ? '▶ 開始加熱' : '▶ 開始降溫';
+      initMolecules();
+      refreshTabUI();
+    }
+
+    function setDirection(dir) {
+      state.direction = dir;
+      document.getElementById('dirHeatBtn').classList.toggle('active', dir === 'heat');
+      document.getElementById('dirCoolBtn').classList.toggle('active', dir === 'cool');
+      state.time = 0;
+      state.playing = false;
+      playBtn.textContent = dir === 'heat' ? '▶ 開始加熱' : '▶ 開始降溫';
+      initMolecules();
+      refreshTabUI();
+    }
+
+    function setSpecificHeat(val, subName = null) {
       state.specificHeat = val;
       shSlider.value = val;
-      shBadge.textContent = `s = ${val.toFixed(2)} cal/g·°C`;
+      if (subName) {
+        state.substanceName = subName;
+      } else {
+        const match = SPECIFIC_PRESETS.find(p => Math.abs(p.sh - val) < 0.015);
+        state.substanceName = match ? match.name : '自訂物質';
+      }
+      shBadge.textContent = `${state.substanceName}｜s = ${val.toFixed(2)} cal/g·°C`;
       document.querySelectorAll('[data-sh]').forEach(b => {
-        b.classList.toggle('active', Math.abs(parseFloat(b.dataset.sh) - val) < 0.02);
+        b.classList.toggle('active', Math.abs(parseFloat(b.dataset.sh) - val) < 0.015);
       });
     }
 
     // Event bindings
+    document.getElementById('tabWaterBtn').addEventListener('click', () => setTab('water'));
+    document.getElementById('tabSpecificBtn').addEventListener('click', () => setTab('specific'));
+    document.getElementById('dirHeatBtn').addEventListener('click', () => setDirection('heat'));
+    document.getElementById('dirCoolBtn').addEventListener('click', () => setDirection('cool'));
+
     playBtn.addEventListener('click', () => {
       if (state.time >= state.maxTime) state.time = 0;
       state.playing = !state.playing;
-      playBtn.textContent = state.playing ? '⏸ 暫停加熱' : '▶ 繼續加熱';
+      playBtn.textContent = state.playing
+        ? (state.direction === 'heat' ? '⏸ 暫停加熱' : '⏸ 暫停降溫')
+        : (state.direction === 'heat' ? '▶ 繼續加熱' : '▶ 繼續降溫');
     });
 
     resetBtn.addEventListener('click', () => {
       state.playing = false;
       state.time = 0;
-      playBtn.textContent = '▶ 開始加熱';
+      playBtn.textContent = state.direction === 'heat' ? '▶ 開始加熱' : '▶ 開始降溫';
       initMolecules();
     });
 
     timeSlider.addEventListener('input', (e) => {
       state.playing = false;
-      playBtn.textContent = '▶ 開始加熱';
+      playBtn.textContent = state.direction === 'heat' ? '▶ 開始加熱' : '▶ 開始降溫';
       state.time = (parseFloat(e.target.value) / 100) * state.maxTime;
+      updateUI(evalActiveCurve(state.time));
     });
 
-    function selectMaterial(mat, btnId) {
-      state.material = mat;
-      ['matIce', 'matWax', 'matPure'].forEach(id => {
-        document.getElementById(id).classList.toggle('active', id === btnId);
+    document.querySelectorAll('[data-mass]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mass]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mass = parseInt(btn.dataset.mass, 10);
+        state.maxTime = computeDynamicMaxTime();
+        if (state.time > state.maxTime) state.time = state.maxTime;
       });
-      state.time = 0;
-      state.playing = false;
-      playBtn.textContent = '▶ 開始加熱';
-      initMolecules();
-    }
-
-    document.getElementById('matIce').addEventListener('click', () => selectMaterial('ice', 'matIce'));
-    document.getElementById('matWax').addEventListener('click', () => selectMaterial('wax', 'matWax'));
-    document.getElementById('matPure').addEventListener('click', () => selectMaterial('pure', 'matPure'));
-
-    document.getElementById('mass100').addEventListener('click', (e) => {
-      state.mass = 100;
-      e.target.classList.add('active');
-      document.getElementById('mass200').classList.remove('active');
-    });
-
-    document.getElementById('mass200').addEventListener('click', (e) => {
-      state.mass = 200;
-      e.target.classList.add('active');
-      document.getElementById('mass100').classList.remove('active');
-    });
-
-    document.querySelectorAll('[data-sh]').forEach(btn => {
-      btn.addEventListener('click', () => setSpecificHeat(parseFloat(btn.dataset.sh)));
-    });
-
-    shSlider.addEventListener('input', (e) => {
-      setSpecificHeat(parseFloat(e.target.value));
     });
 
     document.querySelectorAll('[data-power]').forEach(btn => {
@@ -1058,36 +1508,43 @@
         document.querySelectorAll('[data-power]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.power = parseInt(btn.dataset.power, 10);
+        state.maxTime = computeDynamicMaxTime();
+        if (state.time > state.maxTime) state.time = state.maxTime;
       });
     });
 
-    document.querySelectorAll('[data-cmp]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-cmp]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.compareMode = btn.dataset.cmp;
-      });
+    document.querySelectorAll('[data-sh]').forEach(btn => {
+      btn.addEventListener('click', () => setSpecificHeat(parseFloat(btn.dataset.sh), btn.dataset.sub));
+    });
+
+    shSlider.addEventListener('input', (e) => {
+      setSpecificHeat(parseFloat(e.target.value));
     });
 
     pinCurveBtn.addEventListener('click', () => {
-      if (state.pinnedConfig) {
+      if (state.pinnedConfig && state.pinnedConfig.tab === state.tab) {
         state.pinnedConfig = null;
         pinCurveBtn.textContent = '📌 釘選目前曲線為對照';
         pinCurveBtn.classList.remove('btn-amber');
         pinCurveBtn.classList.add('btn-emerald');
       } else {
-        const matName = state.material === 'ice' ? '冰' : (state.material === 'wax' ? '蠟' : '純液體');
+        const dirText = state.direction === 'heat' ? '升溫' : '降溫';
+        const label = state.tab === 'water'
+          ? `水${dirText} ${state.mass}g ${state.power}x`
+          : `${state.substanceName}${dirText} ${state.mass}g s=${state.specificHeat.toFixed(2)} ${state.power}x`;
         state.pinnedConfig = {
-          material: state.material,
+          tab: state.tab,
+          direction: state.direction,
           mass: state.mass,
           specificHeat: state.specificHeat,
           power: state.power,
-          label: `${matName} ${state.mass}g s=${state.specificHeat.toFixed(2)} ${state.power}x火`
+          label
         };
-        pinCurveBtn.textContent = `✕ 清除釘選 (${state.pinnedConfig.label})`;
+        pinCurveBtn.textContent = `✕ 清除釘選 (${label})`;
         pinCurveBtn.classList.remove('btn-emerald');
         pinCurveBtn.classList.add('btn-amber');
       }
+      state.maxTime = computeDynamicMaxTime();
     });
 
     function loop(ts) {
@@ -1096,15 +1553,16 @@
       state.lastTs = ts;
 
       if (state.playing) {
-        state.time += dt * 1.45;
+        const speedFactor = state.tab === 'water' ? 1.9 : 0.95;
+        state.time += dt * speedFactor;
         if (state.time >= state.maxTime) {
           state.time = state.maxTime;
           state.playing = false;
-          playBtn.textContent = '▶ 重新加熱';
+          playBtn.textContent = state.direction === 'heat' ? '▶ 重新加熱' : '▶ 重新降溫';
         }
       }
 
-      const cur = evalCurve(state.time, state.material, state.mass, state.power, state.specificHeat);
+      const cur = evalActiveCurve(state.time);
       updateUI(cur);
       drawHeatingCurve(cur);
       stepAndDrawMicro(cur, dt);
@@ -1112,6 +1570,7 @@
     }
 
     initMolecules();
+    refreshTabUI();
     requestAnimationFrame(loop);
   </script>
 </body>

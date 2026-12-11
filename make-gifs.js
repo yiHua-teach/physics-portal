@@ -420,6 +420,10 @@ async function createGifForHtml(browser, pageUrl, htmlPath, gifPath) {
             if (document.getElementById('atomCanvas') && document.getElementById('timelineContainer')) {
                 return 'atomic_evolution';
             }
+
+            if (document.getElementById('tabWaterBtn') && document.getElementById('curveCanvas')) {
+                return 'heating_curve';
+            }
             return '';
         });
 
@@ -479,6 +483,17 @@ async function createGifForHtml(browser, pageUrl, htmlPath, gifPath) {
                 document.querySelector('#timelineContainer .timeline-btn[data-index="3"]')?.click();
             });
             await new Promise(r => setTimeout(r, 450));
+        } else if (clickedAction === 'heating_curve') {
+            await page.waitForFunction(() => document.readyState === 'complete', { timeout: 15000 }).catch(() => { });
+            await page.evaluate(() => {
+                const slider = document.getElementById('timeSlider');
+                if (slider) {
+                    slider.value = '16';
+                    slider.dispatchEvent(new Event('input'));
+                }
+                document.getElementById('playBtn')?.click();
+            });
+            await new Promise(r => setTimeout(r, 350));
         } else {
             await new Promise(r => setTimeout(r, 350));
         }
