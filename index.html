@@ -5,31 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>華爸的物理園地 | 力學 × 波動 × 光學 × 電磁 × 化學 × 近代物理 × 遊戲 3D 實驗室</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js r128 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
-        rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-
+    <link rel="stylesheet" href="shared/vendor/base.css">
+    <link rel="stylesheet" href="shared/vendor/icons.css">
+    <script src="shared/vendor/three.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -178,6 +156,7 @@
             animation: none;
         }
     </style>
+<link rel="stylesheet" href="shared/portal.css">
 </head>
 
 <body class="font-sans antialiased">
@@ -222,10 +201,10 @@
 
         <!-- 右側：快速工具與教師資源按鈕 -->
         <div class="flex items-center gap-2 pointer-events-auto">
-            <button onclick="focusDeskItem('all')"
+            <button id="library" onclick="openLibrary()"
                 class="glass-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-2">
                 <i class="fa-solid fa-compass"></i>
-                <span>瀏覽全部工具</span>
+                <span>搜尋教材</span>
                 <span id="total-projects-badge"
                     class="px-1.5 py-0.5 text-[11px] rounded-md bg-sky-500/30 text-white font-mono">0</span>
             </button>
@@ -370,7 +349,8 @@
                     <p id="drawer-subtitle" class="text-xs text-slate-300">打開瀏覽器即可用於課堂演示與學生自主探究</p>
                 </div>
             </div>
-            <button onclick="closeDrawer()"
+            <button class="action" onclick="toggleLibrary()" id="mode">資源館</button>
+            <button aria-label="關閉並回到實驗室" onclick="closeDrawer()"
                 class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
@@ -387,6 +367,11 @@
                     class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
                     <i class="fa-solid fa-circle-xmark"></i>
                 </button>
+            </div>
+            <div id="collections" class="rail">
+                <button class="action" data-list="all">全部教材</button>
+                <button class="action" data-list="stars">★ 收藏</button>
+                <button class="action" data-list="recent">最近使用</button>
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
@@ -3312,6 +3297,8 @@
         }
 
         function focusDeskItem(category) {
+            selectList('all', false);
+            byId('search-input').value = '';
             const cat = CATEGORY_META[category] ? category : 'all';
             currentCategoryFilter = cat;
             const meta = CATEGORY_META[cat];
@@ -3357,6 +3344,7 @@
         }
 
         function closeDrawer() {
+            if (library) setLibrary(false);
             isDrawerOpen = false;
             document.getElementById('tools-drawer').classList.remove('drawer-open');
             // 關閉抽屜後清空卡片 DOM，釋放已解碼的 GIF 記憶體
@@ -3444,10 +3432,10 @@
 
             clearBtn.classList.toggle('hidden', query.length === 0);
 
-            const filtered = PROJECTS_DATA.filter(item => {
+            const filtered = collectionItems().filter(item => {
                 const matchCat = currentCategoryFilter === 'all' || item.category === currentCategoryFilter;
                 const matchQuery = !query ||
-                    item.title.toLowerCase().includes(query) ||
+                    (item.title + ' ' + CATEGORY_META[item.category]?.shortName).toLowerCase().includes(query) ||
                     item.description.toLowerCase().includes(query) ||
                     (item.tags && item.tags.some(t => t.toLowerCase().includes(query)));
                 return matchCat && matchQuery;
@@ -3482,7 +3470,7 @@
                 const emptyTitle = isPlannedEmpty ? `${CATEGORY_META[currentCategoryFilter].emoji} ${CATEGORY_META[currentCategoryFilter].shortName}單元建置中，敬請期待！` : '找不到符合條件的互動工具';
                 const emptyHint = isPlannedEmpty
                     ? `資料夾 <code class="text-sky-300">${currentCategoryFilter}/</code> 已預先建立，未來放入 HTML 檔案並執行 <code class="text-emerald-300">node build.js</code> 即可自動上架！`
-                    : '試試切換其他分類或清除搜尋關鍵字';
+                    : '切換分類、清除搜尋，或從「全部教材」開啟與收藏教材';
 
                 container.innerHTML = gamesShortcutBanner + `
                     <div class="text-center py-12 px-5 rounded-2xl bg-white/5 border border-white/10">
@@ -3516,8 +3504,11 @@
                 ).join('');
 
                 return `
-                    <article class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-900/95 border border-white/10 hover:border-sky-400/50 transition-all duration-200 shadow-lg group">
+                    <article data-index="${PROJECTS_DATA.indexOf(proj)}" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-900/95 border border-white/10 hover:border-sky-400/50 transition-all duration-200 shadow-lg group">
                         ${previewHtml}
+                        <div class="rail card-tools">
+                            <button class="action star" aria-pressed="${saved.stars.includes(proj.id)}" onclick="starItem(this)">★ 收藏</button>
+                        </div>
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}">
@@ -3539,7 +3530,7 @@
                         </div>
 
                         <div class="flex items-center gap-2 pt-2.5 border-t border-white/10">
-                            <a href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r ${ctaGrad} text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-md transition">
+                            <a onclick="remember(projectOf(this))" href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r ${ctaGrad} text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-md transition">
                                 <i class="fa-solid fa-play text-[10px]"></i>
                                 <span>${ctaText}</span>
                             </a>
@@ -3547,7 +3538,7 @@
                                 <i class="fa-brands fa-github"></i>
                                 <span>原始碼</span>
                             </a>
-                            <button onclick="openShareModalById('${escapeHtml(proj.id)}')" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center justify-center gap-1 transition" title="課堂投影 QR Code">
+                            <button onclick="openShareModalById(projectOf(this).id)" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center justify-center gap-1 transition" title="課堂投影 QR Code">
                                 <i class="fa-solid fa-qrcode"></i>
                             </button>
                         </div>
@@ -3637,9 +3628,11 @@
                 openDrawerWithCategory('all');
             }
 
+            if (localStorage.getItem('portal-view') === 'grid' || !hasWebGL) openLibrary(false);
             checkInitialDeepLink();
         };
     </script>
+<script src="shared/portal.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,33 @@
+.library #tools-drawer {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: radial-gradient(ellipse at 15% 0%, #163356, transparent 48%), #080f20;
+    padding-inline: max(0px, (100vw - 1480px)/2);
+    transition: none;
+}
+.library #drawer-mobile-handle, .library #drawer-header-drag > button:last-child { display:none }
+#mode { margin-left:auto; flex-shrink:0 }
+.library #projects-list {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,315px),1fr));
+    align-content:start;
+    gap:18px;
+}
+.library #projects-list > * { margin:0 }
+.library #projects-list > div { grid-column:1/-1 }
+.library article { display:flex; flex-direction:column; min-width:0 }
+.library article > div:last-child { margin-top:auto }
+.rail { display:flex; gap:7px; overflow-x:auto; scrollbar-width:thin }
+.action {
+    white-space:nowrap; padding:7px 12px; font-size:13px; font-weight:700;
+    color:#cbd9ee; border:1px solid #ffffff21; border-radius:10px; background:#ffffff08;
+}
+.action:hover, .action[aria-pressed=true] { color:#9be7ff; background:#0b4162; border-color:#38bdf888 }
+.card-tools { margin-bottom:10px }
+.star[aria-pressed=true] { color:#ffdb76; background:#463623; border-color:#e7b64c80 }
+#search-input { user-select:text }
+#projects-list { min-height:0 }
+
