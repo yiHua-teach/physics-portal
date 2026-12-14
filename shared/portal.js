@@ -44,10 +44,33 @@ function selectList(name, render = true) {
         byId('projects-list').scrollTop = 0;
     }
 }
+const PHYSICS_STATS_API_URL = 'https://script.google.com/macros/s/AKfycbwJWK_mvl6E7CeqA5D-_3tZsvV25nNJo_zrJ75m6EYoPzuUYbqaTdzmIRhisWBOKgWRfw/exec';
+function trackPhysicsStats_(eventType, label = '') {
+    try {
+        if (eventType === 'visit') {
+            if (sessionStorage.getItem('physics_stats_visited_v1')) return;
+            sessionStorage.setItem('physics_stats_visited_v1', '1');
+        }
+        fetch(PHYSICS_STATS_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'trackAppEvent',
+                app: 'physics_portal',
+                event: eventType,
+                label: String(label || '').slice(0, 45)
+            })
+        }).catch(() => {});
+    } catch (e) {}
+}
+trackPhysicsStats_('visit');
+
 function remember(p) {
     const seen = readList('seen');
     if (!seen.includes(p.id)) saveList('seen', [...seen, p.id]);
     saveList('recent', [p.id, ...readList('recent').filter(id => id !== p.id)].slice(0, 20));
+    if (p) trackPhysicsStats_('action', p.title || p.name || p.id || '');
 }
 function starItem(btn) {
     const {id} = projectOf(btn);
