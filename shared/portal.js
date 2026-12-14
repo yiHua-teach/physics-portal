@@ -80,3 +80,93 @@ function setDaylight(day) {
     lab.tableMat.roughness = day ? .58 : .29;
     lab.matMaterial.color.setHex(day ? 0x486973 : 0x0f172a);
 }
+
+saved.lesson = readList('lesson');
+let sequence, slide, sharedLesson;
+function planCount() {
+    byId('plan').textContent = '備課 (' + saved.lesson.length + ')';
+}
+planCount();
+function toggleLesson(btn) {
+    const {id} = projectOf(btn);
+    const add = !saved.lesson.includes(id);
+    saveList('lesson', add ? [...saved.lesson, id] : saved.lesson.filter(key => key !== id));
+    btn.setAttribute('aria-pressed', add);
+    btn.textContent = add ? '已加入課程' : '＋ 課程';
+    planCount();
+}
+function showLesson(ids, expected) {
+    sharedLesson = !!ids;
+    sequence = ids || saved.lesson;
+    byId('lesson-heading').textContent = ids ? '分享的課程' : '今天的課程';
+    byId('lesson-help').textContent = ids ?
+        (expected === ids.length ? '依序選擇教材即可開始。' : '部分教材已下架或連結無效。') :
+        '在教材卡片按「＋ 課程」，拖曳或用箭頭排序。清單會保存在此瀏覽器。';
+    drawSequence();
+    byId('lesson').showModal();
+}
+function drawSequence() {
+    byId('lesson-actions').hidden = !sequence.length;
+    const list = byId('sequence');
+    list.replaceChildren();
+    sequence.forEach((id,i) => {
+        const row = document.createElement('li');
+        const title = document.createElement('button');
+        title.textContent = (i+1) + '. ' + projects.get(id).title;
+        title.onclick = () => teach(i);
+        row.append(title);
+        if (!sharedLesson) {
+            row.draggable = true;
+            row.ondragstart = e => e.dataTransfer.setData('text/plain', id);
+            row.ondragover = e => e.preventDefault();
+            row.ondrop = e => {
+                e.preventDefault();
+                const from = sequence.indexOf(e.dataTransfer.getData('text/plain'));
+                if (from >= 0) moveLesson(from,i);
+            };
+            for (const [label, dest, hint] of [['↑',i-1,'上移'],['↓',i+1,'下移'],['×',null,'移除']]) {
+                const btn = document.createElement('button');
+                btn.className = 'action';
+                btn.title = hint;
+                btn.textContent = label;
+                btn.disabled = dest < 0 || dest >= sequence.length;
+                btn.onclick = () => moveLesson(i,dest);
+                row.append(btn);
+            }
+        }
+        list.append(row);
+    });
+}
+function moveLesson(from,to) {
+    const [id] = sequence.splice(from,1);
+    if (to !== null) sequence.splice(to,0,id);
+    saveList('lesson',sequence);
+    planCount();
+    drawSequence();
+    renderProjectsList();
+}
+function shareLesson() {
+    const url = new URL(location.pathname, location.origin === 'null' ? location.href : location.origin);
+    url.hash = 'lesson=' + sequence.map(id => projects.get(id).code).join('.');
+    byId('lesson').close();
+    showQR('課程分享 · ' + sequence.length + ' 項教材', url.href);
+}
+function teach(i) {
+    const p = projects.get(sequence[i]);
+    if (!p) return;
+    remember(p);
+    slide = i;
+    byId('slide-title').textContent = (i+1) + ' / ' + sequence.length + '　' + p.title;
+    byId('prev').disabled = !i;
+    byId('next').disabled = i === sequence.length-1;
+    byId('popout').href = byId('demo').src = p.demoUrl;
+    const stage = byId('stage');
+    if (!stage.open) {
+        stage.showModal();
+        document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+}
+byId('stage').onclose = () => {
+    byId('demo').src = 'about:blank';
+    if (document.fullscreenElement) document.exitFullscreen();
+};

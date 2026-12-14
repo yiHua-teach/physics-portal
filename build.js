@@ -115,6 +115,7 @@ dirItems.forEach(item => {
 
         projects.push({
             id: `${item}/${baseName}`,
+            code: require('crypto').createHash('sha256').update(relPath).digest('hex').slice(0, 8),
             title,
             category,
             sourceFolder: item,

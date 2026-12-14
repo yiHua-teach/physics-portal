@@ -31,3 +31,24 @@
 #search-input { user-select:text }
 #projects-list { min-height:0 }
 
+
+[hidden] { display:none!important }
+dialog {
+    margin:auto; padding:22px; border:1px solid #304363; border-radius:22px;
+    background:#101e34; color:#eaf5ff; width:min(610px,95vw); max-height:90dvh;
+}
+dialog::backdrop { background:#030915cc }
+dialog .rail { align-items:center; flex-wrap:wrap }
+dialog h2 { font-weight:800; font-size:20px; margin-right:auto }
+dialog p { margin:14px 0; font-size:14px; color:#b5cbea }
+dialog button:disabled { opacity:.35 }
+#sequence li { display:flex; gap:5px; padding:12px 0; align-items:center; border-top:1px solid #ffffff22 }
+#sequence li button:first-child { flex:1; text-align:left; font-weight:600; color:#90dafc }
+#lesson-actions { margin-top:14px }
+.action.primary { background:#60d8ff; color:#07203a }
+#stage { padding:0; width:100vw; max-width:none; height:100dvh; max-height:none; border:0; border-radius:0 }
+#stage[open] { display:flex; flex-direction:column }
+#stage .rail { padding:8px }
+#demo { flex:1; width:100%; background:white }
+#share-qr-img { width:min(56vw,260px); height:auto; image-rendering:pixelated }
+

@@ -373,6 +373,7 @@
                 <button class="action" data-list="all">全部教材</button>
                 <button class="action" data-list="stars">★ 收藏</button>
                 <button class="action" data-list="recent">最近使用</button>
+                <button class="action" onclick="showLesson()" id="plan">備課</button>
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
@@ -555,6 +556,7 @@
         const PROJECTS_DATA = [
     {
         "id": "mechanics/One-dimensional collision",
+        "code": "4bb08696",
         "title": "一維彈性碰撞模擬",
         "category": "mechanics",
         "sourceFolder": "mechanics",
@@ -571,6 +573,7 @@
     },
     {
         "id": "mechanics/mass center of explosion ",
+        "code": "6dea98c2",
         "title": "爆炸與質心運動模擬",
         "category": "mechanics",
         "sourceFolder": "mechanics",
@@ -587,6 +590,7 @@
     },
     {
         "id": "mechanics/physics-animation-blackboard",
+        "code": "9712c08c",
         "title": "物理動畫黑板 | Interactive Physics Blackboard",
         "category": "mechanics",
         "sourceFolder": "mechanics",
@@ -603,6 +607,7 @@
     },
     {
         "id": "mechanics/universal-gravitation-blackboard",
+        "code": "8ba7238f",
         "title": "萬有引力黑板互動式動畫 | Universal Gravitation Blackboard",
         "category": "mechanics",
         "sourceFolder": "mechanics",
@@ -619,6 +624,7 @@
     },
     {
         "id": "waves/Doppler effect",
+        "code": "6ad59790",
         "title": "二維都卜勒效應模擬",
         "category": "waves",
         "sourceFolder": "waves",
@@ -635,6 +641,7 @@
     },
     {
         "id": "waves/echo",
+        "code": "345211c0",
         "title": "聲納與回聲物理實驗",
         "category": "waves",
         "sourceFolder": "waves",
@@ -651,6 +658,7 @@
     },
     {
         "id": "waves/longitudinal wave",
+        "code": "653c6737",
         "title": "縱波與波前模擬器",
         "category": "waves",
         "sourceFolder": "waves",
@@ -667,6 +675,7 @@
     },
     {
         "id": "waves/multi-source-echo",
+        "code": "74c2c536",
         "title": "多波源回聲與聲納時間差實驗室 | 互動式聲學物理模擬",
         "category": "waves",
         "sourceFolder": "waves",
@@ -683,6 +692,7 @@
     },
     {
         "id": "waves/sound waves",
+        "code": "e6dd3b6c",
         "title": "樂音三要素",
         "category": "waves",
         "sourceFolder": "waves",
@@ -699,6 +709,7 @@
     },
     {
         "id": "waves/standing wave partical model",
+        "code": "2fb0b749",
         "title": "空氣柱駐波模擬",
         "category": "waves",
         "sourceFolder": "waves",
@@ -715,6 +726,7 @@
     },
     {
         "id": "waves/transverse wave",
+        "code": "d9abde24",
         "title": "繩波物理模擬器",
         "category": "waves",
         "sourceFolder": "waves",
@@ -731,6 +743,7 @@
     },
     {
         "id": "waves/water waves",
+        "code": "29fd5b56",
         "title": "水波槽物理實驗模擬器 - 無反射邊界 &amp; 3D 優化版",
         "category": "waves",
         "sourceFolder": "waves",
@@ -748,6 +761,7 @@
     },
     {
         "id": "optics/3D lens",
+        "code": "59b3304d",
         "title": "透鏡 3D 成像實驗",
         "category": "optics",
         "sourceFolder": "optics",
@@ -765,6 +779,7 @@
     },
     {
         "id": "optics/3D light interference and diffraction ",
+        "code": "28bbb495",
         "title": "3D波動光學實驗室",
         "category": "optics",
         "sourceFolder": "optics",
@@ -782,6 +797,7 @@
     },
     {
         "id": "optics/3D pin hole",
+        "code": "e910333f",
         "title": "針孔成像3D實驗",
         "category": "optics",
         "sourceFolder": "optics",
@@ -799,6 +815,7 @@
     },
     {
         "id": "optics/image in water",
+        "code": "734afbae",
         "title": "折射定律、水中視覺虛像與雷射打靶",
         "category": "optics",
         "sourceFolder": "optics",
@@ -815,6 +832,7 @@
     },
     {
         "id": "optics/lens ray diagram",
+        "code": "43331951",
         "title": "光學成像互動實驗室 | Optics Lab",
         "category": "optics",
         "sourceFolder": "optics",
@@ -831,6 +849,7 @@
     },
     {
         "id": "optics/light and color",
+        "code": "638d736d",
         "title": "光與顏色物理實驗室",
         "category": "optics",
         "sourceFolder": "optics",
@@ -847,6 +866,7 @@
     },
     {
         "id": "optics/light speed",
+        "code": "9b943666",
         "title": "光速測量發展史：互動物理教學動畫",
         "category": "optics",
         "sourceFolder": "optics",
@@ -863,6 +883,7 @@
     },
     {
         "id": "optics/mirror_physics_interactive_lab",
+        "code": "123294e6",
         "title": "平面與曲面鏡成像",
         "category": "optics",
         "sourceFolder": "optics",
@@ -879,6 +900,7 @@
     },
     {
         "id": "optics/optical platform",
+        "code": "9173cecc",
         "title": "互動光學與雷射物理實驗室",
         "category": "optics",
         "sourceFolder": "optics",
@@ -895,6 +917,7 @@
     },
     {
         "id": "optics/reflection game",
+        "code": "df9f4b6d",
         "title": "幾何光學與三稜鏡闖關實驗室",
         "category": "games",
         "sourceFolder": "optics",
@@ -911,6 +934,7 @@
     },
     {
         "id": "optics/refraction reflection",
+        "code": "92e6aa14",
         "title": "光學物理教學系統 | 折射、反射、水中虛像與雷射打靶",
         "category": "optics",
         "sourceFolder": "optics",
@@ -927,6 +951,7 @@
     },
     {
         "id": "thermodynamics/01-thermometer-equilibrium",
+        "code": "d61181bb",
         "title": "01｜溫度計溫標換算比例與「熱平衡、熱脹冷縮」雙模式實驗室",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -945,6 +970,7 @@
     },
     {
         "id": "thermodynamics/02-heating-curve-latent-heat",
+        "code": "23794152",
         "title": "02｜水的三相變化（升／降溫）與比熱物質比較實驗室",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -964,6 +990,7 @@
     },
     {
         "id": "thermodynamics/03-conduction-bimetal",
+        "code": "659ae74d",
         "title": "03｜雙金屬片與熱傳導的「接力賽跑」",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -982,6 +1009,7 @@
     },
     {
         "id": "thermodynamics/04-ideal-gas-kinetic",
+        "code": "ca4c11a0",
         "title": "04｜理想氣體微觀模擬器（PV = nRT 與方均根速率）",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -1000,6 +1028,7 @@
     },
     {
         "id": "thermodynamics/05-first-law-pv-cycle",
+        "code": "6c1a59e7",
         "title": "05｜熱力學第一定律與「P-V 圖循環做功」連動儀",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -1018,6 +1047,7 @@
     },
     {
         "id": "thermodynamics/06-heat-transfer-house",
+        "code": "e34ff88c",
         "title": "06｜熱傳播三兄弟的「建築節能改造實驗室」",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -1036,6 +1066,7 @@
     },
     {
         "id": "thermodynamics/07-ideal-gas-blackboard",
+        "code": "3b6bdd65",
         "title": "理想氣體模擬黑板 | Ideal Gas Simulation Blackboard",
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
@@ -1052,6 +1083,7 @@
     },
     {
         "id": "physics-tracker/index",
+        "code": "8d0f5ebe",
         "title": "滑車與運動分析實驗室（Physics Tracker）",
         "category": "physics-tracker",
         "sourceFolder": "physics-tracker",
@@ -1071,6 +1103,7 @@
     },
     {
         "id": "electromagnetism/ampere-right-hand-3d",
+        "code": "2d1e5a1f",
         "title": "安培右手定律 3D 體感互動與紙本試題練習系統",
         "category": "electromagnetism",
         "sourceFolder": "electromagnetism",
@@ -1092,6 +1125,7 @@
     },
     {
         "id": "electromagnetism/electric-field-potential-3d",
+        "code": "22775c20",
         "title": "電力線與電位 2D/3D 互動教學實驗室（進階版）",
         "category": "electromagnetism",
         "sourceFolder": "electromagnetism",
@@ -1112,6 +1146,7 @@
     },
     {
         "id": "electromagnetism/magnetic-field-3d",
+        "code": "cfbecbc6",
         "title": "3D 磁場與 2D 橫切面物理互動模擬",
         "category": "electromagnetism",
         "sourceFolder": "electromagnetism",
@@ -1132,6 +1167,7 @@
     },
     {
         "id": "chemistry/chemical-equations-conservation",
+        "code": "5745507c",
         "title": "國中理化互動實驗室｜質量守恆與莫耳限量試劑",
         "category": "chemistry",
         "sourceFolder": "chemistry",
@@ -1152,6 +1188,7 @@
     },
     {
         "id": "chemistry/matter-classification",
+        "code": "66ce8ea8",
         "title": "物質的分類與變化：從混合物到元素的微觀之旅",
         "category": "chemistry",
         "sourceFolder": "chemistry",
@@ -1170,6 +1207,7 @@
     },
     {
         "id": "chemistry/reaction-rate-equilibrium",
+        "code": "39a6ecaf",
         "title": "國中理化互動實驗室｜反應速率與平衡章節",
         "category": "chemistry",
         "sourceFolder": "chemistry",
@@ -1190,6 +1228,7 @@
     },
     {
         "id": "modern-physics/atomic-model-evolution",
+        "code": "2c893c0d",
         "title": "原子模型進化史｜互動式科學實驗室",
         "category": "modern-physics",
         "sourceFolder": "modern-physics",
@@ -1206,6 +1245,7 @@
     },
     {
         "id": "modern-physics/rutherford-scattering",
+        "code": "39c37413",
         "title": "拉塞福 α 粒子散射實驗 3D 互動教學模擬",
         "category": "modern-physics",
         "sourceFolder": "modern-physics",
@@ -1224,6 +1264,7 @@
     },
     {
         "id": "modern-physics/thomson-cathode-ray-3d",
+        "code": "40c77d78",
         "title": "3D 湯姆森發現電子（1897 陰極射線管）互動式教學實驗室",
         "category": "modern-physics",
         "sourceFolder": "modern-physics",
@@ -1244,6 +1285,7 @@
     },
     {
         "id": "games/週期表排排看",
+        "code": "e67b6a54",
         "title": "週期表賓果排排看 (Periodic Table Bingo)",
         "category": "games",
         "sourceFolder": "games",
@@ -1260,6 +1302,7 @@
     },
     {
         "id": "games/週期表搶答",
+        "code": "771ccefa",
         "title": "週期表元素搶答與挑戰大賽",
         "category": "games",
         "sourceFolder": "games",
@@ -1276,6 +1319,7 @@
     },
     {
         "id": "games/週期表連線迷宮",
+        "code": "f54aec42",
         "title": "週期表序列連線迷宮",
         "category": "games",
         "sourceFolder": "games",
@@ -3534,6 +3578,7 @@
                         ${previewHtml}
                         <div class="rail card-tools">
                             <button class="action star" aria-pressed="${saved.stars.includes(proj.id)}" onclick="starItem(this)">★ 收藏</button>
+                            <button class="action" aria-pressed="${saved.lesson.includes(proj.id)}" onclick="toggleLesson(this)">${saved.lesson.includes(proj.id) ? '已加入課程' : '＋ 課程'}</button>
                         </div>
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <div class="flex items-center gap-2 flex-wrap">
@@ -3583,9 +3628,16 @@
             if (!proj) return;
 
             const resolvedUrl = new URL(proj.demoUrl, window.location.href).href;
-            document.getElementById('share-modal-title').textContent = proj.title;
+            showQR(proj.title, resolvedUrl);
+        }
+
+        function showQR(title, resolvedUrl) {
+            document.getElementById('share-modal-title').textContent = title;
             document.getElementById('share-url-input').value = resolvedUrl;
-            document.getElementById('share-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(resolvedUrl)}`;
+            const qr = qrcode(0, 'M');
+            qr.addData(resolvedUrl);
+            qr.make();
+            byId('share-qr-img').src = qr.createDataURL(5);
 
             const localHint = document.getElementById('share-local-hint');
             localHint.classList.toggle('hidden', !window.location.protocol.startsWith('file'));
@@ -3656,8 +3708,33 @@
 
             if (localStorage.getItem('portal-view') === 'grid' || !hasWebGL) openLibrary(false);
             checkInitialDeepLink();
+            if (location.hash.startsWith('#lesson=')) {
+                const codes = new Set(location.hash.slice(8).split('.'));
+                const lookup = new Map(PROJECTS_DATA.map(p => [p.code, p.id]));
+                showLesson([...codes].map(code => lookup.get(code)).filter(Boolean), codes.size);
+            }
         };
     </script>
+<dialog id="lesson" aria-labelledby="lesson-heading">
+    <div class="rail"><h2 id="lesson-heading">今天的課程</h2><button class="action" onclick="byId('lesson').close()">關閉</button></div>
+    <p id="lesson-help"></p>
+    <ol id="sequence"></ol>
+    <div class="rail" id="lesson-actions">
+        <button class="action primary" onclick="teach(0)">開始授課</button>
+        <button class="action" onclick="shareLesson()">分享課程 QR Code</button>
+    </div>
+</dialog>
+<dialog id="stage" aria-label="授課模式">
+    <div class="rail">
+        <button class="action" onclick="byId('stage').close()">結束</button>
+        <button class="action" id="prev" onclick="teach(slide-1)">上一個</button>
+        <button class="action" id="next" onclick="teach(slide+1)">下一個</button>
+        <a id="popout" class="action" target="_blank" rel="noopener">另開 ↗</a>
+        <strong id="slide-title"></strong>
+    </div>
+    <iframe id="demo" title="互動教材" allowfullscreen></iframe>
+</dialog>
+<script src="shared/vendor/qrcode.js"></script>
 <script src="shared/portal.js"></script>
 </body>
 

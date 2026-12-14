@@ -373,6 +373,7 @@
                 <button class="action" data-list="all">全部教材</button>
                 <button class="action" data-list="stars">★ 收藏</button>
                 <button class="action" data-list="recent">最近使用</button>
+                <button class="action" onclick="showLesson()" id="plan">備課</button>
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
@@ -2786,6 +2787,7 @@
                         ${previewHtml}
                         <div class="rail card-tools">
                             <button class="action star" aria-pressed="${saved.stars.includes(proj.id)}" onclick="starItem(this)">★ 收藏</button>
+                            <button class="action" aria-pressed="${saved.lesson.includes(proj.id)}" onclick="toggleLesson(this)">${saved.lesson.includes(proj.id) ? '已加入課程' : '＋ 課程'}</button>
                         </div>
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <div class="flex items-center gap-2 flex-wrap">
@@ -2835,9 +2837,16 @@
             if (!proj) return;
 
             const resolvedUrl = new URL(proj.demoUrl, window.location.href).href;
-            document.getElementById('share-modal-title').textContent = proj.title;
+            showQR(proj.title, resolvedUrl);
+        }
+
+        function showQR(title, resolvedUrl) {
+            document.getElementById('share-modal-title').textContent = title;
             document.getElementById('share-url-input').value = resolvedUrl;
-            document.getElementById('share-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(resolvedUrl)}`;
+            const qr = qrcode(0, 'M');
+            qr.addData(resolvedUrl);
+            qr.make();
+            byId('share-qr-img').src = qr.createDataURL(5);
 
             const localHint = document.getElementById('share-local-hint');
             localHint.classList.toggle('hidden', !window.location.protocol.startsWith('file'));
@@ -2908,8 +2917,33 @@
 
             if (localStorage.getItem('portal-view') === 'grid' || !hasWebGL) openLibrary(false);
             checkInitialDeepLink();
+            if (location.hash.startsWith('#lesson=')) {
+                const codes = new Set(location.hash.slice(8).split('.'));
+                const lookup = new Map(PROJECTS_DATA.map(p => [p.code, p.id]));
+                showLesson([...codes].map(code => lookup.get(code)).filter(Boolean), codes.size);
+            }
         };
     </script>
+<dialog id="lesson" aria-labelledby="lesson-heading">
+    <div class="rail"><h2 id="lesson-heading">今天的課程</h2><button class="action" onclick="byId('lesson').close()">關閉</button></div>
+    <p id="lesson-help"></p>
+    <ol id="sequence"></ol>
+    <div class="rail" id="lesson-actions">
+        <button class="action primary" onclick="teach(0)">開始授課</button>
+        <button class="action" onclick="shareLesson()">分享課程 QR Code</button>
+    </div>
+</dialog>
+<dialog id="stage" aria-label="授課模式">
+    <div class="rail">
+        <button class="action" onclick="byId('stage').close()">結束</button>
+        <button class="action" id="prev" onclick="teach(slide-1)">上一個</button>
+        <button class="action" id="next" onclick="teach(slide+1)">下一個</button>
+        <a id="popout" class="action" target="_blank" rel="noopener">另開 ↗</a>
+        <strong id="slide-title"></strong>
+    </div>
+    <iframe id="demo" title="互動教材" allowfullscreen></iframe>
+</dialog>
+<script src="shared/vendor/qrcode.js"></script>
 <script src="shared/portal.js"></script>
 </body>
 
