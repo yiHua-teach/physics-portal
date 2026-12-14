@@ -18,10 +18,19 @@ self.addEventListener('fetch', e => {
     if (e.request.method !== 'GET') return;
     const url = new URL(e.request.url);
     url.search = '';
+    url.hash = '';
     const key = url.href === scope ? new URL('index.html',scope).href : url.href;
     if (!urls.has(key)) return;
-    e.respondWith(fetch(e.request).then(response => {
-        if (!response.ok) throw Error('Unavailable');
-        return response;
-    }).catch(async () => (await caches.open(cacheName)).match(key)));
+    e.respondWith((async () => {
+        const cache = await caches.open(cacheName);
+        const local = await cache.match(key);
+        if (local && !navigator.onLine) return local;
+        try {
+            const response = await fetch(e.request);
+            return response.ok || !local ? response : local;
+        } catch (err) {
+            if (local) return local;
+            throw err;
+        }
+    })());
 });

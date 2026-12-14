@@ -352,6 +352,7 @@
                     <p id="drawer-subtitle" class="text-xs text-slate-300">打開瀏覽器即可用於課堂演示與學生自主探究</p>
                 </div>
             </div>
+            <button class="action daily" onclick="openDaily()">每日挑戰</button>
             <button class="action" onclick="toggleLibrary()" id="mode">資源館</button>
             <button aria-label="關閉並回到實驗室" onclick="closeDrawer()"
                 class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition">
@@ -2942,6 +2943,16 @@
             }
         });
     </script>
+<dialog id="daily" aria-labelledby="daily-heading">
+    <div class="rail"><h2 id="daily-heading">每日挑戰</h2><button class="action" onclick="byId('daily').close()">關閉</button></div>
+    <p id="progress-text"></p>
+    <progress id="progress-bar" aria-label="教材探索進度"></progress>
+    <div class="rail" id="badges"></div>
+    <h3 id="question"></h3>
+    <div id="answers"></div>
+    <p id="feedback" role="status"></p>
+    <a class="action primary" id="experiment" target="_blank" rel="noopener">開啟相關實驗 ↗</a>
+</dialog>
 <dialog id="lesson" aria-labelledby="lesson-heading">
     <div class="rail"><h2 id="lesson-heading">今天的課程</h2><button class="action" onclick="byId('lesson').close()">關閉</button></div>
     <p id="lesson-help"></p>

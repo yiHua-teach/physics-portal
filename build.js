@@ -123,7 +123,7 @@ dirItems.forEach(item => {
             description: desc,
             tags: Array.from(tagSet),
             offline: ['mechanics','waves','optics','thermodynamics','chemistry'].includes(item)
-                && !/<script[^>]+src=|<img |fetch\(|<link (?!rel="stylesheet" href="styles.css")/i.test(content),
+                && !/http-equiv=.refresh|<script[^>]+src=|<img |fetch\(|<link (?!rel="stylesheet" href="styles.css")/i.test(content),
             demoUrl: encodeURI(relPath),
             imgUrl: imgRelPath ? encodeURI(imgRelPath) : '',
             repoUrl: `${githubRepoBase}/${encodeURI(relPath)}`,

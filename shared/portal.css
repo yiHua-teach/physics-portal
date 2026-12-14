@@ -83,3 +83,21 @@ dialog button:disabled { opacity:.35 }
     #drawer-header-drag { padding:6px 12px }
 }
 
+
+.daily { margin-left:auto; color:#ffdf8d; background:#403323; border-color:#efb14066 }
+#mode { margin-left:0 }
+#progress-bar { display:block; width:100%; height:8px; accent-color:#4ed8bf }
+#badges { margin:14px 0 22px }
+#badges span { background:#233550; padding:6px 10px; border-radius:20px; font-size:12px; color:#adc4df }
+#badges .earned { color:#ffda84; background:#453521 }
+#question { font-weight:700; font-size:18px }
+#answers { display:grid; gap:8px; margin-top:18px }
+#answers button { padding:12px; text-align:left; white-space:normal; font-size:15px }
+#answers .correct { background:#17473e; color:#88ffdf; opacity:1 }
+#experiment { display:inline-block }
+@media(max-width:540px) {
+    #drawer-header-drag > button { padding:7px; font-size:12px }
+    #drawer-header-drag > div { min-width:0 }
+    #drawer-title { overflow-wrap:anywhere; line-height:1.35 }
+    #drawer-header-drag > button:last-child { flex-shrink:0 }
+}

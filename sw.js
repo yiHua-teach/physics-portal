@@ -1,4 +1,4 @@
-const cacheName = 'hwaba-676d4b4b5f30';
+const cacheName = 'hwaba-27da4a4d3cb5';
 const files = [
     "index.html",
     "portal.webmanifest",
@@ -18,7 +18,6 @@ const files = [
     "waves/Doppler%20effect.html",
     "waves/longitudinal%20wave.html",
     "waves/transverse%20wave.html",
-    "optics/image%20in%20water.html",
     "optics/optical%20platform.html",
     "thermodynamics/01-thermometer-equilibrium.html",
     "thermodynamics/02-heating-curve-latent-heat.html",
@@ -49,10 +48,19 @@ self.addEventListener('fetch', e => {
     if (e.request.method !== 'GET') return;
     const url = new URL(e.request.url);
     url.search = '';
+    url.hash = '';
     const key = url.href === scope ? new URL('index.html',scope).href : url.href;
     if (!urls.has(key)) return;
-    e.respondWith(fetch(e.request).then(response => {
-        if (!response.ok) throw Error('Unavailable');
-        return response;
-    }).catch(async () => (await caches.open(cacheName)).match(key)));
+    e.respondWith((async () => {
+        const cache = await caches.open(cacheName);
+        const local = await cache.match(key);
+        if (local && !navigator.onLine) return local;
+        try {
+            const response = await fetch(e.request);
+            return response.ok || !local ? response : local;
+        } catch (err) {
+            if (local) return local;
+            throw err;
+        }
+    })());
 });

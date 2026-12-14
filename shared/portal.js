@@ -45,6 +45,8 @@ function selectList(name, render = true) {
     }
 }
 function remember(p) {
+    const seen = readList('seen');
+    if (!seen.includes(p.id)) saveList('seen', [...seen, p.id]);
     saveList('recent', [p.id, ...readList('recent').filter(id => id !== p.id)].slice(0, 20));
 }
 function starItem(btn) {
@@ -188,3 +190,78 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 window.addEventListener('offline', () => {
     if (isDrawerOpen) selectList('offline');
 });
+
+const questions = [
+    ['4bb08696','兩個等質量小球一維完全彈性碰撞，乙球原本靜止。碰撞後會如何？',
+        ['甲乙一起前進','甲停下，乙以甲原來的速度前進','甲反彈，乙靜止'],1,'兩球交換速度，同時滿足動量與動能守恆。'],
+    ['6ad59790','救護車朝靜止的你駛近，警笛音調會如何變化？',
+        ['比聲源發出的音調高','比聲源發出的音調低','相同'],0,'聲源前方的波峰間距縮短，你每秒接收到的波峰變多。'],
+    ['734afbae','從空氣中近乎垂直地看水底，硬幣看起來在哪裡？',
+        ['比實際位置深','位置不變','比實際位置淺'],2,'光由水進入空氣時偏離法線，折射光反向延伸形成較淺的虛像。'],
+    ['23794152','一大氣壓下，純冰與水共存並持續吸熱熔化，溫度如何變化？',
+        ['維持約 0°C','逐漸上升','逐漸下降'],0,'熔化時吸收的熱量用於相變，直到冰全部熔化。'],
+    ['5745507c','密閉容器內的化學反應產生氣體，容器與內容物的總質量如何變化？',
+        ['增加','不變','減少'],1,'反應使原子重新排列，氣體也保留在容器內，因此總質量守恆。'],
+    ['d9abde24','橫波向右傳播時，介質粒子的振動方向與傳播方向有何關係？',
+        ['平行','相反','垂直'],2,'橫波的粒子在平衡位置附近沿垂直於傳播方向的方向振動。'],
+    ['ca4c11a0','固定體積與粒子數的理想氣體，絕對溫度加倍，壓力會如何變化？',
+        ['加倍','減半','不變'],0,'由 PV = nRT 可知，體積與莫耳數固定時，壓力和絕對溫度成正比。'],
+    ['6dea98c2','聲速為 340 m/s，拍手後 0.5 秒聽見牆面回聲，牆距離多遠？',
+        ['170 m','85 m','340 m'],1,'聲波往返共走了 170 m，單程距離是 85 m。'],
+    ['92e6aa14','光線與鏡面夾角為 30°，反射角是多少？',
+        ['30°','90°','60°'],2,'從法線量起，入射角是 60°，反射角也等於 60°。'],
+    ['6dea98c2','聲波無法在哪一種環境傳播？',
+        ['水中','真空中','鋼鐵中'],1,'聲音是機械波，需要介質粒子傳遞振動。']
+];
+function openDaily() {
+    const now = new Date();
+    const day = Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()) / 86400000;
+    const [code,prompt,options,answer,why] = questions[day % questions.length];
+    const demo = PROJECTS_DATA.find(p => p.code === code);
+    const wins = new Set(JSON.parse(localStorage.getItem('portal-wins') || '[]'));
+    function progress() {
+        const seen = readList('seen');
+        const units = new Set(seen.map(id => projects.get(id).category));
+        byId('progress-text').textContent = '已開啟 ' + seen.length + ' / ' + projects.size +
+            ' 項教材　·　探索 ' + units.size + ' 個單元　·　答對 ' + wins.size + ' 天';
+        byId('progress-bar').max = projects.size;
+        byId('progress-bar').value = seen.length;
+        const badges = [['初探實驗室',seen.length,1],['跨科探索',units.size,3],['挑戰達人',wins.size,7]];
+        byId('badges').replaceChildren(...badges.map(([name,count,target]) => {
+            const badge = document.createElement('span');
+            badge.textContent = count >= target ? '★ ' + name : name + ' ' + count + '/' + target;
+            badge.classList.toggle('earned',count >= target);
+            return badge;
+        }));
+    }
+    progress();
+    byId('question').textContent = prompt;
+    byId('feedback').textContent = '';
+    const buttons = options.map((option,i) => {
+        const btn = document.createElement('button');
+        btn.className = 'action';
+        btn.textContent = option;
+        btn.onclick = () => {
+            if (i !== answer) {
+                btn.disabled = true;
+                byId('feedback').textContent = '再試一次，也可以先開啟實驗觀察。';
+                return;
+            }
+            wins.add(day);
+            localStorage.setItem('portal-wins', JSON.stringify([...wins]));
+            buttons.forEach(b => b.disabled = true);
+            btn.classList.add('correct');
+            byId('feedback').textContent = '答對了！' + why;
+            progress();
+        };
+        return btn;
+    });
+    byId('answers').replaceChildren(...buttons);
+    if (wins.has(day)) buttons[answer].click();
+    byId('experiment').hidden = !demo || (!navigator.onLine && !demo.offline);
+    if (demo) {
+        byId('experiment').href = demo.demoUrl;
+        byId('experiment').onclick = () => { remember(demo); progress(); };
+    }
+    byId('daily').showModal();
+}
