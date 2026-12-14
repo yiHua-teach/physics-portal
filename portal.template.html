@@ -222,6 +222,7 @@
                 <span class="hidden md:inline">教師工具與資料庫</span>
             </button>
 
+            <button class="action" id="light" onclick="setDaylight(!lab.day)" title="切換日夜照明">日光</button>
             <button id="gyro-toggle-btn" onclick="toggleGyroParallax()"
                 class="glass-pill px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 flex items-center gap-1.5"
                 title="手機傾斜體感視差：打開後傾斜手機可像裸視 3D 櫥窗移動視角">
@@ -819,6 +820,9 @@
         function setupLights() {
             const ambientLight = new THREE.AmbientLight(0x334155, 1.35);
             scene.add(ambientLight);
+            lab.ambient = ambientLight;
+            lab.sky = new THREE.HemisphereLight(0xfff3d9, 0x577ca8, 0);
+            scene.add(lab.sky);
 
             mainSpotLight = new THREE.SpotLight(0xf8fafc, 1.65);
             mainSpotLight.position.set(1, 15, 7);
@@ -873,9 +877,17 @@
             cuttingMat.position.y = 0.01;
             cuttingMat.receiveShadow = true;
             deskGroup.add(cuttingMat);
+            Object.assign(lab, {matMaterial, tableMat});
+            setDaylight(localStorage.getItem('lab-day') === 'true');
+            lab.ring = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 64),
+                new THREE.MeshBasicMaterial({color:0x58ebff, transparent:true, depthWrite:false}));
+            lab.ring.rotation.x = -Math.PI / 2;
+            lab.ring.visible = false;
+            scene.add(lab.ring);
 
             // 科技網格線
             const gridHelper = new THREE.GridHelper(12.4, 24, 0x38bdf8, 0x1e3a5f);
+            gridHelper.scale.z = .6;
             gridHelper.position.y = 0.02;
             gridHelper.material.transparent = true;
             gridHelper.material.opacity = 0.25;
@@ -1928,6 +1940,12 @@
             const dt = Math.min(clock.getDelta(), 0.1);
             elapsedSimTime += dt;
             const t = elapsedSimTime;
+            if (lab.ring.visible) {
+                const age = t - lab.start;
+                lab.ring.scale.setScalar(.3 + age * 2);
+                lab.ring.material.opacity = Math.max(0, .9 - age);
+                lab.ring.visible = age < .9;
+            }
 
             // 1. 力學牛頓擺（支援手動撥動＋碰撞清脆音效＋阻尼回到常態擺動）
             if (newtonPendulumLeft && newtonPendulumRight) {
@@ -2204,6 +2222,14 @@
 
         // 觸發 3D 道具單點擊物理彩蛋（大屏/手機不用進子頁面就能現場示範物理現象）
         function triggerPropTapEasterEgg(category) {
+            const hit = hotspotItems.find(item => item.category === category);
+            if (hit && !isEcoMode) {
+                lab.ring.position.set(hit.worldPos.x, .04, hit.worldPos.z);
+                lab.start = elapsedSimTime;
+                lab.ring.scale.setScalar(.3);
+                lab.ring.material.opacity = .9;
+                lab.ring.visible = true;
+            }
             if (category === 'mechanics') {
                 pendulumAmp = 0.88;
                 pendulumSoundSwings = 8;

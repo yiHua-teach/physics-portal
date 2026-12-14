@@ -64,3 +64,19 @@ document.addEventListener('keydown', e => {
         openLibrary();
     }
 });
+
+const lab = {};
+function setDaylight(day) {
+    lab.day = day;
+    byId('light').textContent = day ? '夜色' : '日光';
+    localStorage.setItem('lab-day', day);
+    scene.background.setHex(day ? 0x98b8ce : 0x070a12);
+    scene.fog.color.copy(scene.background);
+    lab.sky.intensity = day ? .95 : .12;
+    lab.ambient.intensity = day ? .8 : 1.35;
+    mainSpotLight.color.setHex(day ? 0xffedd0 : 0xe4f3ff);
+    mainSpotLight.position.x = day ? -6 : 1;
+    lab.tableMat.color.setHex(day ? 0xb98559 : 0x243450);
+    lab.tableMat.roughness = day ? .58 : .29;
+    lab.matMaterial.color.setHex(day ? 0x486973 : 0x0f172a);
+}
