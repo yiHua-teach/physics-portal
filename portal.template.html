@@ -3,7 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="portal.webmanifest">
+    <meta name="theme-color" content="#101e34">
     <title>華爸的物理園地 | 力學 × 波動 × 光學 × 電磁 × 化學 × 近代物理 × 遊戲 3D 實驗室</title>
     <link rel="stylesheet" href="shared/vendor/base.css">
     <link rel="stylesheet" href="shared/vendor/icons.css">
@@ -374,6 +376,7 @@
                 <button class="action" data-list="stars">★ 收藏</button>
                 <button class="action" data-list="recent">最近使用</button>
                 <button class="action" onclick="showLesson()" id="plan">備課</button>
+                <button class="action" data-list="offline" id="offline">離線教材</button>
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
@@ -777,7 +780,10 @@
         let elapsedSimTime = 0;
         let lastFrameTimestamp = 0;
         let activeCameraFrames = 60;
-        let isEcoMode = localStorage.getItem('hwaba_eco_mode') === 'true';
+        const ecoPreference = localStorage.getItem('hwaba_eco_mode');
+        let isEcoMode = ecoPreference === null
+            ? matchMedia('(max-width: 640px), (prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4
+            : ecoPreference === 'true';
 
         function initThreeScene() {
             const container = document.getElementById('canvas-container');
@@ -1925,7 +1931,7 @@
         }
 
         function animate(timestamp = 0) {
-            if (document.hidden || !hasWebGL) {
+            if (document.hidden || !hasWebGL || library || byId('stage').open) {
                 rafId = null;
                 return;
             }
@@ -2769,7 +2775,7 @@
                     ? 'from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400'
                     : 'from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400';
 
-                const previewHtml = proj.imgUrl
+                const previewHtml = proj.imgUrl && navigator.onLine
                     ? `<div class="relative h-36 sm:h-40 w-full overflow-hidden rounded-xl mb-3 bg-slate-950 border border-white/10">
                            <img src="${escapeHtml(proj.imgUrl)}" alt="${escapeHtml(proj.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                        </div>`
@@ -2794,6 +2800,7 @@
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}">
                                     <i class="fa-solid ${meta.icon} mr-1"></i>${escapeHtml(proj.badge || meta.shortName)}
                                 </span>
+                                ${proj.offline ? '<span class="offline-tag">可離線</span>' : ''}
                                 ${proj.featured ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">★ 推薦</span>` : ''}
                             </div>
                         </div>
@@ -2898,7 +2905,7 @@
             }
         }
 
-        window.onload = function () {
+        document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('total-projects-badge').textContent = PROJECTS_DATA.length;
             renderDrawerCategoryPills();
             applyEcoModeState();
@@ -2906,23 +2913,34 @@
             applyGyroButtonState();
             initMobileDrawerSwipe();
 
+            if (!navigator.onLine || localStorage.getItem('portal-view') === 'grid' ||
+                (!localStorage.getItem('portal-view') && innerWidth < 640)) openLibrary(false);
+            if (!navigator.onLine) selectList('offline');
+            checkInitialDeepLink();
+            requestAnimationFrame(() => {
+                if (!library) launchLab();
+            });
+        });
+
+        function launchLab() {
             try {
                 initThreeScene();
                 animate();
             } catch (err) {
                 console.warn('WebGL 初始化失敗，自動切換為清單導覽模式：', err);
                 document.getElementById('webgl-fallback').classList.remove('hidden');
-                openDrawerWithCategory('all');
+                byId('mode').hidden = true;
+                setLibrary(true);
+                openDrawerWithCategory(currentCategoryFilter);
             }
-
-            if (localStorage.getItem('portal-view') === 'grid' || !hasWebGL) openLibrary(false);
-            checkInitialDeepLink();
+        }
+        document.addEventListener('DOMContentLoaded', () => {
             if (location.hash.startsWith('#lesson=')) {
                 const codes = new Set(location.hash.slice(8).split('.'));
                 const lookup = new Map(PROJECTS_DATA.map(p => [p.code, p.id]));
                 showLesson([...codes].map(code => lookup.get(code)).filter(Boolean), codes.size);
             }
-        };
+        });
     </script>
 <dialog id="lesson" aria-labelledby="lesson-heading">
     <div class="rail"><h2 id="lesson-heading">今天的課程</h2><button class="action" onclick="byId('lesson').close()">關閉</button></div>

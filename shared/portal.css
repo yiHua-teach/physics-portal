@@ -52,3 +52,34 @@ dialog button:disabled { opacity:.35 }
 #demo { flex:1; width:100%; background:white }
 #share-qr-img { width:min(56vw,260px); height:auto; image-rendering:pixelated }
 
+
+.offline-tag { font-size:11px; font-weight:700; color:#69e8c7 }
+#collections { flex-wrap:wrap }
+.library #tools-drawer, #tools-drawer { padding-bottom:env(safe-area-inset-bottom) }
+#tools-drawer > :not(#projects-list) { flex-shrink:0 }
+#share-modal > div { max-height:95dvh; overflow:auto }
+#share-url-input { min-width:0; user-select:text }
+@media(max-width:760px) {
+    header { gap:6px!important; padding:8px!important }
+    header > div:last-child { width:100%; overflow:auto; gap:5px }
+    header > div:last-child > * { flex-shrink:0; padding:8px }
+    header > div:first-child { padding:5px 10px }
+    header > div:first-child p, #drawer-subtitle, #drawer-category-icon { display:none }
+    #drawer-header-drag { padding:10px 14px; gap:6px }
+    #drawer-title { font-size:15px }
+    #search-input { font-size:16px }
+    #collections { flex-wrap:nowrap; padding-bottom:2px }
+    #collections .action { padding:7px 9px; font-size:12px }
+    #tools-drawer { height:91dvh }
+    #tools-drawer > div:last-child { padding:10px; font-size:11px }
+    #slide-title { display:none }
+    #stage .action { padding:7px }
+    #sequence .action { padding:8px }
+    #lesson { padding:14px }
+}
+@media(max-height:540px) {
+    #tools-drawer { height:100dvh; overflow:auto }
+    #projects-list { flex:none; overflow:visible }
+    #drawer-header-drag { padding:6px 12px }
+}
+

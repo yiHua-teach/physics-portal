@@ -3,7 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="portal.webmanifest">
+    <meta name="theme-color" content="#101e34">
     <title>華爸的物理園地 | 力學 × 波動 × 光學 × 電磁 × 化學 × 近代物理 × 遊戲 3D 實驗室</title>
     <link rel="stylesheet" href="shared/vendor/base.css">
     <link rel="stylesheet" href="shared/vendor/icons.css">
@@ -374,6 +376,7 @@
                 <button class="action" data-list="stars">★ 收藏</button>
                 <button class="action" data-list="recent">最近使用</button>
                 <button class="action" onclick="showLesson()" id="plan">備課</button>
+                <button class="action" data-list="offline" id="offline">離線教材</button>
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
@@ -566,6 +569,7 @@
             "基礎力學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "mechanics/One-dimensional%20collision.html",
         "imgUrl": "mechanics/One-dimensional%20collision.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/mechanics/One-dimensional%20collision.html",
@@ -583,6 +587,7 @@
             "基礎力學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "mechanics/mass%20center%20of%20explosion%20.html",
         "imgUrl": "mechanics/mass%20center%20of%20explosion%20.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/mechanics/mass%20center%20of%20explosion%20.html",
@@ -600,6 +605,7 @@
             "基礎力學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "mechanics/physics-animation-blackboard.html",
         "imgUrl": "mechanics/physics-animation-blackboard.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/mechanics/physics-animation-blackboard.html",
@@ -617,6 +623,7 @@
             "基礎力學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "mechanics/universal-gravitation-blackboard.html",
         "imgUrl": "mechanics/universal-gravitation-blackboard.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/mechanics/universal-gravitation-blackboard.html",
@@ -634,6 +641,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "waves/Doppler%20effect.html",
         "imgUrl": "waves/Doppler%20effect.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/Doppler%20effect.html",
@@ -651,6 +659,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "waves/echo.html",
         "imgUrl": "waves/echo.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/echo.html",
@@ -668,6 +677,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "waves/longitudinal%20wave.html",
         "imgUrl": "waves/longitudinal%20wave.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/longitudinal%20wave.html",
@@ -685,6 +695,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "waves/multi-source-echo.html",
         "imgUrl": "waves/multi-source-echo.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/multi-source-echo.html",
@@ -702,6 +713,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "waves/sound%20waves.html",
         "imgUrl": "waves/sound%20waves.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/sound%20waves.html",
@@ -719,6 +731,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "waves/standing%20wave%20partical%20model.html",
         "imgUrl": "waves/standing%20wave%20partical%20model.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/standing%20wave%20partical%20model.html",
@@ -736,6 +749,7 @@
             "波動與聲學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "waves/transverse%20wave.html",
         "imgUrl": "waves/transverse%20wave.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/transverse%20wave.html",
@@ -754,6 +768,7 @@
             "互動模擬",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "waves/water%20waves.html",
         "imgUrl": "waves/water%20waves.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/waves/water%20waves.html",
@@ -772,6 +787,7 @@
             "互動模擬",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "optics/3D%20lens.html",
         "imgUrl": "optics/3D%20lens.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/3D%20lens.html",
@@ -790,6 +806,7 @@
             "互動模擬",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "optics/3D%20light%20interference%20and%20diffraction%20.html",
         "imgUrl": "optics/3D%20light%20interference%20and%20diffraction%20.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/3D%20light%20interference%20and%20diffraction%20.html",
@@ -808,6 +825,7 @@
             "互動模擬",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "optics/3D%20pin%20hole.html",
         "imgUrl": "optics/3D%20pin%20hole.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/3D%20pin%20hole.html",
@@ -825,6 +843,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "optics/image%20in%20water.html",
         "imgUrl": "optics/image%20in%20water.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/image%20in%20water.html",
@@ -842,6 +861,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "optics/lens%20ray%20diagram.html",
         "imgUrl": "optics/lens%20ray%20diagram.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/lens%20ray%20diagram.html",
@@ -859,6 +879,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "optics/light%20and%20color.html",
         "imgUrl": "optics/light%20and%20color.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/light%20and%20color.html",
@@ -876,6 +897,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "optics/light%20speed.html",
         "imgUrl": "optics/light%20speed.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/light%20speed.html",
@@ -893,6 +915,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "optics/mirror_physics_interactive_lab.html",
         "imgUrl": "optics/mirror_physics_interactive_lab.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/mirror_physics_interactive_lab.html",
@@ -910,6 +933,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "optics/optical%20platform.html",
         "imgUrl": "optics/optical%20platform.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/optical%20platform.html",
@@ -927,6 +951,7 @@
             "光學",
             "理化遊戲"
         ],
+        "offline": false,
         "demoUrl": "optics/reflection%20game.html",
         "imgUrl": "optics/reflection%20game.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/reflection%20game.html",
@@ -944,6 +969,7 @@
             "光學",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "optics/refraction%20reflection.html",
         "imgUrl": "optics/refraction%20reflection.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/optics/refraction%20reflection.html",
@@ -963,6 +989,7 @@
             "溫標換算",
             "熱平衡"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/01-thermometer-equilibrium.html",
         "imgUrl": "thermodynamics/01-thermometer-equilibrium.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/01-thermometer-equilibrium.html",
@@ -983,6 +1010,7 @@
             "潛熱相變",
             "冷卻曲線"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/02-heating-curve-latent-heat.html",
         "imgUrl": "thermodynamics/02-heating-curve-latent-heat.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/02-heating-curve-latent-heat.html",
@@ -1002,6 +1030,7 @@
             "熱傳導",
             "雙金屬片"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/03-conduction-bimetal.html",
         "imgUrl": "thermodynamics/03-conduction-bimetal.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/03-conduction-bimetal.html",
@@ -1021,6 +1050,7 @@
             "理想氣體",
             "方均根速率"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/04-ideal-gas-kinetic.html",
         "imgUrl": "thermodynamics/04-ideal-gas-kinetic.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/04-ideal-gas-kinetic.html",
@@ -1040,6 +1070,7 @@
             "熱力學第一定律",
             "PV圖"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/05-first-law-pv-cycle.html",
         "imgUrl": "thermodynamics/05-first-law-pv-cycle.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/05-first-law-pv-cycle.html",
@@ -1059,6 +1090,7 @@
             "熱傳播",
             "節能建築"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/06-heat-transfer-house.html",
         "imgUrl": "thermodynamics/06-heat-transfer-house.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/06-heat-transfer-house.html",
@@ -1076,6 +1108,7 @@
             "熱學與分子動力",
             "互動模擬"
         ],
+        "offline": true,
         "demoUrl": "thermodynamics/07-ideal-gas-blackboard.html",
         "imgUrl": "thermodynamics/07-ideal-gas-blackboard.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/thermodynamics/07-ideal-gas-blackboard.html",
@@ -1096,6 +1129,7 @@
             "光電閘與感測器",
             "探究實作"
         ],
+        "offline": false,
         "demoUrl": "physics-tracker/index.html",
         "imgUrl": "physics-tracker/index.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/physics-tracker/index.html",
@@ -1118,6 +1152,7 @@
             "手機體感",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "electromagnetism/ampere-right-hand-3d.html",
         "imgUrl": "electromagnetism/ampere-right-hand-3d.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/electromagnetism/ampere-right-hand-3d.html",
@@ -1139,6 +1174,7 @@
             "類平拋",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "electromagnetism/electric-field-potential-3d.html",
         "imgUrl": "electromagnetism/electric-field-potential-3d.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/electromagnetism/electric-field-potential-3d.html",
@@ -1160,6 +1196,7 @@
             "橫切面",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "electromagnetism/magnetic-field-3d.html",
         "imgUrl": "electromagnetism/magnetic-field-3d.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/electromagnetism/magnetic-field-3d.html",
@@ -1181,6 +1218,7 @@
             "莫耳",
             "限量試劑"
         ],
+        "offline": true,
         "demoUrl": "chemistry/chemical-equations-conservation.html",
         "imgUrl": "chemistry/chemical-equations-conservation.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/chemistry/chemical-equations-conservation.html",
@@ -1200,6 +1238,7 @@
             "混合物與純物質",
             "物理化學變化"
         ],
+        "offline": true,
         "demoUrl": "chemistry/matter-classification.html",
         "imgUrl": "chemistry/matter-classification.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/chemistry/matter-classification.html",
@@ -1221,6 +1260,7 @@
             "勒沙特列原理",
             "碰撞學說"
         ],
+        "offline": true,
         "demoUrl": "chemistry/reaction-rate-equilibrium.html",
         "imgUrl": "chemistry/reaction-rate-equilibrium.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/chemistry/reaction-rate-equilibrium.html",
@@ -1238,6 +1278,7 @@
             "近代物理",
             "互動模擬"
         ],
+        "offline": false,
         "demoUrl": "modern-physics/atomic-model-evolution.html",
         "imgUrl": "modern-physics/atomic-model-evolution.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/modern-physics/atomic-model-evolution.html",
@@ -1257,6 +1298,7 @@
             "原子結構",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "modern-physics/rutherford-scattering.html",
         "imgUrl": "modern-physics/rutherford-scattering.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/modern-physics/rutherford-scattering.html",
@@ -1278,6 +1320,7 @@
             "荷質比",
             "3D視覺"
         ],
+        "offline": false,
         "demoUrl": "modern-physics/thomson-cathode-ray-3d.html",
         "imgUrl": "modern-physics/thomson-cathode-ray-3d.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/modern-physics/thomson-cathode-ray-3d.html",
@@ -1295,6 +1338,7 @@
             "理化遊戲",
             "化學週期表"
         ],
+        "offline": false,
         "demoUrl": "games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E6%8E%92%E6%8E%92%E7%9C%8B.html",
         "imgUrl": "games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E6%8E%92%E6%8E%92%E7%9C%8B.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E6%8E%92%E6%8E%92%E7%9C%8B.html",
@@ -1312,6 +1356,7 @@
             "理化遊戲",
             "化學週期表"
         ],
+        "offline": false,
         "demoUrl": "games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E6%90%B6%E7%AD%94.html",
         "imgUrl": "games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E6%90%B6%E7%AD%94.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E6%90%B6%E7%AD%94.html",
@@ -1329,6 +1374,7 @@
             "理化遊戲",
             "化學週期表"
         ],
+        "offline": false,
         "demoUrl": "games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E9%80%A3%E7%B7%9A%E8%BF%B7%E5%AE%AE.html",
         "imgUrl": "games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E9%80%A3%E7%B7%9A%E8%BF%B7%E5%AE%AE.gif",
         "repoUrl": "https://github.com/yiHua-teach/physics-portal/blob/main/games/%E9%80%B1%E6%9C%9F%E8%A1%A8%E9%80%A3%E7%B7%9A%E8%BF%B7%E5%AE%AE.html",
@@ -1568,7 +1614,10 @@
         let elapsedSimTime = 0;
         let lastFrameTimestamp = 0;
         let activeCameraFrames = 60;
-        let isEcoMode = localStorage.getItem('hwaba_eco_mode') === 'true';
+        const ecoPreference = localStorage.getItem('hwaba_eco_mode');
+        let isEcoMode = ecoPreference === null
+            ? matchMedia('(max-width: 640px), (prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4
+            : ecoPreference === 'true';
 
         function initThreeScene() {
             const container = document.getElementById('canvas-container');
@@ -2716,7 +2765,7 @@
         }
 
         function animate(timestamp = 0) {
-            if (document.hidden || !hasWebGL) {
+            if (document.hidden || !hasWebGL || library || byId('stage').open) {
                 rafId = null;
                 return;
             }
@@ -3560,7 +3609,7 @@
                     ? 'from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400'
                     : 'from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400';
 
-                const previewHtml = proj.imgUrl
+                const previewHtml = proj.imgUrl && navigator.onLine
                     ? `<div class="relative h-36 sm:h-40 w-full overflow-hidden rounded-xl mb-3 bg-slate-950 border border-white/10">
                            <img src="${escapeHtml(proj.imgUrl)}" alt="${escapeHtml(proj.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                        </div>`
@@ -3585,6 +3634,7 @@
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}">
                                     <i class="fa-solid ${meta.icon} mr-1"></i>${escapeHtml(proj.badge || meta.shortName)}
                                 </span>
+                                ${proj.offline ? '<span class="offline-tag">可離線</span>' : ''}
                                 ${proj.featured ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">★ 推薦</span>` : ''}
                             </div>
                         </div>
@@ -3689,7 +3739,7 @@
             }
         }
 
-        window.onload = function () {
+        document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('total-projects-badge').textContent = PROJECTS_DATA.length;
             renderDrawerCategoryPills();
             applyEcoModeState();
@@ -3697,23 +3747,34 @@
             applyGyroButtonState();
             initMobileDrawerSwipe();
 
+            if (!navigator.onLine || localStorage.getItem('portal-view') === 'grid' ||
+                (!localStorage.getItem('portal-view') && innerWidth < 640)) openLibrary(false);
+            if (!navigator.onLine) selectList('offline');
+            checkInitialDeepLink();
+            requestAnimationFrame(() => {
+                if (!library) launchLab();
+            });
+        });
+
+        function launchLab() {
             try {
                 initThreeScene();
                 animate();
             } catch (err) {
                 console.warn('WebGL 初始化失敗，自動切換為清單導覽模式：', err);
                 document.getElementById('webgl-fallback').classList.remove('hidden');
-                openDrawerWithCategory('all');
+                byId('mode').hidden = true;
+                setLibrary(true);
+                openDrawerWithCategory(currentCategoryFilter);
             }
-
-            if (localStorage.getItem('portal-view') === 'grid' || !hasWebGL) openLibrary(false);
-            checkInitialDeepLink();
+        }
+        document.addEventListener('DOMContentLoaded', () => {
             if (location.hash.startsWith('#lesson=')) {
                 const codes = new Set(location.hash.slice(8).split('.'));
                 const lookup = new Map(PROJECTS_DATA.map(p => [p.code, p.id]));
                 showLesson([...codes].map(code => lookup.get(code)).filter(Boolean), codes.size);
             }
-        };
+        });
     </script>
 <dialog id="lesson" aria-labelledby="lesson-heading">
     <div class="rail"><h2 id="lesson-heading">今天的課程</h2><button class="action" onclick="byId('lesson').close()">關閉</button></div>

@@ -15,6 +15,7 @@ function saveList(name, ids) {
 }
 function setLibrary(on) {
     library = on;
+    if (!on) requestAnimationFrame(resumeLab);
     document.body.classList.toggle('library', on);
     byId('mode').textContent = on ? '3D 實驗室' : '資源館';
     localStorage.setItem('portal-view', on ? 'grid' : 'lab');
@@ -29,6 +30,7 @@ function toggleLibrary() {
     else setLibrary(true);
 }
 function collectionItems() {
+    if (collection === 'offline') return PROJECTS_DATA.filter(p => p.offline);
     return collection === 'all' ? PROJECTS_DATA : saved[collection].map(id => projects.get(id));
 }
 function selectList(name, render = true) {
@@ -170,3 +172,19 @@ byId('stage').onclose = () => {
     byId('demo').src = 'about:blank';
     if (document.fullscreenElement) document.exitFullscreen();
 };
+
+function resumeLab() {
+    if (library || byId('stage').open) return;
+    if (!hasWebGL) launchLab();
+    else if (rafId === null) animate();
+}
+byId('stage').addEventListener('close', resumeLab);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => { byId('offline').textContent = '✓ 離線教材'; })
+        .catch(() => { byId('offline').textContent = '離線未就緒'; });
+}
+window.addEventListener('offline', () => {
+    if (isDrawerOpen) selectList('offline');
+});

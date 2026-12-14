@@ -122,6 +122,8 @@ dirItems.forEach(item => {
             badge,
             description: desc,
             tags: Array.from(tagSet),
+            offline: ['mechanics','waves','optics','thermodynamics','chemistry'].includes(item)
+                && !/<script[^>]+src=|<img |fetch\(|<link (?!rel="stylesheet" href="styles.css")/i.test(content),
             demoUrl: encodeURI(relPath),
             imgUrl: imgRelPath ? encodeURI(imgRelPath) : '',
             repoUrl: `${githubRepoBase}/${encodeURI(relPath)}`,
@@ -173,3 +175,14 @@ const summary = Object.entries(categoryCounts)
     .map(([k, v]) => `${k}: ${v}`)
     .join(', ');
 console.log(`✅ index.html 與 games.html 已成功自動生成！總計 ${projects.length} 項（${summary}）`);
+
+// Keep each offline release consistent, including locally bundled dependencies.
+const shell = ['index.html', 'portal.webmanifest', 'shared/portal.css', 'shared/portal.js',
+    'shared/icon-192.png', 'shared/icon-512.png', 'thermodynamics/styles.css',
+    ...fs.readdirSync(path.join(rootDir, 'shared/vendor')).filter(f => !f.endsWith('.txt')).map(f => 'shared/vendor/' + f),
+    ...projects.filter(p => p.offline).map(p => p.demoUrl)];
+const worker = fs.readFileSync(path.join(rootDir, 'shared/worker.template.js'), 'utf8');
+const hash = require('crypto').createHash('sha256').update(worker);
+for (const file of shell) hash.update(fs.readFileSync(path.join(rootDir, decodeURI(file))));
+fs.writeFileSync(path.join(rootDir,'sw.js'), worker.replace('__VERSION__', hash.digest('hex').slice(0,12))
+    .replace('/*FILES*/[]', JSON.stringify(shell, null, 4)));
