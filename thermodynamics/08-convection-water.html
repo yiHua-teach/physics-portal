@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>熱對流與水的反常膨脹互動實驗室</title>
+  <meta name="description" content="移動熱源觀察水的對流，比較試管底部與中段加熱的差異，再調整氣溫，探索 4°C 的水為何會沉到池底。">
+  <meta name="portal-tags" content="熱學與分子動力,熱對流,密度,反常膨脹,互動模擬">
+  <style>*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.left-2\.5{left:.625rem}.right-2\.5{right:.625rem}.top-0{top:0}.top-2\.5{top:.625rem}.z-30{z-index:30}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:.25rem}.mb-1,.my-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.ml-1{margin-left:.25rem}.mt-1{margin-top:.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-\[175px\]{height:175px}.h-\[180px\]{height:180px}.h-\[210px\]{height:210px}.h-\[290px\]{height:290px}.h-\[360px\]{height:360px}.h-\[380px\]{height:380px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-2\.5{width:.625rem}.w-24{width:6rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-full{width:100%}.max-w-\[1440px\]{max-width:1440px}.max-w-\[260px\]{max-width:260px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-blue-300{--tw-border-opacity:1;border-color:rgb(147 197 253/var(--tw-border-opacity,1))}.border-cyan-200{--tw-border-opacity:1;border-color:rgb(165 243 252/var(--tw-border-opacity,1))}.border-cyan-300{--tw-border-opacity:1;border-color:rgb(103 232 249/var(--tw-border-opacity,1))}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170/var(--tw-border-opacity,1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.bg-\[\#F5F7FA\]{--tw-bg-opacity:1;background-color:rgb(245 247 250/var(--tw-bg-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-50\/90{background-color:#fffbebe6}.bg-amber-50\/95{background-color:#fffbebf2}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-cyan-50{--tw-bg-opacity:1;background-color:rgb(236 254 255/var(--tw-bg-opacity,1))}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.bg-orange-400{--tw-bg-opacity:1;background-color:rgb(251 146 60/var(--tw-bg-opacity,1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22/var(--tw-bg-opacity,1))}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12/var(--tw-bg-opacity,1))}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234/var(--tw-bg-opacity,1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-900\/5{background-color:#0f172a0d}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/95{background-color:#fffffff2}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:#2563eb00 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-500{--tw-gradient-from:#f97316 var(--tw-gradient-from-position);--tw-gradient-to:#f9731600 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-50{--tw-gradient-from:#f8fafc var(--tw-gradient-from-position);--tw-gradient-to:#f8fafc00 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-amber-400{--tw-gradient-to:#fbbf2400 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#fbbf24 var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-red-600{--tw-gradient-to:#dc2626 var(--tw-gradient-to-position)}.to-slate-100{--tw-gradient-to:#f1f5f9 var(--tw-gradient-to-position)}.to-white{--tw-gradient-to:#fff var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-cyan-700{--tw-text-opacity:1;color:rgb(14 116 144/var(--tw-text-opacity,1))}.text-cyan-900{--tw-text-opacity:1;color:rgb(22 78 99/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12/var(--tw-text-opacity,1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.accent-amber-600{accent-color:#d97706}.accent-cyan-600{accent-color:#0891b2}.accent-orange-600{accent-color:#ea580c}.accent-sky-600{accent-color:#0284c7}.shadow-md{--tw-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 #0000000d;--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.hover\:bg-cyan-100:hover{--tw-bg-opacity:1;background-color:rgb(207 250 254/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-orange-100:hover{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.hover\:bg-orange-700:hover{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:col-span-4{grid-column:span 4/span 4}.sm\:col-span-8{grid-column:span 8/span 8}.sm\:block{display:block}.sm\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:768px){.md\:h-\[310px\]{height:310px}.md\:h-\[400px\]{height:400px}.md\:h-\[430px\]{height:430px}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:border-l{border-left-width:1px}.md\:border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.md\:p-4{padding:1rem}.md\:pl-3{padding-left:.75rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-sm{font-size:.875rem;line-height:1.25rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-6{grid-column:span 6/span 6}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}</style>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    /* 自訂滑桿樣式 */
+    input[type="range"] {
+      accent-color: #ea580c;
+      cursor: pointer;
+    }
+    .slider-blue {
+      accent-color: #2563eb !important;
+    }
+    /* 隱藏結論（課堂提問模式）遮罩 */
+    .quiz-hidden .conclusion-content {
+      filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.3s ease;
+    }
+    .quiz-hidden .conclusion-overlay {
+      display: flex !important;
+    }
+    .conclusion-content {
+      transition: filter 0.3s ease;
+    }
+    /* 分頁按鈕動畫 */
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F5F7FA] text-slate-800">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-blue-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-black tracking-tight text-slate-900 leading-tight">
+            熱對流與水的反常膨脹互動實驗室
+          </h1>
+          <p class="text-xs text-slate-500 font-medium hidden sm:block">中學理化課堂互動教學系統</p>
+        </div>
+      </div>
+
+      <!-- 三大分頁切換 -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1" role="tablist">
+        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-orange-600 shadow-sm">
+          1. 對流的秘密
+        </button>
+        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900">
+          2. 試管加熱實驗
+        </button>
+        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900">
+          3. 反常膨脹與 4°C 水池
+        </button>
+      </nav>
+
+      <!-- 隱藏結論（課堂提問模式）開關 -->
+      <label class="flex items-center gap-2.5 cursor-pointer bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3.5 py-2 rounded-xl transition select-none">
+        <input type="checkbox" id="quizModeToggle" class="w-4 h-4 accent-amber-600 rounded cursor-pointer" />
+        <span class="text-sm font-bold text-amber-900">隱藏結論（提問模式）</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容容器 ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 md:p-4">
+
+    <!-- ============================================================
+         分頁一：對流的秘密（受熱膨脹與密度變化）
+         ============================================================ -->
+    <section id="tab-panel-1" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- 左側：互動對流水槽模擬 -->
+      <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-6 bg-orange-500 rounded-full inline-block"></span>
+              互動對流水槽模擬
+            </h2>
+            <p class="text-xs text-slate-500">觀察流體受熱上升、頂部冷卻下沉形成的完整對流循環</p>
+          </div>
+          <!-- 溫度色標 -->
+          <div class="flex items-center gap-2 text-xs font-bold bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span class="text-blue-600">冷 (低溫)</span>
+            <div class="w-24 h-3 rounded-full bg-gradient-to-r from-blue-600 via-amber-400 to-red-600"></div>
+            <span class="text-red-600">熱 (高溫)</span>
+          </div>
+        </div>
+
+        <!-- Canvas 容器 -->
+        <div class="relative w-full h-[380px] md:h-[430px] rounded-xl overflow-hidden border-2 border-slate-300 bg-slate-900/5">
+          <canvas id="convectionCanvas"></canvas>
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <!-- 加熱器位置與火力 -->
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-700">加熱器位置：</span>
+              <div class="flex gap-1.5">
+                <button onclick="setHeaterPos('center')" id="heater-center" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-orange-600 text-white shadow-sm">底部中央</button>
+                <button onclick="setHeaterPos('left')" id="heater-left" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">左下角</button>
+                <button onclick="setHeaterPos('off')" id="heater-off" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">關閉加熱</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold text-slate-700 shrink-0">火力強度：</span>
+              <input type="range" id="heaterPowerSlider" min="0" max="100" value="75" class="flex-1" />
+              <span id="heaterPowerValue" class="text-sm font-black text-orange-600 w-12 text-right">75%</span>
+            </div>
+          </div>
+
+          <!-- 視覺輔助開關 -->
+          <div class="flex flex-wrap items-center gap-3 md:border-l md:border-slate-200 md:pl-3">
+            <label class="flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              <input type="checkbox" id="toggleConvArrows" checked class="w-4 h-4 accent-orange-600" />
+              顯示對流箭頭
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              <input type="checkbox" id="toggleThermalBg" checked class="w-4 h-4 accent-orange-600" />
+              顯示熱像背景
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              <input type="checkbox" id="toggleTrackParcel" checked class="w-4 h-4 accent-orange-600" />
+              追蹤單一水團
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：微觀水團放大鏡 & 公式因果鏈 -->
+      <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-6 bg-blue-600 rounded-full inline-block"></span>
+              微觀水團放大鏡
+            </h2>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">固定 12 顆粒子 (M 不變)</span>
+          </div>
+
+          <!-- 模式切換按鈕 -->
+          <div class="grid grid-cols-3 gap-1.5 mb-3">
+            <button onclick="setMicroMode('auto')" id="micro-auto" class="py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm">同步追蹤水團</button>
+            <button onclick="setMicroMode('hot')" id="micro-hot" class="py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-orange-100">受熱中預覽</button>
+            <button onclick="setMicroMode('cold')" id="micro-cold" class="py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-blue-100">冷卻中預覽</button>
+          </div>
+
+          <!-- 放大鏡 Canvas -->
+          <div class="relative w-full h-[210px] rounded-xl border-2 border-slate-200 bg-slate-50 overflow-hidden">
+            <canvas id="microCanvas"></canvas>
+            <div id="microStateBadge" class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-700 border border-orange-300 shadow-sm">
+              受熱膨脹中
+            </div>
+          </div>
+        </div>
+
+        <!-- 物理公式因果鏈卡片（受提問模式控制） -->
+        <div class="relative rounded-xl border-2 border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 overflow-hidden">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">密度公式與浮沉因果鏈</div>
+
+          <div class="conclusion-content space-y-2.5">
+            <!-- 公式列 -->
+            <div class="flex items-center justify-around bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs text-center">
+              <div>
+                <div class="text-xs text-slate-500 font-bold">質量 M</div>
+                <div class="text-base font-black text-slate-800">不變</div>
+              </div>
+              <div class="text-xl font-black text-slate-400">÷</div>
+              <div>
+                <div class="text-xs text-slate-500 font-bold">體積 V</div>
+                <div id="formulaVol" class="text-base font-black text-red-600">變大 ↑</div>
+              </div>
+              <div class="text-xl font-black text-slate-400">＝</div>
+              <div>
+                <div class="text-xs text-slate-500 font-bold">密度 D</div>
+                <div id="formulaDen" class="text-base font-black text-orange-600">變小 ↓</div>
+              </div>
+            </div>
+
+            <!-- 因果箭頭 -->
+            <div id="causalBanner" class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-orange-900 text-sm font-bold leading-relaxed text-center">
+              受熱膨脹 → 體積變大、密度變小<br/>
+              <span class="text-base font-black text-red-600">浮力 &gt; 重力 → 向上浮升！</span>
+            </div>
+          </div>
+
+          <!-- 提問模式遮罩 -->
+          <div class="conclusion-overlay hidden absolute inset-0 bg-amber-50/90 backdrop-blur-xs flex-col items-center justify-center p-4 text-center">
+            <span class="text-2xl mb-1">🤔</span>
+            <p class="text-sm font-black text-amber-900">課堂提問模式已開啟</p>
+            <p class="text-xs text-amber-800 mt-1">請學生預測：體積、密度會如何變化？水團會往哪裡移動？</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         分頁二：試管加熱實驗（底部加熱 vs. 中央加熱）
+         ============================================================ -->
+    <section id="tab-panel-2" class="hidden space-y-4">
+      <!-- 控制列 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tubePlayBtn" onclick="toggleTubeHeating()" class="px-4 py-2 rounded-xl font-bold text-sm bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition flex items-center gap-1.5">
+            <span>🔥</span> <span id="tubePlayText">點火加熱</span>
+          </button>
+          <button onclick="resetTubeExperiment()" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+            ↺ 重置實驗
+          </button>
+          <label class="flex items-center gap-2 cursor-pointer bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3.5 py-2 rounded-xl text-sm font-bold text-sky-900 ml-1">
+            <input type="checkbox" id="tubeIceToggle" onchange="resetTubeExperiment()" class="w-4 h-4 accent-sky-600" />
+            🧊 在試管底部放入固定冰塊（加金屬網防止上浮）
+          </label>
+        </div>
+
+        <!-- 檢視切換 -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1 text-xs font-bold">
+          <button onclick="setTubeView('both')" id="view-both" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">並排對照</button>
+          <button onclick="setTubeView('bottom')" id="view-bottom" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">放大：底部加熱</button>
+          <button onclick="setTubeView('middle')" id="view-middle" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">放大：中央加熱</button>
+        </div>
+      </div>
+
+      <!-- 主實驗區 + 折線圖 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 試管模擬 Canvas -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base font-extrabold text-slate-900">試管對照實驗觀察區</h2>
+            <span id="tubeTimerDisplay" class="text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">經過時間：0.0 秒</span>
+          </div>
+          <div class="relative w-full h-[360px] md:h-[400px] rounded-xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100 overflow-hidden">
+            <canvas id="tubeCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 右側：溫度-時間折線圖 & 原理解析 -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- 折線圖 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-extrabold text-slate-900">溫度－時間即時折線圖</h3>
+              <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></i>底熱-頂</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></i>底熱-底</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></i>中熱-頂</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></i>中熱-底</span>
+              </div>
+            </div>
+            <div class="relative w-full h-[210px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <canvas id="tubeChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- 現象原理解析卡 -->
+          <div class="relative bg-white rounded-2xl shadow-sm border border-slate-200 p-4 overflow-hidden">
+            <h3 class="text-sm font-black text-slate-900 mb-2 flex items-center gap-1.5">
+              <span>💡</span> 現象原理解析
+            </h3>
+            <div class="conclusion-content text-xs md:text-sm text-slate-700 space-y-2 leading-relaxed">
+              <p><strong class="text-orange-700">1. 試管底部加熱：</strong>底部水受熱膨脹、密度變小而上升，上方冷水下沉回補，形成<strong class="text-slate-900">整支試管的劇烈對流</strong>，上下溫度同步快速升高，底部冰塊迅速融化。</p>
+              <p><strong class="text-blue-700">2. 試管中央加熱：</strong>僅火焰上方產生局部對流並迅速沸騰；但熱水密度小<strong class="text-slate-900">不會向下流動</strong>，且水的熱傳導性極差，因此底部維持低溫，被金屬網壓住的冰塊幾乎不融化！</p>
+            </div>
+            <!-- 提問模式遮罩 -->
+            <div class="conclusion-overlay hidden absolute inset-0 bg-amber-50/95 backdrop-blur-xs flex-col items-center justify-center p-4 text-center">
+              <p class="text-sm font-black text-amber-900">🤔 提問時間：哪一支試管的底部冰塊會先融化？</p>
+              <p class="text-xs text-amber-800 mt-1">請學生觀察實驗現象後，再關閉「隱藏結論」核對原理！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         分頁三：水的反常膨脹曲線與 4°C 水池梯度
+         ============================================================ -->
+    <section id="tab-panel-3" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- 左側：同步互動的 V-T 與 D-T 曲線圖 + 1g 水容器 -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-6 bg-blue-600 rounded-full inline-block"></span>
+              水的 V-T 與 D-T 反常膨脹曲線 (0°C～10°C)
+            </h2>
+          </div>
+          <label class="flex items-center gap-1.5 cursor-pointer bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 px-3 py-1.5 rounded-lg text-xs font-bold text-cyan-900">
+            <input type="checkbox" id="iceJumpToggle" class="w-4 h-4 accent-cyan-600" />
+            ❄️ 檢視 0°C 結冰突變
+          </label>
+        </div>
+
+        <!-- 曲線圖 + 1g 水體積容器 -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 flex-1">
+          <!-- 兩張同步曲線圖 -->
+          <div class="sm:col-span-8 flex flex-col gap-2.5">
+            <div class="relative w-full h-[175px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <canvas id="vtChartCanvas"></canvas>
+            </div>
+            <div class="relative w-full h-[175px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <canvas id="dtChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- 右側：1 克水體積動態容器 -->
+          <div class="sm:col-span-4 bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col items-center justify-between">
+            <div class="text-xs font-black text-slate-700 text-center">1 克水的體積變化<br/><span class="text-[11px] font-medium text-slate-500">(視覺適度放大)</span></div>
+            <div class="relative w-full h-[180px] my-1">
+              <canvas id="waterCupCanvas"></canvas>
+            </div>
+            <div class="w-full bg-white rounded-lg border border-slate-200 p-2 text-center space-y-1">
+              <div class="text-xs font-bold text-slate-500">目前溫度：<span id="curveTempVal" class="text-base font-black text-red-600">4.0°C</span></div>
+              <div class="text-xs font-bold text-slate-600">體積 V：<span id="curveVolVal" class="font-black text-slate-900">1.00000</span> cm³</div>
+              <div class="text-xs font-bold text-slate-600">密度 D：<span id="curveDenVal" class="font-black text-blue-700">1.00000</span> g/cm³</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 溫度滑桿 -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center gap-3">
+          <span class="text-sm font-bold text-slate-700 shrink-0">水溫控制：</span>
+          <input type="range" id="curveTempSlider" min="0" max="10" step="0.1" value="4.0" class="flex-1 slider-blue" />
+          <span class="text-xs font-bold text-slate-500">0°C ～ 10°C</span>
+        </div>
+      </div>
+
+      <!-- 右側：4°C 水池溫度梯度與寒流降溫模擬 -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-6 bg-cyan-600 rounded-full inline-block"></span>
+            4°C 水池溫度梯度與寒流模擬
+          </h2>
+          <button id="coldWaveBtn" onclick="toggleColdWave()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            ▶ 自動播放寒流降溫
+          </button>
+        </div>
+
+        <!-- 四個快速情境按鈕 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button onclick="setAirTemp(10)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">秋季均溫 (10°C)</button>
+          <button onclick="setAirTemp(6)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200">降溫對流期 (6°C)</button>
+          <button onclick="setAirTemp(4)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200">4°C 全池均溫</button>
+          <button onclick="setAirTemp(-5)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-300">寒冬結冰 (-5°C)</button>
+        </div>
+
+        <!-- 水池 Canvas（支援滑鼠/觸控探針） -->
+        <div class="relative w-full h-[290px] md:h-[310px] rounded-xl border-2 border-slate-300 overflow-hidden cursor-crosshair select-none">
+          <canvas id="pondCanvas"></canvas>
+          <!-- 動態物理狀態標籤（受提問模式控制） -->
+          <div class="absolute top-2.5 right-2.5 max-w-[260px]">
+            <div class="relative rounded-lg overflow-hidden shadow-md">
+              <div id="pondStatusBadge" class="conclusion-content px-3 py-1.5 text-xs font-black bg-white/95 text-blue-900 border border-blue-200">
+                表層水冷卻變重下沉，產生垂直對流
+              </div>
+              <div class="conclusion-overlay hidden absolute inset-0 bg-amber-100 text-amber-900 text-xs font-black items-center justify-center px-2">
+                🤔 觀察對流與水底溫度
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 氣溫滑桿 + 深度探針讀數 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex flex-col justify-center gap-1">
+            <div class="flex justify-between text-xs font-bold text-slate-700">
+              <span>大氣氣溫控制：</span>
+              <span id="airTempDisplay" class="text-sm font-black text-blue-700">-5.0°C</span>
+            </div>
+            <input type="range" id="airTempSlider" min="-8" max="12" step="0.5" value="-5" class="w-full slider-blue" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+              <span>-8°C (寒冬)</span>
+              <span>4°C</span>
+              <span>12°C (秋)</span>
+            </div>
+          </div>
+
+          <!-- 探針讀數面板 -->
+          <div class="bg-white rounded-lg border border-slate-200 p-2.5 flex flex-col justify-center">
+            <div class="text-[11px] font-bold text-slate-500 mb-1 flex items-center justify-between">
+              <span>📍 互動深度探針（移入水池拖曳）</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center">
+              <div class="bg-slate-50 rounded p-1">
+                <div class="text-[10px] text-slate-500 font-bold">水深</div>
+                <div id="probeDepthVal" class="text-xs font-black text-slate-800">2.5 m</div>
+              </div>
+              <div class="bg-blue-50 rounded p-1">
+                <div class="text-[10px] text-blue-600 font-bold">水溫</div>
+                <div id="probeTempVal" class="text-xs font-black text-blue-800">4.0°C</div>
+              </div>
+              <div class="bg-cyan-50 rounded p-1">
+                <div class="text-[10px] text-cyan-700 font-bold">密度</div>
+                <div id="probeDenVal" class="text-xs font-black text-cyan-900">1.0000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== JavaScript 物理引擎與互動邏輯 ==================== -->
+  <script>
+    // =========================================================================
+    // 全域狀態與工具函式
+    // =========================================================================
+    let activeTab = 1;
+
+    // 提問模式（隱藏結論）開關
+    document.getElementById('quizModeToggle').addEventListener('change', (e) => {
+      document.body.classList.toggle('quiz-hidden', e.target.checked);
+    });
+
+    // 分頁切換邏輯
+    function switchTab(tabIndex) {
+      activeTab = tabIndex;
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === tabIndex) {
+          panel.classList.remove('hidden');
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-orange-600 shadow-sm';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900';
+        }
+      }
+      // 切換分頁後重新調整 Canvas 尺寸
+      resizeAllCanvases();
+    }
+
+    // 溫度 (0 ~ 1) 對應的熱像顏色（藍 -> 青 -> 黃 -> 橘 -> 紅）
+    function tempToColor(t, alpha = 1) {
+      const clamped = Math.max(0, Math.min(1, t));
+      let r, g, b;
+      if (clamped < 0.35) {
+        const k = clamped / 0.35;
+        r = Math.round(37 + k * (56 - 37));
+        g = Math.round(99 + k * (189 - 99));
+        b = Math.round(235 + k * (248 - 235));
+      } else if (clamped < 0.65) {
+        const k = (clamped - 0.35) / 0.3;
+        r = Math.round(56 + k * (245 - 56));
+        g = Math.round(189 + k * (158 - 189));
+        b = Math.round(248 + k * (11 - 248));
+      } else {
+        const k = (clamped - 0.65) / 0.35;
+        r = Math.round(245 + k * (220 - 245));
+        g = Math.round(158 + k * (38 - 158));
+        b = Math.round(11 + k * (38 - 11));
+      }
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // 依據容器大小自適應調整 Canvas 解析度 (支援高 DPI)
+    function setupCanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    // =========================================================================
+    // 分頁一：對流的秘密（水槽模擬 + 微觀水團放大鏡）
+    // =========================================================================
+    const convState = {
+      heaterPos: 'center', // 'center' | 'left' | 'off'
+      power: 0.75,
+      showArrows: true,
+      showThermalBg: true,
+      trackParcel: true,
+      microMode: 'auto', // 'auto' | 'hot' | 'cold'
+      particles: [],
+      trackedIndex: 0,
+      trail: [],
+      microParticles: []
+    };
+
+    function initConvectionParticles() {
+      convState.particles = [];
+      for (let i = 0; i < 190; i++) {
+        convState.particles.push({
+          x: 0.08 + Math.random() * 0.84, // 正規化座標 0~1
+          y: 0.14 + Math.random() * 0.74,
+          vx: 0,
+          vy: 0,
+          temp: 0.15 + Math.random() * 0.15
+        });
+      }
+      // 追蹤水團初始置於加熱處附近
+      convState.particles[0].x = 0.5;
+      convState.particles[0].y = 0.82;
+      convState.particles[0].temp = 0.85;
+      convState.trail = [];
+
+      // 初始化微觀 12 顆粒子
+      convState.microParticles = [];
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
+        const r = 0.25 + (i % 2) * 0.25;
+        convState.microParticles.push({
+          x: Math.cos(angle) * r,
+          y: Math.sin(angle) * r,
+          vx: (Math.random() - 0.5) * 0.02,
+          vy: (Math.random() - 0.5) * 0.02
+        });
+      }
+    }
+
+    function setHeaterPos(pos) {
+      convState.heaterPos = pos;
+      ['center', 'left', 'off'].forEach(p => {
+        const btn = document.getElementById(`heater-${p}`);
+        if (p === pos) {
+          btn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-orange-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function setMicroMode(mode) {
+      convState.microMode = mode;
+      ['auto', 'hot', 'cold'].forEach(m => {
+        const btn = document.getElementById(`micro-${m}`);
+        if (m === mode) {
+          btn.className = 'py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm';
+        } else {
+          btn.className = 'py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+    }
+
+    document.getElementById('heaterPowerSlider').addEventListener('input', (e) => {
+      convState.power = e.target.value / 100;
+      document.getElementById('heaterPowerValue').textContent = `${e.target.value}%`;
+    });
+    document.getElementById('toggleConvArrows').addEventListener('change', (e) => convState.showArrows = e.target.checked);
+    document.getElementById('toggleThermalBg').addEventListener('change', (e) => convState.showThermalBg = e.target.checked);
+    document.getElementById('toggleTrackParcel').addEventListener('change', (e) => {
+      convState.trackParcel = e.target.checked;
+      convState.trail = [];
+    });
+
+    function updateAndDrawConvection(dt) {
+      const canvas = document.getElementById('convectionCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+
+      const tank = { x: w * 0.06, y: h * 0.08, w: w * 0.88, h: h * 0.78 };
+      const effectivePower = convState.heaterPos === 'off' ? 0 : convState.power;
+      const heatX = convState.heaterPos === 'left' ? 0.22 : 0.5;
+
+      // 更新粒子物理
+      for (let i = 0; i < convState.particles.length; i++) {
+        const p = convState.particles[i];
+
+        // 1. 底部加熱與頂部散熱
+        if (effectivePower > 0.02) {
+          const dxHeat = Math.abs(p.x - heatX);
+          if (p.y > 0.78 && dxHeat < 0.16) {
+            p.temp += (1 - p.temp) * 0.07 * effectivePower;
+          }
+        }
+        // 頂部冷卻
+        if (p.y < 0.22) {
+          p.temp -= (p.temp - 0.12) * 0.045;
+        }
+        // 環境微弱散熱
+        p.temp += (0.25 - p.temp) * 0.004;
+        p.temp = Math.max(0.05, Math.min(1, p.temp));
+
+        // 2. 浮力與對流流場
+        let targetVx = 0;
+        let targetVy = 0;
+        if (effectivePower > 0.02) {
+          const speedScale = 0.18 * effectivePower;
+          if (convState.heaterPos === 'center') {
+            // 雙環對流：中央上升、頂部向兩側擴散、兩側下沉、底部向中央回補
+            const dx = p.x - 0.5;
+            const dy = p.y - 0.5;
+            const signX = dx >= 0 ? 1 : -1;
+            const distCenter = Math.abs(dx);
+            if (distCenter < 0.16) {
+              targetVy = -speedScale * (0.6 + p.temp);
+              targetVx = signX * speedScale * (p.y < 0.3 ? 1.1 : 0.1);
+            } else if (distCenter > 0.34) {
+              targetVy = speedScale * (0.5 + (1 - p.temp));
+              targetVx = -signX * speedScale * (p.y > 0.7 ? 1.1 : 0.1);
+            } else {
+              targetVx = signX * speedScale * (p.y < 0.5 ? 1.0 : -1.0);
+              targetVy = (p.temp - 0.45) * -speedScale * 1.1;
+            }
+          } else if (convState.heaterPos === 'left') {
+            // 單大環順時針：左側上升、頂部向右、右側下沉、底部向左回補
+            const cx = 0.5;
+            const cy = 0.5;
+            const rx = p.x - cx;
+            const ry = p.y - cy;
+            targetVx = -ry * speedScale * 2.6;
+            targetVy = rx * speedScale * 2.6 + (0.45 - p.temp) * speedScale * 0.8;
+          }
+        } else {
+          // 關閉加熱時僅微弱布朗運動
+          targetVx = (Math.random() - 0.5) * 0.02;
+          targetVy = (Math.random() - 0.5) * 0.02;
+        }
+
+        p.vx += (targetVx - p.vx) * 0.08 + (Math.random() - 0.5) * 0.008;
+        p.vy += (targetVy - p.vy) * 0.08 + (Math.random() - 0.5) * 0.008;
+
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        // 邊界碰撞
+        if (p.x < 0.04) { p.x = 0.04; p.vx *= -0.5; }
+        if (p.x > 0.96) { p.x = 0.96; p.vx *= -0.5; }
+        if (p.y < 0.06) { p.y = 0.06; p.vy *= -0.5; }
+        if (p.y > 0.94) { p.y = 0.94; p.vy *= -0.5; }
+      }
+
+      // 記錄追蹤水團軌跡
+      const tracked = convState.particles[0];
+      if (convState.trackParcel) {
+        convState.trail.push({ x: tracked.x, y: tracked.y, temp: tracked.temp });
+        if (convState.trail.length > 65) convState.trail.shift();
+      }
+
+      // 清空畫布
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. 繪製水槽背景與熱像背景
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(tank.x, tank.y, tank.w, tank.h, 12);
+      ctx.clip();
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(tank.x, tank.y, tank.w, tank.h);
+
+      if (convState.showThermalBg && effectivePower > 0.02) {
+        // 底部熱羽流漸層
+        const hx = tank.x + heatX * tank.w;
+        const hy = tank.y + tank.h;
+        const grad = ctx.createRadialGradient(hx, hy, 10, hx, hy - tank.h * 0.45, tank.w * 0.45);
+        grad.addColorStop(0, `rgba(239, 68, 68, ${0.42 * effectivePower})`);
+        grad.addColorStop(0.45, `rgba(245, 158, 11, ${0.22 * effectivePower})`);
+        grad.addColorStop(1, 'rgba(37, 99, 235, 0.08)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(tank.x, tank.y, tank.w, tank.h);
+      }
+
+      // 2. 繪製對流箭頭
+      if (convState.showArrows && effectivePower > 0.05) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.lineWidth = 3;
+        if (convState.heaterPos === 'center') {
+          drawLoopArrow(ctx, tank.x + tank.w * 0.28, tank.y + tank.h * 0.5, tank.w * 0.16, tank.h * 0.32, false);
+          drawLoopArrow(ctx, tank.x + tank.w * 0.72, tank.y + tank.h * 0.5, tank.w * 0.16, tank.h * 0.32, true);
+        } else if (convState.heaterPos === 'left') {
+          drawLoopArrow(ctx, tank.x + tank.w * 0.5, tank.y + tank.h * 0.5, tank.w * 0.34, tank.h * 0.33, true);
+        }
+        ctx.restore();
+      }
+
+      // 3. 繪製追蹤軌跡
+      if (convState.trackParcel && convState.trail.length > 2) {
+        for (let i = 1; i < convState.trail.length; i++) {
+          const prev = convState.trail[i - 1];
+          const curr = convState.trail[i];
+          ctx.beginPath();
+          ctx.moveTo(tank.x + prev.x * tank.w, tank.y + prev.y * tank.h);
+          ctx.lineTo(tank.x + curr.x * tank.w, tank.y + curr.y * tank.h);
+          ctx.strokeStyle = tempToColor(curr.temp, (i / convState.trail.length) * 0.75);
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+      }
+
+      // 4. 繪製流體微粒
+      for (let i = 0; i < convState.particles.length; i++) {
+        const p = convState.particles[i];
+        const px = tank.x + p.x * tank.w;
+        const py = tank.y + p.y * tank.h;
+        ctx.beginPath();
+        ctx.arc(px, py, i === 0 && convState.trackParcel ? 6 : 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = tempToColor(p.temp, 0.92);
+        ctx.fill();
+      }
+
+      // 5. 繪製追蹤單一水團的外框
+      if (convState.trackParcel) {
+        const tx = tank.x + tracked.x * tank.w;
+        const ty = tank.y + tracked.y * tank.h;
+        const parcelR = 16 + tracked.temp * 7; // 受熱時視覺微膨脹
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(tx, ty, parcelR, 0, Math.PI * 2);
+        ctx.fillStyle = tempToColor(tracked.temp, 0.22);
+        ctx.fill();
+        ctx.setLineDash([5, 3]);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore(); // 結束水槽 clip
+
+      // 6. 繪製玻璃水槽外框與水面波紋
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(tank.x, tank.y, tank.w, tank.h, 12);
+      ctx.stroke();
+
+      // 7. 繪製底部加熱器與火焰
+      if (convState.heaterPos !== 'off') {
+        const hx = tank.x + heatX * tank.w;
+        const hy = tank.y + tank.h + 4;
+        // 加熱座
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(hx - 42, hy + 12, 84, 18, 6);
+        ctx.fill();
+
+        // 火焰
+        if (effectivePower > 0.02) {
+          const flicker = Math.sin(performance.now() * 0.02) * 3;
+          const fh = 12 + effectivePower * 16 + flicker;
+          const gradF = ctx.createRadialGradient(hx, hy + 10, 2, hx, hy + 6, fh);
+          gradF.addColorStop(0, '#fef08a');
+          gradF.addColorStop(0.5, '#f97316');
+          gradF.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = gradF;
+          ctx.beginPath();
+          ctx.ellipse(hx, hy + 6, 26 * effectivePower + 8, fh * 0.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 更新微觀水團放大鏡
+      updateAndDrawMicro(tracked.temp);
+    }
+
+    function drawLoopArrow(ctx, cx, cy, rx, ry, clockwise) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // 畫四個方向小箭頭
+      const angles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+      angles.forEach(a => {
+        const x = cx + Math.cos(a) * rx;
+        const y = cy + Math.sin(a) * ry;
+        const dir = clockwise ? a + Math.PI / 2 : a - Math.PI / 2;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(dir);
+        ctx.beginPath();
+        ctx.moveTo(7, 0);
+        ctx.lineTo(-5, -5);
+        ctx.lineTo(-5, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function updateAndDrawMicro(trackedTemp) {
+      const canvas = document.getElementById('microCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+
+      // 決定微觀顯示溫度
+      let t = trackedTemp;
+      if (convState.microMode === 'hot') t = 0.92;
+      if (convState.microMode === 'cold') t = 0.12;
+      const isHot = t >= 0.5;
+
+      // 更新 UI 狀態標籤與公式卡
+      const badge = document.getElementById('microStateBadge');
+      const volEl = document.getElementById('formulaVol');
+      const denEl = document.getElementById('formulaDen');
+      const banner = document.getElementById('causalBanner');
+
+      if (isHot) {
+        badge.textContent = '受熱中（熱運動劇烈）';
+        badge.className = 'absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-700 border border-orange-300 shadow-sm';
+        volEl.textContent = '變大 ↑';
+        volEl.className = 'text-base font-black text-red-600';
+        denEl.textContent = '變小 ↓';
+        denEl.className = 'text-base font-black text-orange-600';
+        banner.className = 'p-3 rounded-xl bg-orange-50 border border-orange-200 text-orange-900 text-sm font-bold leading-relaxed text-center';
+        banner.innerHTML = '受熱膨脹 → 體積變大、密度變小<br/><span class="text-base font-black text-red-600">浮力 &gt; 重力 → 向上浮升！</span>';
+      } else {
+        badge.textContent = '冷卻中（熱運動減緩）';
+        badge.className = 'absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-700 border border-blue-300 shadow-sm';
+        volEl.textContent = '變小 ↓';
+        volEl.className = 'text-base font-black text-blue-600';
+        denEl.textContent = '變大 ↑';
+        denEl.className = 'text-base font-black text-indigo-700';
+        banner.className = 'p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-sm font-bold leading-relaxed text-center';
+        banner.innerHTML = '遇冷收縮 → 體積變小、密度變大<br/><span class="text-base font-black text-blue-700">浮力 &lt; 重力 → 向下沉降！</span>';
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      const cy = h / 2 + 8;
+      // 體積半徑隨溫度變化
+      const radius = 44 + t * 34;
+
+      // 繪製水團虛線邊界
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = tempToColor(t, 0.16);
+      ctx.fill();
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = tempToColor(t, 0.9);
+      ctx.stroke();
+      ctx.restore();
+
+      // 更新並繪製 12 顆粒子
+      const speed = 0.015 + t * 0.055;
+      for (const mp of convState.microParticles) {
+        mp.x += mp.vx * (speed * 25);
+        mp.y += mp.vy * (speed * 25);
+        const dist = Math.hypot(mp.x, mp.y);
+        if (dist > 0.82) {
+          const nx = mp.x / dist;
+          const ny = mp.y / dist;
+          mp.x = nx * 0.82;
+          mp.y = ny * 0.82;
+          const dot = mp.vx * nx + mp.vy * ny;
+          mp.vx -= 2 * dot * nx;
+          mp.vy -= 2 * dot * ny;
+        }
+        const px = cx + mp.x * radius;
+        const py = cy + mp.y * radius;
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = tempToColor(t, 0.95);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // 分頁二：試管加熱實驗（底部加熱 vs. 中央加熱）
+    // =========================================================================
+    const tubeState = {
+      running: false,
+      view: 'both', // 'both' | 'bottom' | 'middle'
+      hasIce: false,
+      time: 0,
+      // 底部加熱試管
+      botTube: { topT: 22, botT: 22, iceScale: 1.0, particles: [], bubbles: [] },
+      // 中央加熱試管
+      midTube: { topT: 22, botT: 22, iceScale: 1.0, particles: [], bubbles: [] },
+      history: [] // { t, bTop, bBot, mTop, mBot }
+    };
+
+    function initTubeParticles(arr) {
+      arr.length = 0;
+      for (let i = 0; i < 40; i++) {
+        arr.push({
+          x: 0.15 + Math.random() * 0.7,
+          y: 0.12 + Math.random() * 0.76,
+          vy: 0
+        });
+      }
+    }
+
+    function resetTubeExperiment() {
+      tubeState.running = false;
+      tubeState.time = 0;
+      tubeState.hasIce = document.getElementById('tubeIceToggle').checked;
+      const initT = tubeState.hasIce ? 4 : 22;
+      tubeState.botTube = { topT: tubeState.hasIce ? 18 : 22, botT: initT, iceScale: 1.0, particles: [], bubbles: [] };
+      tubeState.midTube = { topT: tubeState.hasIce ? 18 : 22, botT: initT, iceScale: 1.0, particles: [], bubbles: [] };
+      initTubeParticles(tubeState.botTube.particles);
+      initTubeParticles(tubeState.midTube.particles);
+      tubeState.history = [{ t: 0, bTop: tubeState.botTube.topT, bBot: tubeState.botTube.botT, mTop: tubeState.midTube.topT, mBot: tubeState.midTube.botT }];
+      document.getElementById('tubePlayText').textContent = '點火加熱';
+      document.getElementById('tubeTimerDisplay').textContent = '經過時間：0.0 秒';
+      drawTubeChart();
+    }
+
+    function toggleTubeHeating() {
+      tubeState.running = !tubeState.running;
+      document.getElementById('tubePlayText').textContent = tubeState.running ? '暫停加熱' : '繼續加熱';
+    }
+
+    function setTubeView(view) {
+      tubeState.view = view;
+      ['both', 'bottom', 'middle'].forEach(v => {
+        const btn = document.getElementById(`view-${v}`);
+        if (v === view) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+        }
+      });
+    }
+
+    function updateAndDrawTubes(dt) {
+      if (tubeState.running && tubeState.time < 60) {
+        tubeState.time += dt;
+        document.getElementById('tubeTimerDisplay').textContent = `經過時間：${tubeState.time.toFixed(1)} 秒`;
+
+        // 1. 底部加熱試管物理：全管劇烈對流，上下同步升溫，冰塊快速融化
+        const bt = tubeState.botTube;
+        if (tubeState.hasIce && bt.iceScale > 0) {
+          bt.iceScale = Math.max(0, bt.iceScale - dt * 0.14);
+          bt.botT = Math.min(100, bt.botT + dt * 2.2);
+          bt.topT = Math.min(100, bt.topT + dt * 2.5);
+        } else {
+          bt.botT = Math.min(100, bt.botT + dt * 3.4);
+          bt.topT = Math.min(100, bt.topT + dt * 3.6);
+        }
+        // 粒子全管對流
+        for (const p of bt.particles) {
+          const isCenter = Math.abs(p.x - 0.5) < 0.24;
+          p.y += (isCenter ? -0.35 : 0.35) * dt;
+          if (p.y < 0.1) { p.y = 0.1; p.x = Math.random() < 0.5 ? 0.18 : 0.82; }
+          if (p.y > 0.88) { p.y = 0.88; p.x = 0.38 + Math.random() * 0.24; }
+        }
+        if (bt.topT > 94 && Math.random() < 0.45) {
+          bt.bubbles.push({ x: 0.2 + Math.random() * 0.6, y: 0.85, r: 2 + Math.random() * 3 });
+        }
+
+        // 2. 中央加熱試管物理：僅上半部局部對流迅速沸騰，下半部幾乎維持低溫，冰塊幾乎不融化
+        const mt = tubeState.midTube;
+        mt.topT = Math.min(100, mt.topT + dt * 5.2);
+        mt.botT = Math.min(tubeState.hasIce ? 5.5 : 26, mt.botT + dt * 0.07);
+        if (tubeState.hasIce && mt.iceScale > 0.9) {
+          mt.iceScale = Math.max(0.9, mt.iceScale - dt * 0.002);
+        }
+        // 粒子僅上半部 (y < 0.48) 局部對流
+        for (const p of mt.particles) {
+          if (p.y < 0.48) {
+            const isCenter = Math.abs(p.x - 0.5) < 0.24;
+            p.y += (isCenter ? -0.45 : 0.45) * dt;
+            if (p.y < 0.1) { p.y = 0.1; p.x = Math.random() < 0.5 ? 0.18 : 0.82; }
+            if (p.y > 0.47) { p.y = 0.47; p.x = 0.38 + Math.random() * 0.24; }
+          }
+        }
+        if (mt.topT > 94 && Math.random() < 0.6) {
+          mt.bubbles.push({ x: 0.2 + Math.random() * 0.6, y: 0.44, r: 2 + Math.random() * 3.5 });
+        }
+
+        // 更新氣泡
+        [bt, mt].forEach(tube => {
+          for (let i = tube.bubbles.length - 1; i >= 0; i--) {
+            tube.bubbles[i].y -= dt * 0.6;
+            if (tube.bubbles[i].y < 0.08) tube.bubbles.splice(i, 1);
+          }
+        });
+
+        // 記錄折線圖數據
+        const last = tubeState.history[tubeState.history.length - 1];
+        if (tubeState.time - last.t >= 0.4) {
+          tubeState.history.push({ t: tubeState.time, bTop: bt.topT, bBot: bt.botT, mTop: mt.topT, mBot: mt.botT });
+          drawTubeChart();
+        }
+      }
+
+      // 繪製試管畫布
+      const canvas = document.getElementById('tubeCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (tubeState.view === 'both') {
+        drawSingleTestTube(ctx, w * 0.27, h * 0.52, Math.min(w * 0.42, 220), h * 0.82, tubeState.botTube, 'bottom', '試管底部加熱');
+        drawSingleTestTube(ctx, w * 0.73, h * 0.52, Math.min(w * 0.42, 220), h * 0.82, tubeState.midTube, 'middle', '試管中央加熱');
+      } else if (tubeState.view === 'bottom') {
+        drawSingleTestTube(ctx, w * 0.5, h * 0.52, Math.min(w * 0.6, 260), h * 0.86, tubeState.botTube, 'bottom', '試管底部加熱（放大檢視）');
+      } else {
+        drawSingleTestTube(ctx, w * 0.5, h * 0.52, Math.min(w * 0.6, 260), h * 0.86, tubeState.midTube, 'middle', '試管中央加熱（放大檢視）');
+      }
+    }
+
+    function drawSingleTestTube(ctx, cx, cy, boxW, boxH, data, mode, title) {
+      const tubeW = 54;
+      const tubeH = boxH * 0.66;
+      const tx = cx - tubeW / 2;
+      const ty = cy - tubeH / 2 - 14;
+
+      // 標題
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px "Noto Sans TC"';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, cx, ty - 22);
+
+      // 鐵架台
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 72, ty - 6);
+      ctx.lineTo(cx - 72, ty + tubeH + 54);
+      ctx.moveTo(cx - 95, ty + tubeH + 54);
+      ctx.lineTo(cx - 42, ty + tubeH + 54);
+      // 試管夾
+      ctx.moveTo(cx - 72, ty + 24);
+      ctx.lineTo(tx - 2, ty + 24);
+      ctx.stroke();
+
+      // 試管內部液體漸層
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(tx, ty + 14, tubeW, tubeH - 14, [0, 0, 27, 27]);
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, ty + 14, 0, ty + tubeH);
+      const topNorm = Math.max(0, Math.min(1, (data.topT - 10) / 90));
+      const botNorm = Math.max(0, Math.min(1, (data.botT - 10) / 90));
+      if (mode === 'bottom') {
+        grad.addColorStop(0, tempToColor(topNorm, 0.72));
+        grad.addColorStop(1, tempToColor(botNorm, 0.78));
+      } else {
+        grad.addColorStop(0, tempToColor(topNorm, 0.78));
+        grad.addColorStop(0.45, tempToColor(topNorm * 0.9, 0.72));
+        grad.addColorStop(0.55, tempToColor(botNorm, 0.65));
+        grad.addColorStop(1, tempToColor(botNorm, 0.75));
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(tx, ty + 14, tubeW, tubeH - 14);
+
+      // 示蹤微粒
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (const p of data.particles) {
+        ctx.beginPath();
+        ctx.arc(tx + p.x * tubeW, ty + 14 + p.y * (tubeH - 20), 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 沸騰氣泡
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1.5;
+      for (const b of data.bubbles) {
+        ctx.beginPath();
+        ctx.arc(tx + b.x * tubeW, ty + 14 + b.y * (tubeH - 20), b.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 底部固定冰塊 + 金屬網
+      if (tubeState.hasIce && data.iceScale > 0.05) {
+        const iw = 28 * data.iceScale;
+        const ih = 22 * data.iceScale;
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.92)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - iw / 2, ty + tubeH - ih - 6, iw, ih, 4);
+        ctx.fill();
+        ctx.stroke();
+        // 金屬網線
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx + 4, ty + tubeH - 32);
+        ctx.lineTo(tx + tubeW - 4, ty + tubeH - 32);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 試管玻璃外框
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, tubeW, tubeH, [4, 4, 27, 27]);
+      ctx.stroke();
+
+      // 沸騰蒸氣
+      if (data.topT >= 98) {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+        const tNow = performance.now() * 0.003;
+        for (let i = 0; i < 3; i++) {
+          const sy = ty - 6 - ((tNow * 18 + i * 12) % 28);
+          ctx.beginPath();
+          ctx.arc(cx + Math.sin(tNow + i) * 8, sy, 6 + i * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 酒精燈火焰
+      if (tubeState.running) {
+        const flicker = Math.sin(performance.now() * 0.025) * 3;
+        const fx = mode === 'bottom' ? cx : tx + tubeW + 14;
+        const fy = mode === 'bottom' ? ty + tubeH + 16 : ty + tubeH * 0.48;
+        ctx.save();
+        if (mode === 'middle') {
+          ctx.translate(fx, fy);
+          ctx.rotate(-Math.PI / 2.4);
+          drawFlame(ctx, 0, 0, 12 + flicker * 0.4);
+        } else {
+          drawFlame(ctx, fx, fy, 14 + flicker * 0.4);
+        }
+        ctx.restore();
+      }
+
+      // 頂部與底部溫度計讀數標籤
+      drawThermoBadge(ctx, tx + tubeW + 12, ty + 24, '頂部', data.topT, '#dc2626');
+      drawThermoBadge(ctx, tx + tubeW + 12, ty + tubeH - 22, '底部', data.botT, '#2563eb');
+    }
+
+    function drawFlame(ctx, x, y, size) {
+      const grad = ctx.createRadialGradient(x, y, 2, x, y - size * 0.4, size * 1.4);
+      grad.addColorStop(0, '#fef08a');
+      grad.addColorStop(0.5, '#f97316');
+      grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(x, y - size * 0.4, size * 0.7, size * 1.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawThermoBadge(ctx, x, y, label, temp, color) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y - 14, 66, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 10px "Noto Sans TC"';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x + 5, y - 2);
+
+      ctx.fillStyle = color;
+      ctx.font = 'bold 12px "Inter"';
+      ctx.fillText(`${temp.toFixed(1)}°C`, x + 5, y + 10);
+    }
+
+    function drawTubeChart() {
+      const canvas = document.getElementById('tubeChartCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 38, r: 14, t: 14, b: 26 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+
+      // 格線與座標軸
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let t = 0; t <= 100; t += 25) {
+        const y = pad.t + ch - (t / 100) * ch;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(w - pad.r, y);
+        ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Inter';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${t}°C`, pad.l - 5, y + 3);
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px "Noto Sans TC"';
+      ctx.textAlign = 'center';
+      ctx.fillText('加熱時間 (秒)', pad.l + cw / 2, h - 6);
+
+      if (tubeState.history.length < 2) return;
+      const maxT = Math.max(20, tubeState.time);
+
+      const series = [
+        { key: 'bTop', color: '#dc2626' },
+        { key: 'bBot', color: '#fb923c' },
+        { key: 'mTop', color: '#9333ea' },
+        { key: 'mBot', color: '#2563eb' }
+      ];
+
+      series.forEach(s => {
+        ctx.beginPath();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.2;
+        tubeState.history.forEach((pt, idx) => {
+          const x = pad.l + (pt.t / maxT) * cw;
+          const y = pad.t + ch - (pt[s.key] / 100) * ch;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    // =========================================================================
+    // 分頁三：水的反常膨脹曲線與 4°C 水池梯度
+    // =========================================================================
+    const waterState = {
+      curveTemp: 4.0,
+      showIceJump: false,
+      airTemp: -5.0,
+      coldWavePlaying: false,
+      probeDepthRatio: 0.85, // 0(水面) ~ 1(水底)
+      snowflakes: [],
+      fishes: [
+        { x: 0.3, y: 0.85, vx: 0.04, size: 12 },
+        { x: 0.7, y: 0.89, vx: -0.035, size: 10 }
+      ]
+    };
+
+    // 真實物理近似：0°C ~ 10°C 水的密度 (g/cm³)，4°C 達最大 1.00000
+    function getWaterDensity(T) {
+      // 使用 Kell / Tanaka 簡化高精度拋物線擬合 (4°C 為極大值)
+      const d = 1.0 - 0.0000081 * Math.pow(T - 4.0, 2);
+      return Math.max(0.999, Math.min(1.0, d));
+    }
+
+    function getWaterVolume(T) {
+      return 1.0 / getWaterDensity(T);
+    }
+
+    for (let i = 0; i < 45; i++) {
+      waterState.snowflakes.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2, vy: 0.15 + Math.random() * 0.2 });
+    }
+
+    document.getElementById('curveTempSlider').addEventListener('input', (e) => {
+      waterState.curveTemp = parseFloat(e.target.value);
+      updateCurveReadouts();
+      drawWaterCurves();
+    });
+    document.getElementById('iceJumpToggle').addEventListener('change', (e) => {
+      waterState.showIceJump = e.target.checked;
+      updateCurveReadouts();
+      drawWaterCurves();
+    });
+    document.getElementById('airTempSlider').addEventListener('input', (e) => {
+      waterState.airTemp = parseFloat(e.target.value);
+      waterState.coldWavePlaying = false;
+      document.getElementById('coldWaveBtn').textContent = '▶ 自動播放寒流降溫';
+      updateAirTempUI();
+    });
+
+    function setAirTemp(val) {
+      waterState.airTemp = val;
+      waterState.coldWavePlaying = false;
+      document.getElementById('coldWaveBtn').textContent = '▶ 自動播放寒流降溫';
+      document.getElementById('airTempSlider').value = val;
+      updateAirTempUI();
+    }
+
+    function toggleColdWave() {
+      waterState.coldWavePlaying = !waterState.coldWavePlaying;
+      if (waterState.coldWavePlaying && waterState.airTemp <= -7.5) {
+        waterState.airTemp = 12.0;
+      }
+      document.getElementById('coldWaveBtn').textContent = waterState.coldWavePlaying ? '⏸ 暫停寒流降溫' : '▶ 自動播放寒流降溫';
+    }
+
+    function updateAirTempUI() {
+      document.getElementById('airTempDisplay').textContent = `${waterState.airTemp.toFixed(1)}°C`;
+      const badge = document.getElementById('pondStatusBadge');
+      if (waterState.airTemp > 4.2) {
+        badge.textContent = '表層水冷卻變重下沉，產生垂直對流';
+        badge.className = 'conclusion-content px-3 py-1.5 text-xs font-black bg-white/95 text-emerald-800 border border-emerald-300';
+      } else if (waterState.airTemp >= 3.5) {
+        badge.textContent = '全池均達 4°C（密度最大），對流即將停止';
+        badge.className = 'conclusion-content px-3 py-1.5 text-xs font-black bg-white/95 text-blue-800 border border-blue-300';
+      } else {
+        badge.textContent = '表層水反常膨脹浮於上方，對流停止！水底維持 4°C 保護魚群';
+        badge.className = 'conclusion-content px-3 py-1.5 text-xs font-black bg-white/95 text-cyan-900 border border-cyan-400';
+      }
+    }
+
+    function updateCurveReadouts() {
+      const T = waterState.curveTemp;
+      const isIce = waterState.showIceJump && T <= 0.05;
+      const D = isIce ? 0.917 : getWaterDensity(T);
+      const V = isIce ? 1.0905 : getWaterVolume(T);
+
+      document.getElementById('curveTempVal').textContent = isIce ? '0.0°C (結冰)' : `${T.toFixed(1)}°C`;
+      document.getElementById('curveVolVal').textContent = V.toFixed(5);
+      document.getElementById('curveDenVal').textContent = D.toFixed(5);
+    }
+
+    function drawWaterCurves() {
+      drawSingleWaterChart('vtChartCanvas', 'V', '體積 V (cm³/g) — 4°C 體積最小');
+      drawSingleWaterChart('dtChartCanvas', 'D', '密度 D (g/cm³) — 4°C 密度最大');
+      drawWaterCup();
+    }
+
+    function drawSingleWaterChart(canvasId, type, title) {
+      const canvas = document.getElementById(canvasId);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 54, r: 16, t: 24, b: 24 };
+      const cw = w - pad.l - pad.r;
+      const ch = h - pad.t - pad.b;
+
+      // 區間背景色塊：0~4°C 反常區 vs 4~10°C 正常區
+      const x4 = pad.l + (4 / 10) * cw;
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+      ctx.fillRect(pad.l, pad.t, x4 - pad.l, ch);
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.45)';
+      ctx.fillRect(x4, pad.t, w - pad.r - x4, ch);
+
+      // 區間標籤
+      ctx.font = 'bold 10px "Noto Sans TC"';
+      ctx.fillStyle = '#0369a1';
+      ctx.textAlign = 'center';
+      ctx.fillText('0~4°C 反常區 (熱縮冷脹)', pad.l + (x4 - pad.l) / 2, pad.t + 13);
+      ctx.fillStyle = '#b45309';
+      ctx.fillText('4°C 以上正常區 (熱脹冷縮)', x4 + (w - pad.r - x4) / 2, pad.t + 13);
+
+      // 標題
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px "Noto Sans TC"';
+      ctx.textAlign = 'left';
+      ctx.fillText(title, pad.l, 15);
+
+      // 4°C 垂直參考線
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x4, pad.t);
+      ctx.lineTo(x4, pad.t + ch);
+      ctx.stroke();
+      ctx.restore();
+
+      // X 軸刻度
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px Inter';
+      ctx.textAlign = 'center';
+      for (let t = 0; t <= 10; t += 2) {
+        const x = pad.l + (t / 10) * cw;
+        ctx.fillText(`${t}°C`, x, h - 7);
+      }
+
+      // 繪製曲線 (0°C ~ 10°C)
+      const minVal = type === 'V' ? 0.99998 : 0.99968;
+      const maxVal = type === 'V' ? 1.00032 : 1.00002;
+      const valToY = (v) => pad.t + ch - ((v - minVal) / (maxVal - minVal)) * ch;
+
+      ctx.beginPath();
+      ctx.strokeStyle = type === 'V' ? '#ea580c' : '#2563eb';
+      ctx.lineWidth = 3;
+      for (let t = 0; t <= 10; t += 0.2) {
+        const x = pad.l + (t / 10) * cw;
+        const v = type === 'V' ? getWaterVolume(t) : getWaterDensity(t);
+        const y = valToY(v);
+        if (t === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // 標記 4°C 極值點
+      const y4 = valToY(1.0);
+      ctx.beginPath();
+      ctx.arc(x4, y4, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fill();
+
+      // 標記目前滑桿/探針溫度紅點
+      const curT = waterState.curveTemp;
+      const curX = pad.l + (curT / 10) * cw;
+      const curV = type === 'V' ? getWaterVolume(curT) : getWaterDensity(curT);
+      const curY = valToY(curV);
+
+      ctx.beginPath();
+      ctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawWaterCup() {
+      const canvas = document.getElementById('waterCupCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const T = waterState.curveTemp;
+      const isIce = waterState.showIceJump && T <= 0.05;
+      const V = getWaterVolume(T);
+      // 視覺適度放大高度變化
+      let fillRatio = 0.58 + (V - 1.0) * 700;
+      if (isIce) fillRatio = 0.88; // 結冰驟增約 9% 視覺呈現
+      fillRatio = Math.max(0.48, Math.min(0.92, fillRatio));
+
+      const cupW = Math.min(w * 0.65, 86);
+      const cupH = h * 0.86;
+      const cx = (w - cupW) / 2;
+      const cy = h * 0.08;
+
+      // 液體或冰塊
+      const liquidH = cupH * fillRatio;
+      ctx.fillStyle = isIce ? 'rgba(186, 230, 253, 0.92)' : 'rgba(56, 189, 248, 0.78)';
+      ctx.beginPath();
+      ctx.roundRect(cx + 3, cy + cupH - liquidH, cupW - 6, liquidH - 3, [2, 2, 8, 8]);
+      ctx.fill();
+
+      // 4°C 基準線
+      const base4Y = cy + cupH - cupH * 0.58;
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8, base4Y);
+      ctx.lineTo(cx + cupW + 8, base4Y);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = 'bold 10px Inter';
+      ctx.textAlign = 'left';
+      ctx.fillText('4°C', cx + cupW + 10, base4Y + 3);
+
+      // 燒杯外框
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy + cupH - 8);
+      ctx.quadraticCurveTo(cx, cy + cupH, cx + 8, cy + cupH);
+      ctx.lineTo(cx + cupW - 8, cy + cupH);
+      ctx.quadraticCurveTo(cx + cupW, cy + cupH, cx + cupW, cy + cupH - 8);
+      ctx.lineTo(cx + cupW, cy);
+      ctx.stroke();
+
+      if (isIce) {
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 11px "Noto Sans TC"';
+        ctx.textAlign = 'center';
+        ctx.fillText('結冰 +9% 體積', w / 2, cy + cupH - liquidH / 2);
+      }
+    }
+
+    // 計算水池某深度 (0~1) 的水溫
+    function getPondTempAtDepth(depthRatio) {
+      const air = waterState.airTemp;
+      if (air >= 4.0) {
+        // 4°C 以上：對流混合，表層略低於底層，整體趨近氣溫
+        const surf = Math.max(4.0, air - 0.5);
+        const bot = Math.min(10.0, surf + (air > 4.5 ? 1.0 : 0.0));
+        return surf + (bot - surf) * depthRatio;
+      } else {
+        // 4°C 以下：穩定分層，水面 0°C -> 水底 4°C
+        const surf = Math.max(0.0, air);
+        return surf + (4.0 - surf) * Math.pow(depthRatio, 0.85);
+      }
+    }
+
+    // 水池互動探針事件
+    const pondCanvasEl = document.getElementById('pondCanvas');
+    function handlePondPointer(clientY) {
+      const rect = pondCanvasEl.getBoundingClientRect();
+      const skyH = rect.height * 0.24;
+      const waterH = rect.height - skyH;
+      const relY = clientY - rect.top - skyH;
+      waterState.probeDepthRatio = Math.max(0.02, Math.min(0.98, relY / waterH));
+
+      const pTemp = getPondTempAtDepth(waterState.probeDepthRatio);
+      const pDen = getWaterDensity(pTemp);
+      document.getElementById('probeDepthVal').textContent = `${(waterState.probeDepthRatio * 4.0).toFixed(1)} m`;
+      document.getElementById('probeTempVal').textContent = `${pTemp.toFixed(1)}°C`;
+      document.getElementById('probeDenVal').textContent = pDen.toFixed(4);
+
+      // 同步標記到左側 V-T 與 D-T 曲線圖
+      waterState.curveTemp = Math.max(0, Math.min(10, pTemp));
+      document.getElementById('curveTempSlider').value = waterState.curveTemp.toFixed(1);
+      updateCurveReadouts();
+      drawWaterCurves();
+    }
+
+    pondCanvasEl.addEventListener('mousemove', (e) => {
+      if (e.buttons === 1 || true) handlePondPointer(e.clientY);
+    });
+    pondCanvasEl.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      handlePondPointer(e.touches[0].clientY);
+    }, { passive: false });
+
+    function updateAndDrawPond(dt) {
+      // 自動播放寒流降溫
+      if (waterState.coldWavePlaying) {
+        waterState.airTemp -= dt * 1.4;
+        if (waterState.airTemp <= -8.0) {
+          waterState.airTemp = -8.0;
+          waterState.coldWavePlaying = false;
+          document.getElementById('coldWaveBtn').textContent = '▶ 重新播放寒流降溫';
+        }
+        document.getElementById('airTempSlider').value = waterState.airTemp.toFixed(1);
+        updateAirTempUI();
+      }
+
+      const canvas = pondCanvasEl;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const skyH = h * 0.24;
+      const waterH = h - skyH;
+
+      // 1. 天空背景
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, skyH);
+      skyGrad.addColorStop(0, waterState.airTemp <= 0 ? '#cbd5e1' : '#7dd3fc');
+      skyGrad.addColorStop(1, '#f1f5f9');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, skyH);
+
+      // 氣溫顯示
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px "Noto Sans TC"';
+      ctx.textAlign = 'left';
+      ctx.fillText(`大氣氣溫：${waterState.airTemp.toFixed(1)}°C`, 12, 24);
+
+      // 飄雪動畫 (氣溫 <= 0°C)
+      if (waterState.airTemp <= 0) {
+        ctx.fillStyle = '#ffffff';
+        for (const s of waterState.snowflakes) {
+          s.y += s.vy * dt;
+          if (s.y > 1) { s.y = 0; s.x = Math.random(); }
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * skyH, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. 水池漸層分層
+      const waterGrad = ctx.createLinearGradient(0, skyH, 0, h);
+      if (waterState.airTemp < 4) {
+        waterGrad.addColorStop(0, '#bae6fd'); // 0°C 淺冰藍
+        waterGrad.addColorStop(0.5, '#38bdf8'); // 2°C
+        waterGrad.addColorStop(1, '#1d4ed8'); // 4°C 深藍
+      } else {
+        waterGrad.addColorStop(0, '#38bdf8');
+        waterGrad.addColorStop(1, '#0284c7');
+      }
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, skyH, w, waterH);
+
+      // 3. 結冰層 (氣溫 <= 0°C)
+      let iceH = 0;
+      if (waterState.airTemp <= 0) {
+        iceH = Math.min(28, 6 + Math.abs(waterState.airTemp) * 2.8);
+        ctx.fillStyle = 'rgba(240, 249, 255, 0.92)';
+        ctx.fillRect(0, skyH, w, iceH);
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, skyH + iceH);
+        ctx.lineTo(w, skyH + iceH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 11px "Noto Sans TC"';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️ 冰層 (0°C，密度 0.917 浮於水面)', w * 0.5, skyH + iceH / 2 + 4);
+      }
+
+      // 4. 繪製左側溫度梯度標示
+      const steps = [0.12, 0.35, 0.6, 0.88];
+      ctx.font = 'bold 12px "Inter", "Noto Sans TC"';
+      ctx.textAlign = 'left';
+      steps.forEach(r => {
+        const y = skyH + iceH + r * (waterH - iceH - 12);
+        const t = getPondTempAtDepth(r);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(`${t.toFixed(1)}°C`, 12, y);
+      });
+
+      // 5. 對流箭頭 (氣溫 > 4°C 時顯示上下垂直對流)
+      if (waterState.airTemp > 4.2) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.lineWidth = 2.5;
+        drawLoopArrow(ctx, w * 0.35, skyH + waterH * 0.48, w * 0.14, waterH * 0.3, false);
+        drawLoopArrow(ctx, w * 0.68, skyH + waterH * 0.48, w * 0.14, waterH * 0.3, true);
+        ctx.restore();
+      }
+
+      // 6. 池底水草與小魚
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 6; i++) {
+        const gx = w * (0.12 + i * 0.16);
+        const sway = Math.sin(performance.now() * 0.002 + i) * 6;
+        ctx.beginPath();
+        ctx.moveTo(gx, h);
+        ctx.quadraticCurveTo(gx + sway, h - 22, gx + sway * 1.4, h - 38);
+        ctx.stroke();
+      }
+
+      // 小魚悠游在溫暖的 4°C 水底
+      for (const f of waterState.fishes) {
+        f.x += f.vx * dt;
+        if (f.x < 0.12 || f.x > 0.88) f.vx *= -1;
+        const fx = f.x * w;
+        const fy = skyH + f.y * waterH;
+        ctx.save();
+        ctx.translate(fx, fy);
+        if (f.vx < 0) ctx.scale(-1, 1);
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.size, f.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-f.size, 0);
+        ctx.lineTo(-f.size - 7, -6);
+        ctx.lineTo(-f.size - 7, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(f.size * 0.45, -2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 7. 互動深度探針線
+      const py = skyH + waterState.probeDepthRatio * waterH;
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 初始化、Resize 與主動畫迴圈
+    // =========================================================================
+    function resizeAllCanvases() {
+      ['convectionCanvas', 'microCanvas', 'tubeCanvas', 'tubeChartCanvas', 'vtChartCanvas', 'dtChartCanvas', 'waterCupCanvas', 'pondCanvas']
+        .forEach(id => setupCanvas(document.getElementById(id)));
+      if (activeTab === 2) drawTubeChart();
+      if (activeTab === 3) drawWaterCurves();
+    }
+
+    let lastTime = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (activeTab === 1) {
+        updateAndDrawConvection(dt);
+      } else if (activeTab === 2) {
+        updateAndDrawTubes(dt);
+      } else if (activeTab === 3) {
+        updateAndDrawPond(dt);
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+    window.onload = function () {
+      initConvectionParticles();
+      resetTubeExperiment();
+      updateAirTempUI();
+      updateCurveReadouts();
+      resizeAllCanvases();
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>
