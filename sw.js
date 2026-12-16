@@ -1,4 +1,4 @@
-const cacheName = 'hwaba-41efac1a8c2d';
+const cacheName = 'hwaba-4944a4c1ae87';
 const files = [
     "index.html",
     "portal.webmanifest",

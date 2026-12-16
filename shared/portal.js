@@ -42,6 +42,13 @@ const labs = {
             ['electromagnetism/magnetic-field-3d', '3D 磁場與切面'],
             ['electromagnetism/ampere-right-hand-3d', '安培右手定律']
         ]
+    },
+    idealGas: {
+        name: '理想氣體微觀與巨觀實驗室',
+        modes: [
+            ['thermodynamics/04-ideal-gas-kinetic', '微觀・分子運動'],
+            ['thermodynamics/07-ideal-gas-blackboard', '巨觀・模擬黑板']
+        ]
     }
 };
 const heatTopics = [
@@ -56,7 +63,7 @@ const topicOf = id => heatTopics.find(topic => topic.ids.includes(id));
 const labOf = id => Object.values(labs).find(lab => lab.modes.some(([key]) => key === id));
 function topicKeywords(id) {
     const lab = labOf(id);
-    if (lab) return lab.name + ' ' + lab.modes.find(([key]) => key === id)[1];
+    if (lab) return [topicOf(id)?.name, lab.name, lab.modes.find(([key]) => key === id)[1]].join(' ');
     if (id === 'optics/refraction reflection') return '折射定律 水中虛像 視深';
     return topicOf(id)?.name || '';
 }
@@ -84,22 +91,26 @@ function catalogCards(items, query) {
     }
     const visible = new Set(items.map(p => p.id));
     const rendered = new Set();
+    function renderLabOrCard(p) {
+        const lab = labOf(p.id);
+        if (!lab || !lab.modes.every(([id]) => visible.has(id))) return renderProjectCard(p);
+        if (rendered.has(lab)) return '';
+        rendered.add(lab);
+        return renderProjectCard(projects.get(lab.modes[0][0]), lab);
+    }
     function renderHeatTopic(group) {
         const ids = group.ids.filter(id => visible.has(id));
         if (!ids.length) return '';
         const play = group === transferTopic && heatPath.every(id => visible.has(id))
             ? '<button class="action" onclick="startHeatPath()">▶ 傳導 → 對流 → 輻射 → 建築節能</button>' : '';
         return `<div class="topic-heading"><h3>熱學 · ${group.name}</h3>${play}</div>` +
-            ids.map(id => renderProjectCard(projects.get(id))).join('');
+            ids.map(id => renderLabOrCard(projects.get(id))).join('');
     }
     return items.map(p => {
-        const group = topicOf(p.id) ? heatTopics : labOf(p.id);
-        if (!group) return renderProjectCard(p);
-        if (group.modes && !group.modes.every(([id]) => visible.has(id))) return renderProjectCard(p);
-        if (rendered.has(group)) return '';
-        rendered.add(group);
-        if (group === heatTopics) return heatTopics.map(renderHeatTopic).join('');
-        return renderProjectCard(projects.get(group.modes[0][0]), group);
+        if (!topicOf(p.id)) return renderLabOrCard(p);
+        if (rendered.has(heatTopics)) return '';
+        rendered.add(heatTopics);
+        return heatTopics.map(renderHeatTopic).join('');
     }).join('');
 }
 
