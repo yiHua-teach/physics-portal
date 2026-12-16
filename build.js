@@ -60,6 +60,8 @@ dirItems.forEach(item => {
     if (files.length === 0) return;
 
     files.forEach(file => {
+        // Keep the old water-image URL available without listing the redirect as a lab.
+        if (item === 'optics' && file === 'image in water.html') return;
         const filePath = path.join(itemPath, file);
         const content = fs.readFileSync(filePath, 'utf-8');
 

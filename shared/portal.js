@@ -1,12 +1,112 @@
 const byId = id => document.getElementById(id);
 const projectOf = el => PROJECTS_DATA[el.closest('article').dataset.index];
 const projects = new Map(PROJECTS_DATA.map(p => [p.id, p]));
+// Older shared lessons and the daily quiz link directly to the apparent-depth tab.
+const waterImage = {
+    ...projects.get('optics/refraction reflection'),
+    id: 'optics/image in water', code: '734afbae', title: '水中虛像原理（視深）',
+    demoUrl: 'optics/refraction%20reflection.html#waterimage'
+};
+const lessonProjects = new Map(projects).set(waterImage.id, waterImage);
+function catalogId(id) {
+    return id === waterImage.id ? 'optics/refraction reflection' : id;
+}
+
+const labs = {
+    imaging: {
+        name: '幾何光學成像實驗室',
+        modes: [
+            ['optics/lens ray diagram', '光路分析'],
+            ['optics/3D lens', '3D 透鏡'],
+            ['optics/mirror_physics_interactive_lab', '面鏡成像']
+        ]
+    },
+    echo: {
+        name: '回聲與聲納實驗室',
+        modes: [
+            ['waves/echo', '基礎・單波源'],
+            ['waves/multi-source-echo', '進階・多波源']
+        ]
+    }
+};
+const heatTopics = [
+    ['溫度與熱量', ['01-thermometer-equilibrium', '02-heating-curve-latent-heat', '10-equilibrium-weighted-average']],
+    ['熱的傳播', ['03-conduction-bimetal', '08-convection-water', '09-thermal-radiation']],
+    ['生活應用', ['06-heat-transfer-house']],
+    ['氣體與熱力學', ['04-ideal-gas-kinetic', '07-ideal-gas-blackboard', '05-first-law-pv-cycle']]
+].map(([name, files]) => ({name, ids: files.map(file => 'thermodynamics/' + file)}));
+const transferTopic = heatTopics[1];
+const heatPath = [...transferTopic.ids, ...heatTopics[2].ids];
+const topicOf = id => heatTopics.find(topic => topic.ids.includes(id));
+const labOf = id => Object.values(labs).find(lab => lab.modes.some(([key]) => key === id));
+function topicKeywords(id) {
+    const lab = labOf(id);
+    if (lab) return lab.name + ' ' + lab.modes.find(([key]) => key === id)[1];
+    if (id === 'optics/refraction reflection') return '折射定律 水中虛像 視深';
+    return topicOf(id)?.name || '';
+}
+
+function modeButtons(lab, current, handler) {
+    return lab.modes.map(([id,label], i) =>
+        `<button class="action" aria-pressed="${id === current}" onclick="${handler}(${i},this)">${label}</button>`
+    ).join('');
+}
+function selectMode(i, button) {
+    const lab = labOf(projectOf(button).id);
+    const next = projects.get(lab.modes[i][0]);
+    const card = button.closest('article');
+    const host = document.createElement('div');
+    host.innerHTML = renderProjectCard(next, lab);
+    const replacement = host.firstElementChild;
+    card.replaceWith(replacement);
+    replacement.querySelector('.lab-modes [aria-pressed=true]').focus({preventScroll:true});
+}
+
+function catalogCards(items, query) {
+    // A personal collection or a search must retain each individual matching lesson.
+    if (collection === 'recent' || collection === 'stars' || query) {
+        return items.map(p => renderProjectCard(p)).join('');
+    }
+    const visible = new Set(items.map(p => p.id));
+    const rendered = new Set();
+    function renderHeatTopic(group) {
+        const ids = group.ids.filter(id => visible.has(id));
+        if (!ids.length) return '';
+        const play = group === transferTopic && heatPath.every(id => visible.has(id))
+            ? '<button class="action" onclick="startHeatPath()">▶ 傳導 → 對流 → 輻射 → 建築節能</button>' : '';
+        return `<div class="topic-heading"><h3>熱學 · ${group.name}</h3>${play}</div>` +
+            ids.map(id => renderProjectCard(projects.get(id))).join('');
+    }
+    return items.map(p => {
+        const group = topicOf(p.id) ? heatTopics : labOf(p.id);
+        if (!group) return renderProjectCard(p);
+        if (group.modes && !group.modes.every(([id]) => visible.has(id))) return renderProjectCard(p);
+        if (rendered.has(group)) return '';
+        rendered.add(group);
+        if (group === heatTopics) return heatTopics.map(renderHeatTopic).join('');
+        return renderProjectCard(projects.get(group.modes[0][0]), group);
+    }).join('');
+}
+
+function startHeatPath() {
+    sequence = heatPath;
+    teach(0);
+}
+function startLab(button) {
+    const {id} = projectOf(button);
+    const lab = labOf(id);
+    sequence = lab.modes.map(([key]) => key);
+    byId('stage-modes').innerHTML = modeButtons(lab, id, 'teach');
+    teach(sequence.indexOf(id));
+}
 const saved = {};
 let library = false, collection = 'all';
 
 function readList(name) {
     try {
-        return JSON.parse(localStorage.getItem('portal-' + name) || '[]').filter(id => projects.has(id));
+        const ids = JSON.parse(localStorage.getItem('portal-' + name) || '[]');
+        if (name === 'lesson') return ids.filter(id => lessonProjects.has(id));
+        return [...new Set(ids.map(catalogId).filter(id => projects.has(id)))];
     } catch { return []; }
 }
 function saveList(name, ids) {
@@ -67,9 +167,10 @@ function trackPhysicsStats_(eventType, label = '') {
 trackPhysicsStats_('visit');
 
 function remember(p) {
+    const id = catalogId(p.id);
     const seen = readList('seen');
-    if (!seen.includes(p.id)) saveList('seen', [...seen, p.id]);
-    saveList('recent', [p.id, ...readList('recent').filter(id => id !== p.id)].slice(0, 20));
+    if (!seen.includes(id)) saveList('seen', [...seen, id]);
+    saveList('recent', [id, ...readList('recent').filter(key => key !== id)].slice(0, 20));
     if (p) trackPhysicsStats_('action', p.title || p.name || p.id || '');
 }
 function starItem(btn) {
@@ -139,7 +240,7 @@ function drawSequence() {
     sequence.forEach((id,i) => {
         const row = document.createElement('li');
         const title = document.createElement('button');
-        title.textContent = (i+1) + '. ' + projects.get(id).title;
+        title.textContent = (i+1) + '. ' + lessonProjects.get(id).title;
         title.onclick = () => teach(i);
         row.append(title);
         if (!sharedLesson) {
@@ -174,15 +275,18 @@ function moveLesson(from,to) {
 }
 function shareLesson() {
     const url = new URL(location.pathname, location.origin === 'null' ? location.href : location.origin);
-    url.hash = 'lesson=' + sequence.map(id => projects.get(id).code).join('.');
+    url.hash = 'lesson=' + sequence.map(id => lessonProjects.get(id).code).join('.');
     byId('lesson').close();
     showQR('課程分享 · ' + sequence.length + ' 項教材', url.href);
 }
 function teach(i) {
-    const p = projects.get(sequence[i]);
+    const p = lessonProjects.get(sequence[i]);
     if (!p) return;
     remember(p);
     slide = i;
+    const modes = byId('stage-modes').children;
+    Array.from(modes).forEach((btn,index) => btn.setAttribute('aria-pressed', index === i));
+    byId('prev').hidden = byId('next').hidden = modes.length > 0;
     byId('slide-title').textContent = (i+1) + ' / ' + sequence.length + '　' + p.title;
     byId('prev').disabled = !i;
     byId('next').disabled = i === sequence.length-1;
@@ -194,6 +298,7 @@ function teach(i) {
     }
 }
 byId('stage').onclose = () => {
+    byId('stage-modes').replaceChildren();
     byId('demo').src = 'about:blank';
     if (document.fullscreenElement) document.exitFullscreen();
 };
@@ -229,18 +334,18 @@ const questions = [
         ['平行','相反','垂直'],2,'橫波的粒子在平衡位置附近沿垂直於傳播方向的方向振動。'],
     ['ca4c11a0','固定體積與粒子數的理想氣體，絕對溫度加倍，壓力會如何變化？',
         ['加倍','減半','不變'],0,'由 PV = nRT 可知，體積與莫耳數固定時，壓力和絕對溫度成正比。'],
-    ['6dea98c2','聲速為 340 m/s，拍手後 0.5 秒聽見牆面回聲，牆距離多遠？',
+    ['345211c0','聲速為 340 m/s，拍手後 0.5 秒聽見牆面回聲，牆距離多遠？',
         ['170 m','85 m','340 m'],1,'聲波往返共走了 170 m，單程距離是 85 m。'],
     ['92e6aa14','光線與鏡面夾角為 30°，反射角是多少？',
         ['30°','90°','60°'],2,'從法線量起，入射角是 60°，反射角也等於 60°。'],
-    ['6dea98c2','聲波無法在哪一種環境傳播？',
+    ['345211c0','聲波無法在哪一種環境傳播？',
         ['水中','真空中','鋼鐵中'],1,'聲音是機械波，需要介質粒子傳遞振動。']
 ];
 function openDaily() {
     const now = new Date();
     const day = Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()) / 86400000;
     const [code,prompt,options,answer,why] = questions[day % questions.length];
-    const demo = PROJECTS_DATA.find(p => p.code === code);
+    const demo = [...lessonProjects.values()].find(p => p.code === code);
     const wins = new Set(JSON.parse(localStorage.getItem('portal-wins') || '[]'));
     function progress() {
         const seen = readList('seen');

@@ -2723,6 +2723,7 @@
                 const matchQuery = !query ||
                     (item.title + ' ' + CATEGORY_META[item.category]?.shortName).toLowerCase().includes(query) ||
                     item.description.toLowerCase().includes(query) ||
+                    topicKeywords(item.id).toLowerCase().includes(query) ||
                     (item.tags && item.tags.some(t => t.toLowerCase().includes(query)));
                 return matchCat && matchQuery;
             });
@@ -2768,7 +2769,10 @@
                 return;
             }
 
-            const cardsHtml = filtered.map(proj => {
+            container.innerHTML = gamesShortcutBanner + catalogCards(filtered, query);
+        }
+
+        function renderProjectCard(proj, lab = null) {
                 const meta = CATEGORY_META[proj.category] || CATEGORY_META.mechanics;
                 const isGame = proj.category === 'games';
                 const ctaText = isGame ? '開始挑戰 🎮' : '開啟動畫 ↗';
@@ -2791,8 +2795,11 @@
 
                 return `
                     <article data-index="${PROJECTS_DATA.indexOf(proj)}" class="p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-900/95 border border-white/10 hover:border-sky-400/50 transition-all duration-200 shadow-lg group">
+                        ${lab ? `<h3 class="lab-title">${lab.name}</h3>
+                            <div class="lab-modes" role="group" aria-label="${lab.name}">${modeButtons(lab, proj.id, 'selectMode')}</div>` : ''}
                         ${previewHtml}
                         <div class="rail card-tools">
+                            ${proj.id === 'optics/refraction reflection' ? `<a class="action" href="${waterImage.demoUrl}" onclick="remember(waterImage)" target="_blank" rel="noopener">水中虛像 ↗</a>` : ''}
                             <button class="action star" aria-pressed="${saved.stars.includes(proj.id)}" onclick="starItem(this)">★ 收藏</button>
                             <button class="action" aria-pressed="${saved.lesson.includes(proj.id)}" onclick="toggleLesson(this)">${saved.lesson.includes(proj.id) ? '已加入課程' : '＋ 課程'}</button>
                         </div>
@@ -2818,9 +2825,10 @@
                         </div>
 
                         <div class="flex items-center gap-2 pt-2.5 border-t border-white/10">
+                            ${lab ? '<button class="action primary lab-play" onclick="startLab(this)">▶ 進入實驗室</button>' : ''}
                             <a onclick="remember(projectOf(this))" href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r ${ctaGrad} text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-md transition">
                                 <i class="fa-solid fa-play text-[10px]"></i>
-                                <span>${ctaText}</span>
+                                <span>${lab ? '另開 ↗' : ctaText}</span>
                             </a>
                             <a href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition" title="檢視 GitHub 原始碼">
                                 <i class="fa-brands fa-github"></i>
@@ -2832,9 +2840,6 @@
                         </div>
                     </article>
                 `;
-            }).join('');
-
-            container.innerHTML = gamesShortcutBanner + cardsHtml;
         }
 
         /**************************************************************************
@@ -2938,7 +2943,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (location.hash.startsWith('#lesson=')) {
                 const codes = new Set(location.hash.slice(8).split('.'));
-                const lookup = new Map(PROJECTS_DATA.map(p => [p.code, p.id]));
+                const lookup = new Map([...lessonProjects.values()].map(p => [p.code, p.id]));
                 showLesson([...codes].map(code => lookup.get(code)).filter(Boolean), codes.size);
             }
         });
@@ -2965,6 +2970,7 @@
 <dialog id="stage" aria-label="授課模式">
     <div class="rail">
         <button class="action" onclick="byId('stage').close()">結束</button>
+        <div id="stage-modes" class="lab-modes" role="group" aria-label="切換實驗"></div>
         <button class="action" id="prev" onclick="teach(slide-1)">上一個</button>
         <button class="action" id="next" onclick="teach(slide+1)">下一個</button>
         <a id="popout" class="action" target="_blank" rel="noopener">另開 ↗</a>

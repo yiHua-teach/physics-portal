@@ -26,10 +26,27 @@
     color:#cbd9ee; border:1px solid #ffffff21; border-radius:10px; background:#ffffff08;
 }
 .action:hover, .action[aria-pressed=true] { color:#9be7ff; background:#0b4162; border-color:#38bdf888 }
-.card-tools { margin-bottom:10px }
+.card-tools { margin-bottom:10px; flex-wrap:wrap }
 .star[aria-pressed=true] { color:#ffdb76; background:#463623; border-color:#e7b64c80 }
 #search-input { user-select:text }
 #projects-list { min-height:0 }
+.topic-heading {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:12px 0 4px; border-top:1px solid #fbbf2438;
+}
+.topic-heading h3 { font-size:17px; font-weight:800; color:#ffd584; margin-right:auto }
+.topic-heading .action { color:#ffe0a1; background:#f59e0b15; border-color:#fbbf2455; white-space:normal }
+.topic-heading .action:hover { background:#f59e0b30 }
+.lab-title { color:#bae6fd; font-size:17px; font-weight:800; margin-bottom:9px }
+.lab-modes { display:flex; flex-wrap:wrap; gap:5px }
+.lab-modes:empty { display:none }
+article .lab-modes { margin-bottom:12px }
+.lab-modes .action { flex:1; font-size:12px; padding:8px 6px }
+.lab-modes .action[aria-pressed=true] { background:#125477; border-color:#69deff; color:white }
+article:has(.lab-play) > div:last-child { flex-wrap:wrap }
+.lab-play { flex:1 0 100% }
+#stage .rail { flex-shrink:0 }
+#demo { min-height:0 }
 
 
 [hidden] { display:none!important }
