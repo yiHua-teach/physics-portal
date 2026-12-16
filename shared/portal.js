@@ -27,6 +27,21 @@ const labs = {
             ['waves/echo', '基礎・單波源'],
             ['waves/multi-source-echo', '進階・多波源']
         ]
+    },
+    atom: {
+        name: '原子結構探索實驗室',
+        modes: [
+            ['modern-physics/atomic-model-evolution', '原子模型'],
+            ['modern-physics/thomson-cathode-ray-3d', '陰極射線'],
+            ['modern-physics/rutherford-scattering', 'α 粒子散射']
+        ]
+    },
+    magnetism: {
+        name: '電流磁效應實驗室',
+        modes: [
+            ['electromagnetism/magnetic-field-3d', '3D 磁場與切面'],
+            ['electromagnetism/ampere-right-hand-3d', '安培右手定律']
+        ]
     }
 };
 const heatTopics = [
@@ -298,6 +313,8 @@ function teach(i) {
     }
 }
 byId('stage').onclose = () => {
+    // A new lab may already be open when the previous dialog's close event arrives.
+    if (byId('stage').open) return;
     byId('stage-modes').replaceChildren();
     byId('demo').src = 'about:blank';
     if (document.fullscreenElement) document.exitFullscreen();

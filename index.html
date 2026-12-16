@@ -1513,7 +1513,7 @@
             electromagnetism: {
                 shortName: "電磁學",
                 title: "電磁學互動模擬",
-                subtitle: "電力線與 3D 電位地形、3D 磁場與 2D 橫切面、安培右手定律 3D 體感與 2D／紙本練習系統（支援手機連線）",
+                subtitle: "探索電場與電位，或在電流磁效應實驗室切換磁場橫切面與安培右手定律體感練習。",
                 icon: "fa-bolt",
                 emoji: "⚡",
                 badgeClass: "bg-rose-500/20 text-rose-300 border-rose-400/40",
@@ -1535,7 +1535,7 @@
             'modern-physics': {
                 shortName: "近代物理",
                 title: "近代物理與量子現象",
-                subtitle: "湯姆森陰極射線管與荷質比、拉塞福 α 粒子散射、核式原子模型、量子能階與原子結構模擬",
+                subtitle: "從原子模型演進出發，透過湯姆森陰極射線與拉塞福散射實驗，觀察改變原子模型的證據。",
                 icon: "fa-atom",
                 emoji: "⚛️",
                 badgeClass: "bg-indigo-500/20 text-indigo-300 border-indigo-400/40",
@@ -3655,6 +3655,8 @@
 
         function renderProjectCard(proj, lab = null) {
                 const meta = CATEGORY_META[proj.category] || CATEGORY_META.mechanics;
+                const phoneClass = lab && proj.id === 'electromagnetism/ampere-right-hand-3d';
+                const openLabel = phoneClass ? '另開教室 ↗' : '另開 ↗';
                 const isGame = proj.category === 'games';
                 const ctaText = isGame ? '開始挑戰 🎮' : '開啟動畫 ↗';
                 const ctaGrad = isGame
@@ -3705,11 +3707,12 @@
                             ${tagsHtml}
                         </div>
 
+                        ${phoneClass ? '<p class="text-xs text-sky-300 mb-3">手機連線前請先「另開教室」，切換實驗時就能保留連線。</p>' : ''}
                         <div class="flex items-center gap-2 pt-2.5 border-t border-white/10">
                             ${lab ? '<button class="action primary lab-play" onclick="startLab(this)">▶ 進入實驗室</button>' : ''}
                             <a onclick="remember(projectOf(this))" href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r ${ctaGrad} text-white text-xs font-bold text-center flex items-center justify-center gap-1.5 shadow-md transition">
                                 <i class="fa-solid fa-play text-[10px]"></i>
-                                <span>${lab ? '另開 ↗' : ctaText}</span>
+                                <span>${lab ? openLabel : ctaText}</span>
                             </a>
                             <a href="${escapeHtml(proj.repoUrl)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition" title="檢視 GitHub 原始碼">
                                 <i class="fa-brands fa-github"></i>
