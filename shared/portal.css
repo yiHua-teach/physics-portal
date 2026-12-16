@@ -30,6 +30,11 @@
 .star[aria-pressed=true] { color:#ffdb76; background:#463623; border-color:#e7b64c80 }
 #search-input { user-select:text }
 #projects-list { min-height:0 }
+#level-filter .action { font-size:12px; padding:5px 12px }
+.level-tag { font-size:12px; font-weight:700; padding:2px 8px; border-radius:6px }
+.level-tag[data-grade="國中"] { background:#103d39; color:#86efce }
+.level-tag[data-grade="高中"] { background:#18375c; color:#a3d4ff }
+.level-tag[data-grade="進階"] { background:#402a59; color:#e6c0ff }
 .topic-heading {
     display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     padding:12px 0 4px; border-top:1px solid #fbbf2438;

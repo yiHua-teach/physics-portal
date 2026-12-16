@@ -127,6 +127,18 @@ function startLab(button) {
 }
 const saved = {};
 let library = false, collection = 'all';
+let levelFilter = '';
+byId('level-filter').onclick = event => {
+    const level = event.target.dataset.level;
+    if (level === undefined) return;
+    levelFilter = level;
+    for (const button of event.currentTarget.children) {
+        button.setAttribute('aria-pressed', button.dataset.level === level);
+    }
+    renderDrawerCategoryPills();
+    renderProjectsList();
+    byId('projects-list').scrollTop = 0;
+};
 
 function readList(name) {
     try {

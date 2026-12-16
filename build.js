@@ -71,6 +71,8 @@ dirItems.forEach(item => {
         const portalType = extractMetaContent(content, 'portal-type').toLowerCase();
         const customBadge = extractMetaContent(content, 'portal-badge');
         const customTagsRaw = extractMetaContent(content, 'portal-tags');
+        const levelNames = extractMetaContent(content, 'portal-levels').split(',').map(s => s.trim());
+        const levels = ['國中', '高中', '進階'].filter(level => levelNames.includes(level));
         const featured = extractMetaContent(content, 'portal-featured').toLowerCase() === 'true';
 
         // 編輯器或教師輔助工具不列入學生探索卡片（集中放在教師工具彈窗）
@@ -119,6 +121,7 @@ dirItems.forEach(item => {
             id: `${item}/${baseName}`,
             code: require('crypto').createHash('sha256').update(relPath).digest('hex').slice(0, 8),
             title,
+            levels,
             category,
             sourceFolder: item,
             badge,

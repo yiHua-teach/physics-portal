@@ -381,6 +381,12 @@
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
+            <div id="level-filter" class="rail" role="group" aria-label="教材程度">
+                <button class="action" data-level="" aria-pressed="true">全部程度</button>
+                <button class="action" data-level="國中" aria-pressed="false">國中</button>
+                <button class="action" data-level="高中" aria-pressed="false">高中</button>
+                <button class="action" data-level="進階" aria-pressed="false">進階</button>
+            </div>
         </div>
 
         <!-- 數位工具卡片清單 -->
@@ -664,7 +670,7 @@
             },
             'physics-tracker': {
                 shortName: "滑車分析",
-                title: "滑車實驗・Physics Tracker 運動分析",
+                title: "滑車實驗與運動分析",
                 subtitle: "手機慢動作影片追蹤 × 速度加速度曲線擬合 × 5 大手機感測器實驗室",
                 icon: "fa-gauge-high",
                 emoji: "🛒",
@@ -1536,7 +1542,7 @@
 
             group.add(trackerCartGroup);
 
-            registerInteractiveGroup(group, 'physics-tracker', '🛒 滑車分析', '運動分析・Physics Tracker', new THREE.Vector3(1.95, 1.55, 2.0));
+            registerInteractiveGroup(group, 'physics-tracker', '🛒 滑車分析', '滑車實驗與運動分析', new THREE.Vector3(1.95, 1.55, 2.0));
             scene.add(group);
         }
 
@@ -2672,7 +2678,9 @@
             const container = document.getElementById('drawer-cat-pills');
             container.innerHTML = CATEGORY_ORDER.map(cat => {
                 const meta = CATEGORY_META[cat];
-                const count = cat === 'all' ? PROJECTS_DATA.length : (CATEGORY_COUNTS[cat] || 0);
+                const count = levelFilter
+                    ? PROJECTS_DATA.filter(p => (cat === 'all' || p.category === cat) && p.levels.includes(levelFilter)).length
+                    : cat === 'all' ? PROJECTS_DATA.length : (CATEGORY_COUNTS[cat] || 0);
                 const isActive = currentCategoryFilter === cat;
                 const cls = isActive
                     ? 'cat-pill px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-sky-500 text-white shadow'
@@ -2719,7 +2727,9 @@
             clearBtn.classList.toggle('hidden', query.length === 0);
 
             const filtered = collectionItems().filter(item => {
+                if (levelFilter && !item.levels.includes(levelFilter)) return false;
                 const matchCat = currentCategoryFilter === 'all' || item.category === currentCategoryFilter;
+                if (['國中', '高中', '進階'].includes(query)) return matchCat && item.levels.includes(query);
                 const matchQuery = !query ||
                     (item.title + ' ' + CATEGORY_META[item.category]?.shortName).toLowerCase().includes(query) ||
                     item.description.toLowerCase().includes(query) ||
@@ -2757,7 +2767,7 @@
                 const emptyTitle = isPlannedEmpty ? `${CATEGORY_META[currentCategoryFilter].emoji} ${CATEGORY_META[currentCategoryFilter].shortName}單元建置中，敬請期待！` : '找不到符合條件的互動工具';
                 const emptyHint = isPlannedEmpty
                     ? `資料夾 <code class="text-sky-300">${currentCategoryFilter}/</code> 已預先建立，未來放入 HTML 檔案並執行 <code class="text-emerald-300">node build.js</code> 即可自動上架！`
-                    : '切換分類、清除搜尋，或從「全部教材」開啟與收藏教材';
+                    : '試試「全部程度」、切換分類或清除搜尋條件';
 
                 container.innerHTML = gamesShortcutBanner + `
                     <div class="text-center py-12 px-5 rounded-2xl bg-white/5 border border-white/10">
@@ -2810,6 +2820,7 @@
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}">
                                     <i class="fa-solid ${meta.icon} mr-1"></i>${escapeHtml(proj.badge || meta.shortName)}
                                 </span>
+                                ${proj.levels.map(level => `<span class="level-tag" data-grade="${level}">${level}</span>`).join('')}
                                 ${proj.offline ? '<span class="offline-tag">可離線</span>' : ''}
                                 ${proj.featured ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">★ 推薦</span>` : ''}
                             </div>

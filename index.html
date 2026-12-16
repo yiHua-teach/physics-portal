@@ -381,6 +381,12 @@
             </div>
             <!-- 分類快速切換膠囊 (由 JS 動態渲染數量) -->
             <div id="drawer-cat-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
+            <div id="level-filter" class="rail" role="group" aria-label="教材程度">
+                <button class="action" data-level="" aria-pressed="true">全部程度</button>
+                <button class="action" data-level="國中" aria-pressed="false">國中</button>
+                <button class="action" data-level="高中" aria-pressed="false">高中</button>
+                <button class="action" data-level="進階" aria-pressed="false">進階</button>
+            </div>
         </div>
 
         <!-- 數位工具卡片清單 -->
@@ -561,7 +567,10 @@
     {
         "id": "mechanics/One-dimensional collision",
         "code": "4bb08696",
-        "title": "一維彈性碰撞模擬",
+        "title": "一維彈性碰撞",
+        "levels": [
+            "高中"
+        ],
         "category": "mechanics",
         "sourceFolder": "mechanics",
         "badge": "力學模擬",
@@ -579,7 +588,10 @@
     {
         "id": "mechanics/mass center of explosion ",
         "code": "6dea98c2",
-        "title": "爆炸與質心運動模擬",
+        "title": "爆炸與質心運動",
+        "levels": [
+            "高中"
+        ],
         "category": "mechanics",
         "sourceFolder": "mechanics",
         "badge": "力學模擬",
@@ -597,7 +609,11 @@
     {
         "id": "mechanics/physics-animation-blackboard",
         "code": "9712c08c",
-        "title": "物理動畫黑板 | Interactive Physics Blackboard",
+        "title": "牛頓力學動畫黑板",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "mechanics",
         "sourceFolder": "mechanics",
         "badge": "NEW",
@@ -615,7 +631,11 @@
     {
         "id": "mechanics/universal-gravitation-blackboard",
         "code": "8ba7238f",
-        "title": "萬有引力黑板互動式動畫 | Universal Gravitation Blackboard",
+        "title": "萬有引力與軌道運動黑板",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "mechanics",
         "sourceFolder": "mechanics",
         "badge": "NEW",
@@ -633,7 +653,11 @@
     {
         "id": "waves/Doppler effect",
         "code": "6ad59790",
-        "title": "二維都卜勒效應模擬",
+        "title": "二維都卜勒效應",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -651,7 +675,10 @@
     {
         "id": "waves/echo",
         "code": "345211c0",
-        "title": "聲納與回聲物理實驗",
+        "title": "回聲與聲納測距",
+        "levels": [
+            "國中"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -669,7 +696,11 @@
     {
         "id": "waves/longitudinal wave",
         "code": "653c6737",
-        "title": "縱波與波前模擬器",
+        "title": "縱波與波前傳播",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -687,7 +718,11 @@
     {
         "id": "waves/multi-source-echo",
         "code": "74c2c536",
-        "title": "多波源回聲與聲納時間差實驗室 | 互動式聲學物理模擬",
+        "title": "多波源回聲與聲納時間差",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "NEW",
@@ -706,6 +741,9 @@
         "id": "waves/sound waves",
         "code": "e6dd3b6c",
         "title": "樂音三要素",
+        "levels": [
+            "國中"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -723,7 +761,10 @@
     {
         "id": "waves/standing wave partical model",
         "code": "2fb0b749",
-        "title": "空氣柱駐波模擬",
+        "title": "空氣柱駐波與諧音",
+        "levels": [
+            "高中"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -741,7 +782,11 @@
     {
         "id": "waves/transverse wave",
         "code": "d9abde24",
-        "title": "繩波物理模擬器",
+        "title": "繩波的傳播與反射",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -759,7 +804,10 @@
     {
         "id": "waves/water waves",
         "code": "29fd5b56",
-        "title": "水波槽物理實驗模擬器 - 無反射邊界 &amp; 3D 優化版",
+        "title": "3D 水波槽與波的干涉",
+        "levels": [
+            "高中"
+        ],
         "category": "waves",
         "sourceFolder": "waves",
         "badge": "波動模擬",
@@ -778,7 +826,11 @@
     {
         "id": "optics/3D lens",
         "code": "59b3304d",
-        "title": "透鏡 3D 成像實驗",
+        "title": "3D 透鏡成像",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -797,7 +849,11 @@
     {
         "id": "optics/3D light interference and diffraction ",
         "code": "28bbb495",
-        "title": "3D波動光學實驗室",
+        "title": "3D 光的干涉與繞射",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -816,7 +872,10 @@
     {
         "id": "optics/3D pin hole",
         "code": "e910333f",
-        "title": "針孔成像3D實驗",
+        "title": "3D 針孔成像",
+        "levels": [
+            "國中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -835,7 +894,11 @@
     {
         "id": "optics/lens ray diagram",
         "code": "43331951",
-        "title": "光學成像互動實驗室 | Optics Lab",
+        "title": "透鏡與面鏡光路分析",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -853,7 +916,10 @@
     {
         "id": "optics/light and color",
         "code": "638d736d",
-        "title": "光與顏色物理實驗室",
+        "title": "光與顏色",
+        "levels": [
+            "國中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -871,7 +937,10 @@
     {
         "id": "optics/light speed",
         "code": "9b943666",
-        "title": "光速測量發展史：互動物理教學動畫",
+        "title": "光速測量發展史",
+        "levels": [
+            "高中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -889,7 +958,11 @@
     {
         "id": "optics/mirror_physics_interactive_lab",
         "code": "123294e6",
-        "title": "平面與曲面鏡成像",
+        "title": "平面鏡與曲面鏡成像",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -907,7 +980,11 @@
     {
         "id": "optics/optical platform",
         "code": "9173cecc",
-        "title": "互動光學與雷射物理實驗室",
+        "title": "雷射光路與光學平台",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -925,7 +1002,11 @@
     {
         "id": "optics/reflection game",
         "code": "df9f4b6d",
-        "title": "幾何光學與三稜鏡闖關實驗室",
+        "title": "幾何光學與三稜鏡闖關",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "games",
         "sourceFolder": "optics",
         "badge": "互動挑戰",
@@ -943,7 +1024,11 @@
     {
         "id": "optics/refraction reflection",
         "code": "92e6aa14",
-        "title": "光學物理教學系統 | 折射、反射、水中虛像與雷射打靶",
+        "title": "光的反射、折射與水中虛像",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "optics",
         "sourceFolder": "optics",
         "badge": "光學模擬",
@@ -961,14 +1046,16 @@
     {
         "id": "thermodynamics/01-thermometer-equilibrium",
         "code": "d61181bb",
-        "title": "01｜溫度計溫標換算比例與「熱平衡、熱脹冷縮」雙模式實驗室",
+        "title": "溫標換算、熱平衡與熱脹冷縮",
+        "levels": [
+            "國中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
-        "badge": "國中理化",
+        "badge": "熱學模擬",
         "description": "雙溫標對齊溫度計（攝氏、華氏、克氏、自製溫標）與四步驟比例換算，結合巨觀放大鏡＋微觀分子碰撞熱平衡雙視角模擬。",
         "tags": [
             "熱學",
-            "國中理化",
             "溫標換算",
             "熱平衡"
         ],
@@ -981,14 +1068,16 @@
     {
         "id": "thermodynamics/02-heating-curve-latent-heat",
         "code": "23794152",
-        "title": "02｜水的三相變化（升／降溫）與比熱物質比較實驗室",
+        "title": "水的三態變化與比熱",
+        "levels": [
+            "國中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
-        "badge": "國中理化",
+        "badge": "熱學模擬",
         "description": "分頁探索水依真實比熱（冰0.50、水1.00、水蒸氣0.48）進行三相升溫與降溫的潛熱曲線，並於無相變實驗室比較銅、鋁、食用油與純水等不同比熱物質。",
         "tags": [
             "熱學",
-            "國中理化",
             "比熱",
             "潛熱相變",
             "冷卻曲線"
@@ -1002,14 +1091,16 @@
     {
         "id": "thermodynamics/03-conduction-bimetal",
         "code": "659ae74d",
-        "title": "03｜雙金屬片與熱傳導的「接力賽跑」",
+        "title": "熱傳導與雙金屬片",
+        "levels": [
+            "國中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
-        "badge": "國中理化",
+        "badge": "熱學模擬",
         "description": "銅鐵鋁玻璃熱傳導接力賽與雙金屬片彎曲膨脹滑桿實驗，連動電熨斗及教室溫控開關電路模擬。",
         "tags": [
             "熱學",
-            "國中理化",
             "熱傳導",
             "雙金屬片"
         ],
@@ -1022,14 +1113,16 @@
     {
         "id": "thermodynamics/04-ideal-gas-kinetic",
         "code": "ca4c11a0",
-        "title": "04｜理想氣體微觀模擬器（PV = nRT 與方均根速率）",
+        "title": "理想氣體分子運動與方均根速率",
+        "levels": [
+            "高中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
-        "badge": "高中物理",
+        "badge": "熱學模擬",
         "description": "可拖曳活塞氣缸即時觀察理想氣體分子撞壁壓力表、H2/O2 混合動能比較與馬克士威－波茲曼速率分布曲線。",
         "tags": [
             "熱學",
-            "高中物理",
             "理想氣體",
             "方均根速率"
         ],
@@ -1042,14 +1135,17 @@
     {
         "id": "thermodynamics/05-first-law-pv-cycle",
         "code": "6c1a59e7",
-        "title": "05｜熱力學第一定律與「P-V 圖循環做功」連動儀",
+        "title": "熱力學第一定律與 P-V 循環做功",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
-        "badge": "高中物理",
+        "badge": "熱學模擬",
         "description": "支援卡諾循環、等溫與絕熱線比較、自由拖曳 P-V 循環做功面積積分，即時連動 Q = ΔU + W 動態能量條。",
         "tags": [
             "熱學",
-            "高中物理",
             "熱力學第一定律",
             "PV圖"
         ],
@@ -1062,14 +1158,17 @@
     {
         "id": "thermodynamics/06-heat-transfer-house",
         "code": "e34ff88c",
-        "title": "06｜熱傳播三兄弟的「建築節能改造實驗室」",
+        "title": "熱傳播與建築節能",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
-        "badge": "國高中探究",
+        "badge": "熱學模擬",
         "description": "烈日建築剖面結合紅外線熱成像濾鏡，自由開關熱傳導、熱對流與熱輻射並挑戰雙層真空玻璃節能改造 PK。",
         "tags": [
             "熱學",
-            "跨國高中探究",
             "熱傳播",
             "節能建築"
         ],
@@ -1082,7 +1181,11 @@
     {
         "id": "thermodynamics/07-ideal-gas-blackboard",
         "code": "3b6bdd65",
-        "title": "理想氣體模擬黑板 | Ideal Gas Simulation Blackboard",
+        "title": "理想氣體模擬黑板",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
         "badge": "NEW",
@@ -1100,7 +1203,10 @@
     {
         "id": "thermodynamics/08-convection-water",
         "code": "9c09a64b",
-        "title": "熱對流與水的反常膨脹互動實驗室",
+        "title": "熱對流與水的反常膨脹",
+        "levels": [
+            "國中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
         "badge": "熱學模擬",
@@ -1121,7 +1227,11 @@
     {
         "id": "thermodynamics/09-thermal-radiation",
         "code": "4adfb1a1",
-        "title": "熱輻射互動實驗室 | 理化互動教學",
+        "title": "熱輻射與紅外線熱成像",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
         "badge": "熱學模擬",
@@ -1143,7 +1253,11 @@
     {
         "id": "thermodynamics/10-equilibrium-weighted-average",
         "code": "0a2b3ad5",
-        "title": "熱平衡實驗室：平衡溫度就是加權平均",
+        "title": "熱平衡與加權平均",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "thermodynamics",
         "sourceFolder": "thermodynamics",
         "badge": "熱學模擬",
@@ -1165,7 +1279,11 @@
     {
         "id": "physics-tracker/index",
         "code": "8d0f5ebe",
-        "title": "滑車與運動分析實驗室（Physics Tracker）",
+        "title": "滑車實驗與運動分析",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "physics-tracker",
         "sourceFolder": "physics-tracker",
         "badge": "實驗與感測",
@@ -1186,7 +1304,11 @@
     {
         "id": "electromagnetism/ampere-right-hand-3d",
         "code": "2d1e5a1f",
-        "title": "安培右手定律 3D 體感互動與紙本試題練習系統",
+        "title": "安培右手定律與 3D 體感練習",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "electromagnetism",
         "sourceFolder": "electromagnetism",
         "badge": "3D 體感 × 2D／紙本練習",
@@ -1209,7 +1331,11 @@
     {
         "id": "electromagnetism/electric-field-potential-3d",
         "code": "22775c20",
-        "title": "電力線與電位 2D/3D 互動教學實驗室（進階版）",
+        "title": "電力線與 3D 電位地形",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "electromagnetism",
         "sourceFolder": "electromagnetism",
         "badge": "2D/3D 進階版",
@@ -1231,7 +1357,11 @@
     {
         "id": "electromagnetism/magnetic-field-3d",
         "code": "cfbecbc6",
-        "title": "3D 磁場與 2D 橫切面物理互動模擬",
+        "title": "3D 磁場與橫切面",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "electromagnetism",
         "sourceFolder": "electromagnetism",
         "badge": "3D 磁場與切面",
@@ -1253,7 +1383,11 @@
     {
         "id": "chemistry/chemical-equations-conservation",
         "code": "5745507c",
-        "title": "國中理化互動實驗室｜質量守恆與莫耳限量試劑",
+        "title": "質量守恆、莫耳與限量試劑",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "chemistry",
         "sourceFolder": "chemistry",
         "badge": "分子積木平衡室",
@@ -1275,7 +1409,10 @@
     {
         "id": "chemistry/matter-classification",
         "code": "66ce8ea8",
-        "title": "物質的分類與變化：從混合物到元素的微觀之旅",
+        "title": "物質的分類與變化",
+        "levels": [
+            "國中"
+        ],
         "category": "chemistry",
         "sourceFolder": "chemistry",
         "badge": "互動教材 + 測驗",
@@ -1295,7 +1432,11 @@
     {
         "id": "chemistry/reaction-rate-equilibrium",
         "code": "39a6ecaf",
-        "title": "國中理化互動實驗室｜反應速率與平衡章節",
+        "title": "反應速率與化學平衡",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "chemistry",
         "sourceFolder": "chemistry",
         "badge": "三大互動實驗模組",
@@ -1317,7 +1458,11 @@
     {
         "id": "modern-physics/atomic-model-evolution",
         "code": "2c893c0d",
-        "title": "原子模型進化史｜互動式科學實驗室",
+        "title": "原子模型演進史",
+        "levels": [
+            "國中",
+            "高中"
+        ],
         "category": "modern-physics",
         "sourceFolder": "modern-physics",
         "badge": "NEW",
@@ -1335,7 +1480,11 @@
     {
         "id": "modern-physics/rutherford-scattering",
         "code": "39c37413",
-        "title": "拉塞福 α 粒子散射實驗 3D 互動教學模擬",
+        "title": "拉塞福 α 粒子散射 3D 實驗",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "modern-physics",
         "sourceFolder": "modern-physics",
         "badge": "3D 互動模擬",
@@ -1355,7 +1504,11 @@
     {
         "id": "modern-physics/thomson-cathode-ray-3d",
         "code": "40c77d78",
-        "title": "3D 湯姆森發現電子（1897 陰極射線管）互動式教學實驗室",
+        "title": "湯姆森陰極射線管 3D 實驗",
+        "levels": [
+            "高中",
+            "進階"
+        ],
         "category": "modern-physics",
         "sourceFolder": "modern-physics",
         "badge": "3D 陰極射線實驗",
@@ -1377,7 +1530,10 @@
     {
         "id": "games/週期表排排看",
         "code": "e67b6a54",
-        "title": "週期表賓果排排看 (Periodic Table Bingo)",
+        "title": "週期表賓果排排看",
+        "levels": [
+            "國中"
+        ],
         "category": "games",
         "sourceFolder": "games",
         "badge": "互動挑戰",
@@ -1395,7 +1551,10 @@
     {
         "id": "games/週期表搶答",
         "code": "771ccefa",
-        "title": "週期表元素搶答與挑戰大賽",
+        "title": "週期表元素搶答",
+        "levels": [
+            "國中"
+        ],
         "category": "games",
         "sourceFolder": "games",
         "badge": "互動挑戰",
@@ -1414,6 +1573,9 @@
         "id": "games/週期表連線迷宮",
         "code": "f54aec42",
         "title": "週期表序列連線迷宮",
+        "levels": [
+            "國中"
+        ],
         "category": "games",
         "sourceFolder": "games",
         "badge": "互動挑戰",
@@ -1545,7 +1707,7 @@
             },
             'physics-tracker': {
                 shortName: "滑車分析",
-                title: "滑車實驗・Physics Tracker 運動分析",
+                title: "滑車實驗與運動分析",
                 subtitle: "手機慢動作影片追蹤 × 速度加速度曲線擬合 × 5 大手機感測器實驗室",
                 icon: "fa-gauge-high",
                 emoji: "🛒",
@@ -2417,7 +2579,7 @@
 
             group.add(trackerCartGroup);
 
-            registerInteractiveGroup(group, 'physics-tracker', '🛒 滑車分析', '運動分析・Physics Tracker', new THREE.Vector3(1.95, 1.55, 2.0));
+            registerInteractiveGroup(group, 'physics-tracker', '🛒 滑車分析', '滑車實驗與運動分析', new THREE.Vector3(1.95, 1.55, 2.0));
             scene.add(group);
         }
 
@@ -3553,7 +3715,9 @@
             const container = document.getElementById('drawer-cat-pills');
             container.innerHTML = CATEGORY_ORDER.map(cat => {
                 const meta = CATEGORY_META[cat];
-                const count = cat === 'all' ? PROJECTS_DATA.length : (CATEGORY_COUNTS[cat] || 0);
+                const count = levelFilter
+                    ? PROJECTS_DATA.filter(p => (cat === 'all' || p.category === cat) && p.levels.includes(levelFilter)).length
+                    : cat === 'all' ? PROJECTS_DATA.length : (CATEGORY_COUNTS[cat] || 0);
                 const isActive = currentCategoryFilter === cat;
                 const cls = isActive
                     ? 'cat-pill px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-sky-500 text-white shadow'
@@ -3600,7 +3764,9 @@
             clearBtn.classList.toggle('hidden', query.length === 0);
 
             const filtered = collectionItems().filter(item => {
+                if (levelFilter && !item.levels.includes(levelFilter)) return false;
                 const matchCat = currentCategoryFilter === 'all' || item.category === currentCategoryFilter;
+                if (['國中', '高中', '進階'].includes(query)) return matchCat && item.levels.includes(query);
                 const matchQuery = !query ||
                     (item.title + ' ' + CATEGORY_META[item.category]?.shortName).toLowerCase().includes(query) ||
                     item.description.toLowerCase().includes(query) ||
@@ -3638,7 +3804,7 @@
                 const emptyTitle = isPlannedEmpty ? `${CATEGORY_META[currentCategoryFilter].emoji} ${CATEGORY_META[currentCategoryFilter].shortName}單元建置中，敬請期待！` : '找不到符合條件的互動工具';
                 const emptyHint = isPlannedEmpty
                     ? `資料夾 <code class="text-sky-300">${currentCategoryFilter}/</code> 已預先建立，未來放入 HTML 檔案並執行 <code class="text-emerald-300">node build.js</code> 即可自動上架！`
-                    : '切換分類、清除搜尋，或從「全部教材」開啟與收藏教材';
+                    : '試試「全部程度」、切換分類或清除搜尋條件';
 
                 container.innerHTML = gamesShortcutBanner + `
                     <div class="text-center py-12 px-5 rounded-2xl bg-white/5 border border-white/10">
@@ -3691,6 +3857,7 @@
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClass}">
                                     <i class="fa-solid ${meta.icon} mr-1"></i>${escapeHtml(proj.badge || meta.shortName)}
                                 </span>
+                                ${proj.levels.map(level => `<span class="level-tag" data-grade="${level}">${level}</span>`).join('')}
                                 ${proj.offline ? '<span class="offline-tag">可離線</span>' : ''}
                                 ${proj.featured ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">★ 推薦</span>` : ''}
                             </div>
