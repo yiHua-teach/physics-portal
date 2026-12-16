@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>熱輻射互動實驗室 | 理化互動教學</title>
+  <meta name="description" content="調整真空中金屬球的溫度，比較三色金屬罐吸熱與放熱的差異，再用熱像儀掃描書桌。">
+  <meta name="portal-tags" content="熱學與分子動力,熱輻射,紅外線,熱像儀,熱傳播,互動模擬">
+  <style>*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.relative{position:relative}.sticky{position:sticky}.top-0{top:0}.z-30{z-index:30}.col-span-2{grid-column:span 2/span 2}.mx-auto{margin-left:auto;margin-right:auto}.my-1\.5{margin-top:.375rem;margin-bottom:.375rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.contents{display:contents}.hidden{display:none}.aspect-\[16\/10\]{aspect-ratio:16/10}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-10{height:2.5rem}.h-2{height:.5rem}.h-20{height:5rem}.h-3{height:.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-full{width:100%}.max-w-7xl{max-width:80rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-t{border-top-left-radius:.25rem;border-top-right-radius:.25rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-blue-600{--tw-border-opacity:1;border-color:rgb(37 99 235/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.border-indigo-600{--tw-border-opacity:1;border-color:rgb(79 70 229/var(--tw-border-opacity,1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105/var(--tw-border-opacity,1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228/var(--tw-border-opacity,1))}.border-yellow-300{--tw-border-opacity:1;border-color:rgb(253 224 71/var(--tw-border-opacity,1))}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246/var(--tw-bg-opacity,1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22/var(--tw-bg-opacity,1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68/var(--tw-bg-opacity,1))}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-teal-400{--tw-bg-opacity:1;background-color:rgb(45 212 191/var(--tw-bg-opacity,1))}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-yellow-50{--tw-bg-opacity:1;background-color:rgb(254 252 232/var(--tw-bg-opacity,1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:#3b82f6 var(--tw-gradient-from-position);--tw-gradient-to:#3b82f600 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-500{--tw-gradient-from:#f97316 var(--tw-gradient-from-position);--tw-gradient-to:#f9731600 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-orange-500{--tw-gradient-to:#f9731600 var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#f97316 var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-red-600{--tw-gradient-to:#dc2626 var(--tw-gradient-to-position)}.to-yellow-300{--tw-gradient-to:#fde047 var(--tw-gradient-to-position)}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-2{padding-bottom:.5rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.text-orange-800{--tw-text-opacity:1;color:rgb(154 52 18/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-yellow-900{--tw-text-opacity:1;color:rgb(113 63 18/var(--tw-text-opacity,1))}.accent-orange-500{accent-color:#f97316}.shadow{--tw-shadow:0 1px 3px 0 #0000001a,0 1px 2px -1px #0000001a;--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-inner{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 #0000000d;--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 #0000000d;--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.blur{--tw-blur:blur(8px)}.blur,.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.grayscale{--tw-grayscale:grayscale(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-orange-100:hover{--tw-bg-opacity:1;background-color:rgb(255 237 213/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-teal-100:hover{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.hover\:bg-yellow-100:hover{--tw-bg-opacity:1;background-color:rgb(254 249 195/var(--tw-bg-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid #0000;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241/var(--tw-ring-opacity,1))}@media (min-width:640px){.sm\:block{display:block}.sm\:w-14{width:3.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-3{grid-column:span 3/span 3}.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:col-span-9{grid-column:span 9/span 9}.lg\:w-auto{width:auto}.lg\:flex-none{flex:none}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}}</style>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #3b82f6 0%, #ef4444 45%, #f97316 75%, #fef08a 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      margin-top: -7px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    /* Hidden conclusion blur effect */
+    .conclusion-blurred {
+      filter: blur(10px);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.45;
+      transition: all 0.3s ease;
+    }
+    .conclusion-visible {
+      filter: blur(0);
+      opacity: 1;
+      transition: all 0.3s ease;
+    }
+    /* Canvas touch behavior */
+    .interactive-canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide leading-tight">熱輻射互動實驗室</h1>
+          <p class="text-xs text-slate-300 hidden sm:block">國中／高中理化互動動畫・溫度、顏色與紅外線熱顯像</p>
+        </div>
+      </div>
+
+      <!-- 三個主要分頁按鈕 -->
+      <nav class="flex bg-slate-800 p-1 rounded-xl gap-1 w-full lg:w-auto justify-center" role="tablist">
+        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn flex-1 lg:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all bg-blue-600 text-white shadow">
+          1. 溫度與熱輻射
+        </button>
+        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn flex-1 lg:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+          2. 顏色與熱輻射
+        </button>
+        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn flex-1 lg:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+          3. 熱顯像儀模擬
+        </button>
+      </nav>
+
+      <!-- 隱藏結論（課堂提問模式）開關 -->
+      <button id="toggle-quiz-btn" onclick="toggleQuizMode()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-sm font-semibold transition-all shrink-0">
+        <span id="quiz-dot" class="w-3 h-3 rounded-full bg-slate-400 transition-colors"></span>
+        <span id="quiz-label">隱藏結論（課堂提問）</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ========================================================== -->
+    <!-- 分頁 1：溫度與熱輻射                                         -->
+    <!-- ========================================================== -->
+    <section id="tab-panel-1" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左側：真空實驗艙 Canvas -->
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">真空實驗艙：發熱金屬球</h2>
+              <p class="text-xs sm:text-sm text-slate-500">艙內已抽成真空（無空氣分子），觀察熱輻射如何向四面八方傳播</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+              真空狀態 (0 atm)
+            </span>
+          </div>
+          <div class="relative w-full aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border-2 border-slate-800">
+            <canvas id="canvas-temp" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- 右側：控制面板與即時數據 -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- 溫度控制卡 -->
+          <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-600">設定金屬球溫度</span>
+              <span id="t1-temp-badge" class="text-2xl font-black text-red-600 tabular-nums">300 °C</span>
+            </div>
+
+            <input id="t1-slider" type="range" min="20" max="1200" step="5" value="300" class="w-full" />
+            <div class="flex justify-between text-xs font-semibold text-slate-400">
+              <span>20°C</span>
+              <span>400°C</span>
+              <span>800°C</span>
+              <span>1200°C</span>
+            </div>
+
+            <!-- 快速預設按鈕 -->
+            <div class="pt-1">
+              <p class="text-xs font-bold text-slate-500 mb-2">常見物體溫度預設：</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setTemp1(25)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">室溫 (25°C)</button>
+                <button onclick="setTemp1(100)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition">熱水溫度 (100°C)</button>
+                <button onclick="setTemp1(300)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">烤箱 (300°C)</button>
+                <button onclick="setTemp1(700)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition">紅熱鐵塊 (700°C)</button>
+                <button onclick="setTemp1(1200)" class="col-span-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-yellow-50 hover:bg-yellow-100 text-yellow-900 border border-yellow-300 transition">白熾燈絲 (1200°C)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 即時輻射數據面板 -->
+          <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-700 mb-2">即時熱輻射強度</h3>
+              <div class="flex items-baseline justify-between mb-1">
+                <span id="t1-level-text" class="text-base font-extrabold text-orange-600">中等偏強</span>
+                <span id="t1-rel-power" class="text-sm font-bold text-slate-500 tabular-nums">相對強度：13.7x</span>
+              </div>
+              <!-- 動態能量條 -->
+              <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
+                <div id="t1-power-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-orange-500 to-yellow-300 transition-all duration-200" style="width: 25%;"></div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">註：以室溫 25°C (298 K) 為 1x 基準，依史特凡-波茲曼定律 ($I \propto T^4$) 計算。</p>
+            </div>
+
+            <!-- 趨勢直條比較 -->
+            <div class="pt-2 border-t border-slate-100">
+              <p class="text-xs font-bold text-slate-500 mb-2">溫度升高時，輻射強度急遽增加：</p>
+              <div class="flex items-end justify-between h-20 gap-2 px-2 pt-2 bg-slate-50 rounded-xl border border-slate-200">
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                  <div class="w-full bg-sky-400 rounded-t" style="height: 4%;"></div>
+                  <span class="text-[10px] font-bold text-slate-500 mt-1">25°C</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                  <div class="w-full bg-teal-400 rounded-t" style="height: 8%;"></div>
+                  <span class="text-[10px] font-bold text-slate-500 mt-1">100°C</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                  <div class="w-full bg-amber-400 rounded-t" style="height: 18%;"></div>
+                  <span class="text-[10px] font-bold text-slate-500 mt-1">300°C</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                  <div class="w-full bg-orange-500 rounded-t" style="height: 46%;"></div>
+                  <span class="text-[10px] font-bold text-slate-500 mt-1">700°C</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center justify-end h-full">
+                  <div class="w-full bg-red-500 rounded-t" style="height: 92%;"></div>
+                  <span class="text-[10px] font-bold text-slate-500 mt-1">1200°C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 1 重點結論卡片 -->
+      <div class="bg-blue-50 border-l-4 border-blue-600 rounded-2xl p-5 shadow-sm relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-blue-900">💡 實驗重點結論：溫度與熱輻射</h3>
+          <span class="quiz-badge hidden text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">課堂提問模式：請同學先預測！</span>
+        </div>
+        <div class="conclusion-content conclusion-visible text-sm sm:text-base text-slate-700 leading-relaxed space-y-1">
+          <p>1. <strong>任何有溫度的物體</strong>（只要高於絕對零度 -273.15°C）都會不斷向外發出熱輻射。</p>
+          <p>2. <strong>溫度越高，熱輻射越多、越強</strong>；<strong>溫度越低，熱輻射越少</strong>（但不會完全為零）。</p>
+          <p>3. 熱輻射是以電磁波（主要為紅外線）傳遞熱能，<strong>不需要任何介質</strong>，在真空中也能快速傳播（例如太陽光傳到地球）。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 分頁 2：顏色與熱輻射                                         -->
+    <!-- ========================================================== -->
+    <section id="tab-panel-2" class="tab-panel hidden space-y-5">
+      <!-- 頂部控制列 -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- 雙實驗模式切換 -->
+        <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+          <button id="c-mode-absorb" onclick="setColorMode('absorb')" class="px-4 py-2 rounded-lg text-sm font-extrabold transition bg-orange-500 text-white shadow">
+            ☀️ 吸熱實驗（照燈升溫）
+          </button>
+          <button id="c-mode-emit" onclick="setColorMode('emit')" class="px-4 py-2 rounded-lg text-sm font-extrabold transition text-slate-600 hover:bg-slate-200">
+            ♨️ 散熱實驗（熱水降溫）
+          </button>
+        </div>
+
+        <!-- 播放、重置、倍速、顯示波 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="c-play-btn" onclick="toggleColorSim()" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">
+            ▶ 開始實驗
+          </button>
+          <button onclick="resetColorSim()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">
+            ↺ 重置
+          </button>
+          <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+            <span class="text-xs font-bold text-slate-500 px-1.5">倍速</span>
+            <button onclick="setColorSpeed(1)" id="spd-1" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white">1x</button>
+            <button onclick="setColorSpeed(2)" id="spd-2" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200">2x</button>
+            <button onclick="setColorSpeed(5)" id="spd-5" class="spd-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200">5x</button>
+          </div>
+          <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer select-none">
+            <input id="c-show-waves" type="checkbox" checked class="w-4 h-4 accent-orange-500 rounded" />
+            顯示紅外線波
+          </label>
+        </div>
+      </div>
+
+      <!-- 主視覺：左邊實驗動畫 + 右邊 T-t 折線圖 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 實驗動畫區 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 id="c-exp-title" class="text-lg font-extrabold text-slate-800">吸熱實驗：加熱燈等距照射三色金屬罐</h2>
+            <span id="c-timer" class="text-sm font-bold text-slate-500 tabular-nums bg-slate-100 px-3 py-1 rounded-full">經過時間：0.0 分鐘</span>
+          </div>
+          <div class="relative w-full aspect-[4/3] bg-slate-900 rounded-xl overflow-hidden border border-slate-700">
+            <canvas id="canvas-color" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- T-t 折線圖與即時數據 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800 mb-1">溫度－時間折線圖 (T-t 圖)</h3>
+            <p class="text-xs text-slate-500 mb-3">比較黑、灰、白三色金屬罐的溫度變化斜率</p>
+            <div class="relative w-full aspect-[4/3] bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+              <canvas id="canvas-chart" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- 三色即時溫度卡片 -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl p-3 bg-slate-900 text-white text-center shadow-sm">
+              <div class="text-xs font-semibold text-slate-300">黑色罐</div>
+              <div id="c-val-black" class="text-xl font-black tabular-nums mt-0.5">25.0°C</div>
+            </div>
+            <div class="rounded-xl p-3 bg-slate-500 text-white text-center shadow-sm">
+              <div class="text-xs font-semibold text-slate-100">灰色罐</div>
+              <div id="c-val-gray" class="text-xl font-black tabular-nums mt-0.5">25.0°C</div>
+            </div>
+            <div class="rounded-xl p-3 bg-white text-slate-800 border-2 border-slate-300 text-center shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">白色罐</div>
+              <div id="c-val-white" class="text-xl font-black tabular-nums mt-0.5">25.0°C</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 2 重點結論卡片 -->
+      <div class="bg-amber-50 border-l-4 border-amber-500 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-amber-900">💡 實驗重點結論：顏色與熱輻射</h3>
+          <span class="quiz-badge hidden text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">課堂提問模式：請同學先預測！</span>
+        </div>
+        <div class="conclusion-content conclusion-visible text-sm sm:text-base text-slate-700 leading-relaxed space-y-1">
+          <p>1. <strong>黑色（深色、粗糙）表面</strong>：<strong>易吸收</strong>熱輻射（照燈升溫最快），也<strong>易放出</strong>熱輻射（熱水降溫最快）。</p>
+          <p>2. <strong>白色（淺色、光滑）表面</strong>：<strong>不易吸收</strong>熱輻射（大部分被反射，升溫最慢），也<strong>不易放出</strong>熱輻射（降溫最慢、保溫效果較佳）。</p>
+          <p>3. <strong>破除常見迷思</strong>：黑色並不是「保溫好」，而是吸熱快、散熱也快！因此保溫瓶內膽常鍍銀（光滑亮面），而散熱片常塗成黑色。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 分頁 3：熱顯像儀模擬器                                       -->
+    <!-- ========================================================== -->
+    <section id="tab-panel-3" class="tab-panel hidden space-y-5">
+      <!-- 頂部模式與色盤控制列 -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- 三種觀察模式 -->
+        <div class="flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+          <button id="th-mode-lens" onclick="setThermalMode('lens')" class="th-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow transition">
+            🔍 熱顯像鏡頭掃描
+          </button>
+          <button id="th-mode-split" onclick="setThermalMode('split')" class="th-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-200 transition">
+            ◧ 左右拉桿對比
+          </button>
+          <button id="th-mode-full" onclick="setThermalMode('full')" class="th-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-200 transition">
+            🌡️ 全螢幕熱顯像
+          </button>
+        </div>
+
+        <!-- 色盤選擇 -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500">偽彩色盤：</span>
+          <select id="th-palette" onchange="setThermalPalette(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ironbow">經典鐵紅 (Ironbow)</option>
+            <option value="rainbow">彩虹 (Rainbow)</option>
+            <option value="grayscale">黑白熱像 (Grayscale)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 主場景與右側互動事件 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 熱顯像 Canvas 容器 -->
+        <div class="lg:col-span-9 bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-lg font-extrabold text-slate-800">書桌實驗室場景（移動滑鼠或手指掃描測溫）</h2>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+              <span class="text-slate-500">準星測溫：</span>
+              <span id="th-readout-temp" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 tabular-nums">--.- °C</span>
+              <span id="th-readout-level" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">移動游標偵測</span>
+            </div>
+          </div>
+
+          <div class="flex gap-3 items-stretch">
+            <!-- 主畫布 -->
+            <div class="relative flex-1 aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border-2 border-slate-800 cursor-crosshair">
+              <canvas id="canvas-thermal" class="interactive-canvas w-full h-full block"></canvas>
+            </div>
+            <!-- 右側色溫刻度條 -->
+            <div class="w-12 sm:w-14 flex flex-col items-center justify-between py-1 select-none shrink-0">
+              <span class="text-xs font-black text-red-600">90°C</span>
+              <canvas id="canvas-colorbar" width="24" height="300" class="w-6 flex-1 my-1.5 rounded-full border border-slate-300 shadow-inner"></canvas>
+              <span class="text-xs font-black text-blue-700">0°C</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側互動事件控制卡 -->
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-md border border-slate-200 p-4 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-800 border-b border-slate-100 pb-2">⚡ 場景互動事件</h3>
+
+            <!-- 檯燈開關 -->
+            <button id="th-btn-lamp" onclick="toggleLamp()" class="w-full p-3 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-extrabold text-amber-900">💡 檯燈開關</div>
+                <div id="th-lamp-status" class="text-xs text-amber-700 font-semibold">目前：開啟（加熱中）</div>
+              </div>
+              <span id="th-lamp-badge" class="px-2 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold">ON</span>
+            </button>
+
+            <!-- 咖啡加冰塊 -->
+            <button id="th-btn-coffee" onclick="toggleCoffeeIce()" class="w-full p-3 rounded-xl border-2 border-sky-300 bg-sky-50 hover:bg-sky-100 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-extrabold text-sky-900">🧊 幫咖啡加冰塊</div>
+                <div id="th-coffee-status" class="text-xs text-sky-700 font-semibold">目前：滾燙熱咖啡</div>
+              </div>
+              <span id="th-coffee-badge" class="px-2 py-1 rounded-lg bg-red-500 text-white text-xs font-bold">熱</span>
+            </button>
+
+            <!-- 室溫切換 -->
+            <button id="th-btn-room" onclick="toggleRoomTemp()" class="w-full p-3 rounded-xl border-2 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-sm font-extrabold text-emerald-900">❄️☀️ 室溫切換</div>
+                <div id="th-room-status" class="text-xs text-emerald-700 font-semibold">目前：舒適室溫 (24°C)</div>
+              </div>
+              <span id="th-room-badge" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">24°C</span>
+            </button>
+          </div>
+
+          <!-- 場景物體圖例 -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1.5">
+            <p class="font-extrabold text-slate-700">場景物體參考溫度：</p>
+            <div class="flex justify-between"><span>☕ 熱咖啡杯</span><span id="leg-coffee" class="font-bold text-red-600">82°C</span></div>
+            <div class="flex justify-between"><span>💡 檯燈燈泡</span><span id="leg-lamp" class="font-bold text-orange-600">65°C</span></div>
+            <div class="flex justify-between"><span>💻 筆電散熱口</span><span class="font-bold text-amber-600">46°C</span></div>
+            <div class="flex justify-between"><span>🐱 趴睡貓咪</span><span class="font-bold text-amber-500">38°C</span></div>
+            <div class="flex justify-between"><span>📚 木桌與課本</span><span id="leg-room" class="font-bold text-emerald-600">24°C</span></div>
+            <div class="flex justify-between"><span>🧊 冰水杯</span><span class="font-bold text-blue-600">3°C</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 3 重點結論卡片 -->
+      <div class="bg-indigo-50 border-l-4 border-indigo-600 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-indigo-900">💡 實驗重點結論：熱顯像儀原理</h3>
+          <span class="quiz-badge hidden text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900">課堂提問模式：請同學先預測！</span>
+        </div>
+        <div class="conclusion-content conclusion-visible text-sm sm:text-base text-slate-700 leading-relaxed space-y-1">
+          <p>1. 熱顯像儀並不是直接「看到」顏色，而是偵測物體表面發出的<strong>紅外線熱輻射強弱</strong>。</p>
+          <p>2. 儀器將不同強度的紅外線轉換成肉眼可見的<strong>偽彩色影像</strong>（例如高溫呈亮白／黃紅色，低溫呈深藍／紫色），讓我們能隔空測溫。</p>
+          <p>3. 應用廣泛：機場發燒篩檢、消防隊火場搜救、建築漏水或電線過熱檢測等。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== JavaScript 互動與動畫引擎 ==================== -->
+  <script>
+    // =========================================================================
+    // 全域狀態與分頁切換
+    // =========================================================================
+    let activeTab = 1;
+    let quizMode = false;
+
+    function switchTab(tabNum) {
+      activeTab = tabNum;
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === tabNum) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+          btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-700');
+        }
+      }
+      // 切換分頁時重新調整畫布尺寸
+      resizeAllCanvases();
+      if (tabNum === 3) {
+        updateThermalBuffers();
+      }
+    }
+
+    function toggleQuizMode() {
+      quizMode = !quizMode;
+      const dot = document.getElementById('quiz-dot');
+      const label = document.getElementById('quiz-label');
+      const contents = document.querySelectorAll('.conclusion-content');
+      const badges = document.querySelectorAll('.quiz-badge');
+
+      if (quizMode) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+        label.textContent = '顯示結論（目前隱藏）';
+        contents.forEach(el => {
+          el.classList.remove('conclusion-visible');
+          el.classList.add('conclusion-blurred');
+        });
+        badges.forEach(el => el.classList.remove('hidden'));
+      } else {
+        dot.classList.add('bg-slate-400');
+        dot.classList.remove('bg-amber-400', 'animate-pulse');
+        label.textContent = '隱藏結論（課堂提問）';
+        contents.forEach(el => {
+          el.classList.add('conclusion-visible');
+          el.classList.remove('conclusion-blurred');
+        });
+        badges.forEach(el => el.classList.add('hidden'));
+      }
+    }
+
+    // 輔助函式：繪製波浪狀輻射箭頭
+    function drawWavyArrow(ctx, x1, y1, x2, y2, amplitude, freq, phase, color, lineWidth, alpha = 1) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) return;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x1, y1);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+      const steps = Math.max(12, Math.floor(dist / 3));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = t * (dist - 8);
+        const env = Math.sin(t * Math.PI); // 兩端漸弱讓波更自然
+        const y = Math.sin(t * dist * freq - phase) * amplitude * (0.35 + 0.65 * env);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // 箭頭頭部
+      ctx.beginPath();
+      ctx.moveTo(dist, 0);
+      ctx.lineTo(dist - 9, -4.5);
+      ctx.lineTo(dist - 7, 0);
+      ctx.lineTo(dist - 9, 4.5);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 分頁 1：溫度與熱輻射 (Vacuum Chamber)
+    // =========================================================================
+    const canvasTemp = document.getElementById('canvas-temp');
+    const ctxTemp = canvasTemp.getContext('2d');
+    let t1Temp = 300; // °C
+    let t1Waves = [];
+    let t1SpawnAccum = 0;
+
+    const t1Slider = document.getElementById('t1-slider');
+    t1Slider.addEventListener('input', (e) => {
+      setTemp1(Number(e.target.value));
+    });
+
+    function setTemp1(val) {
+      t1Temp = Math.max(20, Math.min(1200, val));
+      t1Slider.value = t1Temp;
+      document.getElementById('t1-temp-badge').textContent = `${t1Temp} °C`;
+
+      // 計算相對輻射強度 (T/T0)^4，以 25°C (298.15K) 為 1x
+      const T = t1Temp + 273.15;
+      const T0 = 25 + 273.15;
+      const ratio = Math.pow(T / T0, 4);
+      document.getElementById('t1-rel-power').textContent = `相對強度：${ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)}x`;
+
+      // 能量條（使用對數/開根號平滑映射讓低溫也看得到一點，高溫接近滿條）
+      const norm = (t1Temp - 20) / (1200 - 20);
+      const barPct = Math.max(3, Math.min(100, 3 + Math.pow(norm, 1.35) * 97));
+      document.getElementById('t1-power-bar').style.width = `${barPct}%`;
+
+      const levelEl = document.getElementById('t1-level-text');
+      if (t1Temp < 80) {
+        levelEl.textContent = '微弱（紅外線）';
+        levelEl.className = 'text-base font-extrabold text-sky-600';
+      } else if (t1Temp < 250) {
+        levelEl.textContent = '低～中等（紅外線）';
+        levelEl.className = 'text-base font-extrabold text-teal-600';
+      } else if (t1Temp < 550) {
+        levelEl.textContent = '明顯增強（強紅外線）';
+        levelEl.className = 'text-base font-extrabold text-amber-600';
+      } else if (t1Temp < 900) {
+        levelEl.textContent = '強烈（開始發出紅光）';
+        levelEl.className = 'text-base font-extrabold text-orange-600';
+      } else {
+        levelEl.textContent = '極強（發出耀眼白黃光）';
+        levelEl.className = 'text-base font-extrabold text-red-600';
+      }
+    }
+
+    // 根據溫度計算金屬球顏色
+    function getSphereColor(temp) {
+      if (temp < 300) {
+        // 深灰 -> 略帶暗紅
+        const t = (temp - 20) / 280;
+        const r = Math.round(65 + t * 55);
+        const g = Math.round(70 + t * 5);
+        const b = Math.round(80 - t * 20);
+        return `rgb(${r},${g},${b})`;
+      } else if (temp < 650) {
+        // 暗紅 -> 亮紅
+        const t = (temp - 300) / 350;
+        const r = Math.round(120 + t * 125);
+        const g = Math.round(75 - t * 35);
+        const b = Math.round(60 - t * 40);
+        return `rgb(${r},${g},${b})`;
+      } else if (temp < 950) {
+        // 亮紅 -> 橘黃
+        const t = (temp - 650) / 300;
+        const r = 255;
+        const g = Math.round(40 + t * 155);
+        const b = Math.round(20 + t * 30);
+        return `rgb(${r},${g},${b})`;
+      } else {
+        // 橘黃 -> 亮白黃
+        const t = (temp - 950) / 250;
+        const r = 255;
+        const g = Math.round(195 + t * 58);
+        const b = Math.round(50 + t * 170);
+        return `rgb(${r},${g},${b})`;
+      }
+    }
+
+    function updateAndDrawTemp1(dt, now) {
+      const w = canvasTemp.width;
+      const h = canvasTemp.height;
+      if (w === 0 || h === 0) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const sphereR = Math.min(w, h) * 0.14;
+
+      // 背景：深色真空實驗艙
+      ctxTemp.fillStyle = '#090d16';
+      ctxTemp.fillRect(0, 0, w, h);
+
+      // 繪製真空玻璃罩輪廓
+      ctxTemp.save();
+      const domeW = Math.min(w * 0.78, h * 1.15);
+      const domeH = h * 0.84;
+      const domeX = cx - domeW / 2;
+      const domeY = cy - domeH / 2;
+      ctxTemp.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctxTemp.lineWidth = 3;
+      ctxTemp.beginPath();
+      ctxTemp.roundRect(domeX, domeY, domeW, domeH, 32);
+      ctxTemp.stroke();
+
+      // 玻璃反光條
+      ctxTemp.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctxTemp.lineWidth = 6;
+      ctxTemp.beginPath();
+      ctxTemp.moveTo(domeX + 18, domeY + 40);
+      ctxTemp.lineTo(domeX + 18, domeY + domeH - 40);
+      ctxTemp.stroke();
+
+      // 真空文字標示
+      ctxTemp.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctxTemp.font = `bold ${Math.max(11, Math.round(w * 0.018))}px "Noto Sans TC", sans-serif`;
+      ctxTemp.fillText('真空艙（無空氣介質）', domeX + 20, domeY + 28);
+      ctxTemp.restore();
+
+      // 產生輻射波
+      const norm = (t1Temp - 20) / 1180;
+      // 室溫時每秒約 2 條，1200°C 時每秒約 32 條
+      const spawnRate = 2 + Math.pow(norm, 1.45) * 30;
+      t1SpawnAccum += dt * spawnRate;
+
+      while (t1SpawnAccum >= 1) {
+        t1SpawnAccum -= 1;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 75 + norm * 165;
+        t1Waves.push({
+          angle,
+          dist: sphereR + 6,
+          maxDist: Math.min(domeW, domeH) * 0.48,
+          len: 32 + norm * 36,
+          speed,
+          amp: 2.5 + norm * 5.5,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // 更新並繪製輻射波
+      const waveColor = t1Temp < 300 ? '#f87171' : t1Temp < 750 ? '#fb923c' : '#fde047';
+      const waveWidth = 1.6 + norm * 2.2;
+
+      for (let i = t1Waves.length - 1; i >= 0; i--) {
+        const wv = t1Waves[i];
+        wv.dist += wv.speed * dt;
+        wv.phase += dt * (8 + norm * 10);
+
+        const progress = (wv.dist - sphereR) / (wv.maxDist - sphereR);
+        if (progress >= 1) {
+          t1Waves.splice(i, 1);
+          continue;
+        }
+        const alpha = Math.sin(progress * Math.PI) * (0.35 + norm * 0.65);
+        const x1 = cx + Math.cos(wv.angle) * wv.dist;
+        const y1 = cy + Math.sin(wv.angle) * wv.dist;
+        const x2 = cx + Math.cos(wv.angle) * (wv.dist + wv.len);
+        const y2 = cy + Math.sin(wv.angle) * (wv.dist + wv.len);
+
+        drawWavyArrow(ctxTemp, x1, y1, x2, y2, wv.amp, 0.22, wv.phase, waveColor, waveWidth, alpha);
+      }
+
+      // 繪製金屬球外發光 (Glow)
+      if (t1Temp > 150) {
+        const glowAlpha = Math.min(0.85, ((t1Temp - 150) / 1050) * 0.85);
+        const glowR = sphereR * (1.6 + norm * 1.4);
+        const grad = ctxTemp.createRadialGradient(cx, cy, sphereR * 0.5, cx, cy, glowR);
+        grad.addColorStop(0, t1Temp > 850 ? `rgba(254, 240, 138, ${glowAlpha})` : `rgba(249, 115, 22, ${glowAlpha})`);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctxTemp.fillStyle = grad;
+        ctxTemp.beginPath();
+        ctxTemp.arc(cx, cy, glowR, 0, Math.PI * 2);
+        ctxTemp.fill();
+      }
+
+      // 繪製金屬球支架
+      ctxTemp.strokeStyle = '#475569';
+      ctxTemp.lineWidth = 4;
+      ctxTemp.beginPath();
+      ctxTemp.moveTo(cx, cy + sphereR);
+      ctxTemp.lineTo(cx, domeY + domeH);
+      ctxTemp.stroke();
+
+      // 繪製發熱金屬球本體
+      const baseCol = getSphereColor(t1Temp);
+      const ballGrad = ctxTemp.createRadialGradient(
+        cx - sphereR * 0.3, cy - sphereR * 0.3, sphereR * 0.1,
+        cx, cy, sphereR
+      );
+      ballGrad.addColorStop(0, t1Temp > 900 ? '#ffffff' : '#e2e8f0');
+      ballGrad.addColorStop(0.25, baseCol);
+      ballGrad.addColorStop(1, '#1e293b');
+
+      ctxTemp.fillStyle = ballGrad;
+      ctxTemp.beginPath();
+      ctxTemp.arc(cx, cy, sphereR, 0, Math.PI * 2);
+      ctxTemp.fill();
+
+      // 球體中心溫度標籤
+      ctxTemp.fillStyle = t1Temp > 750 ? '#0f172a' : '#ffffff';
+      ctxTemp.font = `900 ${Math.max(14, Math.round(sphereR * 0.36))}px Inter, sans-serif`;
+      ctxTemp.textAlign = 'center';
+      ctxTemp.textBaseline = 'middle';
+      ctxTemp.fillText(`${t1Temp}°C`, cx, cy);
+      ctxTemp.textAlign = 'left';
+      ctxTemp.textBaseline = 'alphabetic';
+    }
+
+    // =========================================================================
+    // 分頁 2：顏色與熱輻射 (Color & Thermal Radiation)
+    // =========================================================================
+    const canvasColor = document.getElementById('canvas-color');
+    const ctxColor = canvasColor.getContext('2d');
+    const canvasChart = document.getElementById('canvas-chart');
+    const ctxChart = canvasChart.getContext('2d');
+
+    let cMode = 'absorb'; // 'absorb' | 'emit'
+    let cRunning = false;
+    let cSpeed = 1;
+    let cTime = 0; // 模擬分鐘數 (0 ~ 20 min)
+    const cMaxTime = 20;
+    let cTemps = { black: 25, gray: 25, white: 25 };
+    let cHistory = []; // [{t, black, gray, white}]
+    let cWaves = [];
+    let cWaveAccum = 0;
+
+    function setColorMode(mode) {
+      cMode = mode;
+      const btnAbs = document.getElementById('c-mode-absorb');
+      const btnEmit = document.getElementById('c-mode-emit');
+      const titleEl = document.getElementById('c-exp-title');
+
+      if (mode === 'absorb') {
+        btnAbs.className = 'px-4 py-2 rounded-lg text-sm font-extrabold transition bg-orange-500 text-white shadow';
+        btnEmit.className = 'px-4 py-2 rounded-lg text-sm font-extrabold transition text-slate-600 hover:bg-slate-200';
+        titleEl.textContent = '吸熱實驗：加熱燈等距照射三色金屬罐';
+      } else {
+        btnEmit.className = 'px-4 py-2 rounded-lg text-sm font-extrabold transition bg-sky-600 text-white shadow';
+        btnAbs.className = 'px-4 py-2 rounded-lg text-sm font-extrabold transition text-slate-600 hover:bg-slate-200';
+        titleEl.textContent = '散熱實驗：85°C 熱水於 25°C 室溫中冷卻';
+      }
+      resetColorSim();
+    }
+
+    function setColorSpeed(spd) {
+      cSpeed = spd;
+      [1, 2, 5].forEach(s => {
+        const el = document.getElementById(`spd-${s}`);
+        if (s === spd) {
+          el.className = 'spd-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white';
+        } else {
+          el.className = 'spd-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200';
+        }
+      });
+    }
+
+    function toggleColorSim() {
+      if (cTime >= cMaxTime) resetColorSim();
+      cRunning = !cRunning;
+      const btn = document.getElementById('c-play-btn');
+      if (cRunning) {
+        btn.textContent = '⏸ 暫停實驗';
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow transition';
+      } else {
+        btn.textContent = '▶ 繼續實驗';
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition';
+      }
+    }
+
+    function resetColorSim() {
+      cRunning = false;
+      cTime = 0;
+      const initT = cMode === 'absorb' ? 25 : 85;
+      cTemps = { black: initT, gray: initT, white: initT };
+      cHistory = [{ t: 0, black: initT, gray: initT, white: initT }];
+      cWaves = [];
+      document.getElementById('c-play-btn').textContent = '▶ 開始實驗';
+      document.getElementById('c-play-btn').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition';
+      updateColorReadouts();
+      drawColorChart();
+    }
+
+    function updateColorReadouts() {
+      document.getElementById('c-timer').textContent = `經過時間：${cTime.toFixed(1)} 分鐘`;
+      document.getElementById('c-val-black').textContent = `${cTemps.black.toFixed(1)}°C`;
+      document.getElementById('c-val-gray').textContent = `${cTemps.gray.toFixed(1)}°C`;
+      document.getElementById('c-val-white').textContent = `${cTemps.white.toFixed(1)}°C`;
+    }
+
+    function updateAndDrawColor(dt) {
+      const w = canvasColor.width;
+      const h = canvasColor.height;
+      if (w === 0 || h === 0) return;
+
+      // 物理模擬推進
+      if (cRunning && cTime < cMaxTime) {
+        const simDt = dt * 0.85 * cSpeed; // 模擬分鐘增量
+        cTime = Math.min(cMaxTime, cTime + simDt);
+
+        if (cMode === 'absorb') {
+          // 照燈升溫：黑色吸收率最高，白色最低
+          cTemps.black += (78 - cTemps.black) * 0.14 * simDt;
+          cTemps.gray += (60 - cTemps.gray) * 0.10 * simDt;
+          cTemps.white += (40 - cTemps.white) * 0.06 * simDt;
+        } else {
+          // 85°C 熱水於 25°C 室溫冷卻：黑色輻射散熱最快，白色最慢
+          const room = 25;
+          cTemps.black -= (cTemps.black - room) * 0.13 * simDt;
+          cTemps.gray -= (cTemps.gray - room) * 0.08 * simDt;
+          cTemps.white -= (cTemps.white - room) * 0.04 * simDt;
+        }
+
+        const last = cHistory[cHistory.length - 1];
+        if (!last || cTime - last.t >= 0.25 || cTime >= cMaxTime) {
+          cHistory.push({ t: cTime, black: cTemps.black, gray: cTemps.gray, white: cTemps.white });
+        }
+
+        if (cTime >= cMaxTime) {
+          cRunning = false;
+          document.getElementById('c-play-btn').textContent = '↺ 重新實驗';
+          document.getElementById('c-play-btn').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow transition';
+        }
+        updateColorReadouts();
+        drawColorChart();
+      }
+
+      // 繪製實驗場景
+      ctxColor.fillStyle = '#0f172a';
+      ctxColor.fillRect(0, 0, w, h);
+
+      // 實驗桌面
+      const tableY = h * 0.80;
+      ctxColor.fillStyle = '#334155';
+      ctxColor.fillRect(0, tableY, w, h - tableY);
+      ctxColor.fillStyle = '#475569';
+      ctxColor.fillRect(0, tableY, w, 6);
+
+      // 三個金屬罐位置
+      const canW = w * 0.15;
+      const canH = h * 0.28;
+      const canY = tableY - canH;
+      const cans = [
+        { key: 'black', label: '黑色罐', x: w * 0.22, fill: '#18181b', stroke: '#52525b', text: '#ffffff' },
+        { key: 'gray',  label: '灰色罐', x: w * 0.50, fill: '#64748b', stroke: '#94a3b8', text: '#ffffff' },
+        { key: 'white', label: '白色罐', x: w * 0.78, fill: '#f8fafc', stroke: '#cbd5e1', text: '#0f172a' }
+      ];
+
+      // 上方加熱燈
+      const lampX = w * 0.5;
+      const lampY = h * 0.13;
+      const lampOn = (cMode === 'absorb' && (cRunning || cTime > 0));
+
+      if (lampOn) {
+        const beamGrad = ctxColor.createRadialGradient(lampX, lampY + 10, 10, lampX, lampY + h * 0.35, w * 0.45);
+        beamGrad.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+        beamGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctxColor.fillStyle = beamGrad;
+        ctxColor.beginPath();
+        ctxColor.moveTo(lampX - 28, lampY + 12);
+        ctxColor.lineTo(w * 0.08, tableY);
+        ctxColor.lineTo(w * 0.92, tableY);
+        ctxColor.lineTo(lampX + 28, lampY + 12);
+        ctxColor.closePath();
+        ctxColor.fill();
+      }
+
+      // 燈罩與燈泡
+      ctxColor.fillStyle = '#475569';
+      ctxColor.beginPath();
+      ctxColor.moveTo(lampX - 42, lampY + 14);
+      ctxColor.lineTo(lampX - 24, lampY - 16);
+      ctxColor.lineTo(lampX + 24, lampY - 16);
+      ctxColor.lineTo(lampX + 42, lampY + 14);
+      ctxColor.closePath();
+      ctxColor.fill();
+
+      ctxColor.fillStyle = lampOn ? '#fef08a' : '#64748b';
+      ctxColor.beginPath();
+      ctxColor.arc(lampX, lampY + 14, 15, 0, Math.PI);
+      ctxColor.fill();
+
+      ctxColor.fillStyle = '#cbd5e1';
+      ctxColor.font = `bold ${Math.max(11, Math.round(w * 0.022))}px "Noto Sans TC", sans-serif`;
+      ctxColor.textAlign = 'center';
+      ctxColor.fillText(cMode === 'absorb' ? (lampOn ? '加熱燈 (開啟)' : '加熱燈 (待命)') : '加熱燈 (關閉)', lampX, lampY - 22);
+
+      // 繪製金屬罐與電子溫度計
+      cans.forEach(can => {
+        const temp = cTemps[can.key];
+        const heatNorm = Math.max(0, Math.min(1, (temp - 25) / 60));
+
+        // 吸熱或高溫微紅光暈
+        if (heatNorm > 0.15) {
+          const glow = ctxColor.createRadialGradient(can.x, canY + canH / 2, canW * 0.2, can.x, canY + canH / 2, canW * 0.95);
+          glow.addColorStop(0, `rgba(239, 68, 68, ${heatNorm * 0.35})`);
+          glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctxColor.fillStyle = glow;
+          ctxColor.beginPath();
+          ctxColor.arc(can.x, canY + canH / 2, canW * 0.95, 0, Math.PI * 2);
+          ctxColor.fill();
+        }
+
+        // 罐身
+        ctxColor.fillStyle = can.fill;
+        ctxColor.strokeStyle = can.stroke;
+        ctxColor.lineWidth = 2.5;
+        ctxColor.beginPath();
+        ctxColor.roundRect(can.x - canW / 2, canY, canW, canH, 10);
+        ctxColor.fill();
+        ctxColor.stroke();
+
+        // 罐內文字
+        ctxColor.fillStyle = can.text;
+        ctxColor.font = `bold ${Math.max(12, Math.round(w * 0.025))}px "Noto Sans TC", sans-serif`;
+        ctxColor.textAlign = 'center';
+        ctxColor.fillText(can.label, can.x, canY + canH * 0.55);
+
+        // 電子溫度計顯示框（在罐子上方）
+        const boxW = Math.max(66, canW * 0.92);
+        const boxH = 26;
+        const boxY = canY - 36;
+        ctxColor.fillStyle = '#020617';
+        ctxColor.strokeStyle = '#38bdf8';
+        ctxColor.lineWidth = 1.5;
+        ctxColor.beginPath();
+        ctxColor.roundRect(can.x - boxW / 2, boxY, boxW, boxH, 6);
+        ctxColor.fill();
+        ctxColor.stroke();
+
+        // 溫度計探針
+        ctxColor.strokeStyle = '#94a3b8';
+        ctxColor.lineWidth = 2;
+        ctxColor.beginPath();
+        ctxColor.moveTo(can.x, boxY + boxH);
+        ctxColor.lineTo(can.x, canY);
+        ctxColor.stroke();
+
+        ctxColor.fillStyle = '#38bdf8';
+        ctxColor.font = `800 ${Math.max(12, Math.round(w * 0.024))}px Inter, sans-serif`;
+        ctxColor.fillText(`${temp.toFixed(1)}°C`, can.x, boxY + 17);
+      });
+
+      // 紅外線波動畫
+      const showWaves = document.getElementById('c-show-waves').checked;
+      if (showWaves && cRunning) {
+        cWaveAccum += dt * (3.5 + cSpeed * 1.2);
+        while (cWaveAccum >= 1) {
+          cWaveAccum -= 1;
+          if (cMode === 'absorb') {
+            // 從燈泡發射向三個罐子
+            cans.forEach((can, idx) => {
+              cWaves.push({
+                type: 'in',
+                canIdx: idx,
+                x: lampX,
+                y: lampY + 18,
+                tx: can.x + (Math.random() - 0.5) * canW * 0.5,
+                ty: canY + canH * 0.25,
+                progress: 0,
+                phase: Math.random() * 6
+              });
+            });
+          } else {
+            // 散熱模式：黑色發射多、灰色中等、白色少
+            const probs = [1.0, 0.55, 0.22];
+            cans.forEach((can, idx) => {
+              if (Math.random() < probs[idx]) {
+                const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+                cWaves.push({
+                  type: 'out',
+                  x: can.x + Math.cos(ang) * (canW * 0.45),
+                  y: canY + canH * 0.45 + Math.sin(ang) * (canH * 0.25),
+                  ang,
+                  dist: 0,
+                  maxDist: 55 + Math.random() * 25,
+                  phase: Math.random() * 6
+                });
+              }
+            });
+          }
+        }
+      }
+
+      // 更新並繪製波
+      for (let i = cWaves.length - 1; i >= 0; i--) {
+        const wv = cWaves[i];
+        wv.phase += dt * 10;
+
+        if (wv.type === 'in') {
+          wv.progress += dt * 1.4;
+          if (wv.progress >= 1) {
+            // 撞到罐子後：白色大機率反射，灰色部分反射，黑色幾乎全吸收
+            const reflectProb = wv.canIdx === 2 ? 0.85 : wv.canIdx === 1 ? 0.40 : 0.08;
+            if (Math.random() < reflectProb) {
+              cWaves.push({
+                type: 'reflect',
+                x: wv.tx,
+                y: wv.ty,
+                ang: -Math.PI * 0.25 - Math.random() * Math.PI * 0.5,
+                dist: 0,
+                maxDist: 65,
+                phase: wv.phase
+              });
+            }
+            cWaves.splice(i, 1);
+            continue;
+          }
+          if (showWaves) {
+            const p0 = Math.max(0, wv.progress - 0.22);
+            const x1 = wv.x + (wv.tx - wv.x) * p0;
+            const y1 = wv.y + (wv.ty - wv.y) * p0;
+            const x2 = wv.x + (wv.tx - wv.x) * wv.progress;
+            const y2 = wv.y + (wv.ty - wv.y) * wv.progress;
+            drawWavyArrow(ctxColor, x1, y1, x2, y2, 3.5, 0.22, wv.phase, '#fde047', 2, 0.9);
+          }
+        } else if (wv.type === 'reflect') {
+          wv.dist += dt * 120;
+          if (wv.dist >= wv.maxDist) {
+            cWaves.splice(i, 1);
+            continue;
+          }
+          if (showWaves) {
+            const alpha = 1 - wv.dist / wv.maxDist;
+            const x1 = wv.x + Math.cos(wv.ang) * wv.dist;
+            const y1 = wv.y + Math.sin(wv.ang) * wv.dist;
+            const x2 = wv.x + Math.cos(wv.ang) * (wv.dist + 28);
+            const y2 = wv.y + Math.sin(wv.ang) * (wv.dist + 28);
+            drawWavyArrow(ctxColor, x1, y1, x2, y2, 3, 0.24, wv.phase, '#bae6fd', 1.8, alpha);
+          }
+        } else if (wv.type === 'out') {
+          wv.dist += dt * 85;
+          if (wv.dist >= wv.maxDist) {
+            cWaves.splice(i, 1);
+            continue;
+          }
+          if (showWaves) {
+            const alpha = Math.sin((wv.dist / wv.maxDist) * Math.PI);
+            const x1 = wv.x + Math.cos(wv.ang) * wv.dist;
+            const y1 = wv.y + Math.sin(wv.ang) * wv.dist;
+            const x2 = wv.x + Math.cos(wv.ang) * (wv.dist + 26);
+            const y2 = wv.y + Math.sin(wv.ang) * (wv.dist + 26);
+            drawWavyArrow(ctxColor, x1, y1, x2, y2, 3.2, 0.24, wv.phase, '#fb7185', 2, alpha);
+          }
+        }
+      }
+      ctxColor.textAlign = 'left';
+    }
+
+    // 繪製 T-t 折線圖
+    function drawColorChart() {
+      const w = canvasChart.width;
+      const h = canvasChart.height;
+      if (w === 0 || h === 0) return;
+
+      ctxChart.fillStyle = '#ffffff';
+      ctxChart.fillRect(0, 0, w, h);
+
+      const padL = 44, padR = 16, padT = 18, padB = 32;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const minT = 20, maxT = 90;
+
+      // 格線與 Y 軸刻度
+      ctxChart.strokeStyle = '#e2e8f0';
+      ctxChart.lineWidth = 1;
+      ctxChart.fillStyle = '#64748b';
+      ctxChart.font = 'bold 11px Inter, sans-serif';
+      ctxChart.textAlign = 'right';
+      ctxChart.textBaseline = 'middle';
+
+      for (let t = 20; t <= 90; t += 10) {
+        const y = padT + plotH - ((t - minT) / (maxT - minT)) * plotH;
+        ctxChart.beginPath();
+        ctxChart.moveTo(padL, y);
+        ctxChart.lineTo(w - padR, y);
+        ctxChart.stroke();
+        ctxChart.fillText(`${t}°C`, padL - 6, y);
+      }
+
+      // X 軸刻度
+      ctxChart.textAlign = 'center';
+      ctxChart.textBaseline = 'top';
+      for (let m = 0; m <= cMaxTime; m += 5) {
+        const x = padL + (m / cMaxTime) * plotW;
+        ctxChart.beginPath();
+        ctxChart.moveTo(x, padT);
+        ctxChart.lineTo(x, padT + plotH);
+        ctxChart.stroke();
+        ctxChart.fillText(`${m}分`, x, padT + plotH + 6);
+      }
+
+      // 座標軸線
+      ctxChart.strokeStyle = '#475569';
+      ctxChart.lineWidth = 1.5;
+      ctxChart.beginPath();
+      ctxChart.moveTo(padL, padT);
+      ctxChart.lineTo(padL, padT + plotH);
+      ctxChart.lineTo(w - padR, padT + plotH);
+      ctxChart.stroke();
+
+      // 繪製三條曲線
+      const series = [
+        { key: 'white', color: '#38bdf8', dash: [6, 4], width: 2.5 }, // 白色罐以亮藍虛線+邊框易於辨識
+        { key: 'gray',  color: '#64748b', dash: [], width: 2.8 },
+        { key: 'black', color: '#0f172a', dash: [], width: 3.2 }
+      ];
+
+      series.forEach(s => {
+        if (cHistory.length < 2) return;
+        ctxChart.save();
+        ctxChart.strokeStyle = s.color;
+        ctxChart.lineWidth = s.width;
+        ctxChart.setLineDash(s.dash);
+        ctxChart.beginPath();
+        cHistory.forEach((pt, idx) => {
+          const x = padL + (pt.t / cMaxTime) * plotW;
+          const y = padT + plotH - ((pt[s.key] - minT) / (maxT - minT)) * plotH;
+          if (idx === 0) ctxChart.moveTo(x, y);
+          else ctxChart.lineTo(x, y);
+        });
+        ctxChart.stroke();
+        ctxChart.restore();
+      });
+
+      // 圖例
+      ctxChart.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctxChart.textAlign = 'left';
+      ctxChart.fillStyle = '#0f172a';
+      ctxChart.fillText('━ 黑色罐', padL + 8, padT + 10);
+      ctxChart.fillStyle = '#64748b';
+      ctxChart.fillText('━ 灰色罐', padL + 68, padT + 10);
+      ctxChart.fillStyle = '#0284c7';
+      ctxChart.fillText('┅ 白色罐', padL + 128, padT + 10);
+    }
+
+    // =========================================================================
+    // 分頁 3：熱顯像儀模擬器 (Thermal Camera Simulator)
+    // =========================================================================
+    const canvasThermal = document.getElementById('canvas-thermal');
+    const ctxThermal = canvasThermal.getContext('2d');
+    const canvasColorbar = document.getElementById('canvas-colorbar');
+    const ctxColorbar = canvasColorbar.getContext('2d');
+
+    // 離屏畫布（固定邏輯解析度 800x500，確保測溫精準且效能極佳）
+    const TH_W = 800, TH_H = 500;
+    const offVisible = document.createElement('canvas');
+    offVisible.width = TH_W; offVisible.height = TH_H;
+    const ctxVis = offVisible.getContext('2d');
+
+    const offTemp = document.createElement('canvas');
+    offTemp.width = TH_W; offTemp.height = TH_H;
+    const ctxTmp = offTemp.getContext('2d', { willReadFrequently: true });
+
+    const offThermal = document.createElement('canvas');
+    offThermal.width = TH_W; offThermal.height = TH_H;
+    const ctxThImg = offThermal.getContext('2d');
+
+    let tempMapData = null; // Uint8ClampedArray
+    let thMode = 'lens'; // 'lens' | 'split' | 'full'
+    let thPalette = 'ironbow'; // 'ironbow' | 'rainbow' | 'grayscale'
+
+    // 動態場景狀態
+    let thLampOn = true;
+    let thLampTemp = 65; // 動態趨近目標溫度
+    let thCoffeeIced = false;
+    let thCoffeeTemp = 82;
+    let thRoomMode = 0; // 0: 24°C, 1: 12°C (冬), 2: 30°C (夏)
+    let thRoomTemp = 24;
+
+    // 游標與拉桿狀態 (以邏輯座標 0~TH_W, 0~TH_H 儲存)
+    let thPointer = { x: TH_W * 0.5, y: TH_H * 0.5, active: false };
+    let thSplitX = TH_W * 0.5;
+    let thDraggingSplit = false;
+
+    // 偽彩色盤 LUT (0~255 -> [r, g, b])
+    const PALETTES = {};
+    function buildPalettes() {
+      const lerpStops = (stops) => {
+        const lut = new Uint8Array(256 * 3);
+        for (let i = 0; i < 256; i++) {
+          const t = i / 255;
+          let s0 = stops[0], s1 = stops[stops.length - 1];
+          for (let j = 0; j < stops.length - 1; j++) {
+            if (t >= stops[j][0] && t <= stops[j + 1][0]) {
+              s0 = stops[j]; s1 = stops[j + 1]; break;
+            }
+          }
+          const f = s1[0] === s0[0] ? 0 : (t - s0[0]) / (s1[0] - s0[0]);
+          lut[i * 3]     = Math.round(s0[1] + (s1[1] - s0[1]) * f);
+          lut[i * 3 + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * f);
+          lut[i * 3 + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * f);
+        }
+        return lut;
+      };
+
+      // Ironbow: 深藍紫 -> 紫紅 -> 橘紅 -> 黃 -> 亮白
+      PALETTES.ironbow = lerpStops([
+        [0.00, 12, 8, 45],
+        [0.20, 68, 12, 120],
+        [0.42, 175, 25, 95],
+        [0.65, 235, 95, 20],
+        [0.85, 252, 215, 45],
+        [1.00, 255, 255, 245]
+      ]);
+
+      // Rainbow: 深藍 -> 青 -> 綠 -> 黃 -> 紅 -> 白
+      PALETTES.rainbow = lerpStops([
+        [0.00, 15, 15, 90],
+        [0.22, 0, 140, 255],
+        [0.45, 20, 210, 110],
+        [0.68, 250, 230, 30],
+        [0.88, 240, 40, 25],
+        [1.00, 255, 255, 255]
+      ]);
+
+      // Grayscale
+      PALETTES.grayscale = lerpStops([
+        [0.00, 10, 10, 15],
+        [1.00, 255, 255, 255]
+      ]);
+    }
+    buildPalettes();
+
+    function drawColorbar() {
+      const w = canvasColorbar.width;
+      const h = canvasColorbar.height;
+      const lut = PALETTES[thPalette];
+      for (let y = 0; y < h; y++) {
+        const idx = Math.round((1 - y / (h - 1)) * 255);
+        ctxColorbar.fillStyle = `rgb(${lut[idx * 3]},${lut[idx * 3 + 1]},${lut[idx * 3 + 2]})`;
+        ctxColorbar.fillRect(0, y, w, 1);
+      }
+    }
+
+    function setThermalMode(mode) {
+      thMode = mode;
+      ['lens', 'split', 'full'].forEach(m => {
+        const btn = document.getElementById(`th-mode-${m}`);
+        if (m === mode) {
+          btn.className = 'th-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow transition';
+        } else {
+          btn.className = 'th-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+    }
+
+    function setThermalPalette(pal) {
+      thPalette = pal;
+      drawColorbar();
+      applyThermalLUT();
+    }
+
+    function toggleLamp() {
+      thLampOn = !thLampOn;
+      document.getElementById('th-lamp-status').textContent = thLampOn ? '目前：開啟（加熱中）' : '目前：關閉（冷卻中）';
+      const badge = document.getElementById('th-lamp-badge');
+      badge.textContent = thLampOn ? 'ON' : 'OFF';
+      badge.className = thLampOn ? 'px-2 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold' : 'px-2 py-1 rounded-lg bg-slate-400 text-white text-xs font-bold';
+    }
+
+    function toggleCoffeeIce() {
+      thCoffeeIced = !thCoffeeIced;
+      document.getElementById('th-coffee-status').textContent = thCoffeeIced ? '目前：已加冰塊（降溫中）' : '目前：滾燙熱咖啡';
+      const badge = document.getElementById('th-coffee-badge');
+      badge.textContent = thCoffeeIced ? '冰' : '熱';
+      badge.className = thCoffeeIced ? 'px-2 py-1 rounded-lg bg-blue-500 text-white text-xs font-bold' : 'px-2 py-1 rounded-lg bg-red-500 text-white text-xs font-bold';
+    }
+
+    function toggleRoomTemp() {
+      thRoomMode = (thRoomMode + 1) % 3;
+      const configs = [
+        { t: 24, label: '目前：舒適室溫 (24°C)', badge: '24°C' },
+        { t: 12, label: '目前：冬天冷房 (12°C)', badge: '12°C' },
+        { t: 30, label: '目前：夏天熱房 (30°C)', badge: '30°C' }
+      ];
+      thRoomTemp = configs[thRoomMode].t;
+      document.getElementById('th-room-status').textContent = configs[thRoomMode].label;
+      document.getElementById('th-room-badge').textContent = configs[thRoomMode].badge;
+      document.getElementById('leg-room').textContent = `${thRoomTemp}°C`;
+      updateThermalBuffers();
+    }
+
+    // 將溫度 (°C, 0~90) 轉為灰階值 (0~255)
+    function tempToByte(t) {
+      return Math.max(0, Math.min(255, Math.round((t / 90) * 255)));
+    }
+    function byteToTemp(b) {
+      return (b / 255) * 90;
+    }
+
+    // 繪製可見光場景與溫度場 (offVisible & offTemp)
+    function updateThermalBuffers() {
+      // ---------- 1. 可見光場景 ----------
+      ctxVis.fillStyle = thRoomMode === 1 ? '#dbeafe' : thRoomMode === 2 ? '#fef3c7' : '#e2e8f0';
+      ctxVis.fillRect(0, 0, TH_W, TH_H);
+
+      // 窗戶
+      ctxVis.fillStyle = thRoomMode === 1 ? '#93c5fd' : '#bae6fd';
+      ctxVis.fillRect(40, 35, 170, 140);
+      ctxVis.strokeStyle = '#ffffff';
+      ctxVis.lineWidth = 6;
+      ctxVis.strokeRect(40, 35, 170, 140);
+      ctxVis.beginPath();
+      ctxVis.moveTo(125, 35); ctxVis.lineTo(125, 175);
+      ctxVis.moveTo(40, 105); ctxVis.lineTo(210, 105);
+      ctxVis.stroke();
+
+      // 木質書桌
+      ctxVis.fillStyle = '#b45309';
+      ctxVis.fillRect(0, 330, TH_W, 170);
+      ctxVis.fillStyle = '#d97706';
+      ctxVis.fillRect(0, 330, TH_W, 18);
+
+      // 檯燈 (右上)
+      ctxVis.strokeStyle = '#334155';
+      ctxVis.lineWidth = 10;
+      ctxVis.beginPath();
+      ctxVis.moveTo(690, 345); ctxVis.lineTo(720, 200); ctxVis.lineTo(650, 130);
+      ctxVis.stroke();
+      ctxVis.fillStyle = '#475569';
+      ctxVis.beginPath();
+      ctxVis.ellipse(690, 345, 42, 12, 0, 0, Math.PI * 2);
+      ctxVis.fill();
+      // 燈罩
+      ctxVis.fillStyle = '#1e293b';
+      ctxVis.beginPath();
+      ctxVis.moveTo(615, 165); ctxVis.lineTo(645, 115); ctxVis.lineTo(685, 145); ctxVis.lineTo(665, 185);
+      ctxVis.closePath();
+      ctxVis.fill();
+      // 燈泡
+      ctxVis.fillStyle = thLampOn ? '#fef08a' : '#94a3b8';
+      ctxVis.beginPath();
+      ctxVis.arc(642, 168, 16, 0, Math.PI * 2);
+      ctxVis.fill();
+
+      // 筆記型電腦 (左中)
+      ctxVis.fillStyle = '#334155';
+      ctxVis.beginPath();
+      ctxVis.roundRect(70, 195, 190, 130, 10);
+      ctxVis.fill();
+      ctxVis.fillStyle = '#38bdf8';
+      ctxVis.fillRect(82, 207, 166, 104);
+      // 筆電底座
+      ctxVis.fillStyle = '#64748b';
+      ctxVis.beginPath();
+      ctxVis.moveTo(70, 325); ctxVis.lineTo(260, 325); ctxVis.lineTo(285, 360); ctxVis.lineTo(50, 360);
+      ctxVis.closePath();
+      ctxVis.fill();
+
+      // 趴在桌上的貓咪 (中)
+      ctxVis.fillStyle = '#f59e0b';
+      // 身體
+      ctxVis.beginPath();
+      ctxVis.ellipse(395, 325, 72, 42, 0, 0, Math.PI * 2);
+      ctxVis.fill();
+      // 頭
+      ctxVis.beginPath();
+      ctxVis.arc(335, 295, 32, 0, Math.PI * 2);
+      ctxVis.fill();
+      // 耳朵
+      ctxVis.beginPath();
+      ctxVis.moveTo(312, 275); ctxVis.lineTo(315, 248); ctxVis.lineTo(332, 266);
+      ctxVis.moveTo(342, 266); ctxVis.lineTo(358, 248); ctxVis.lineTo(362, 275);
+      ctxVis.fill();
+      // 眼睛與微笑
+      ctxVis.strokeStyle = '#451a03';
+      ctxVis.lineWidth = 2.5;
+      ctxVis.beginPath();
+      ctxVis.arc(325, 295, 4, 0, Math.PI);
+      ctxVis.arc(345, 295, 4, 0, Math.PI);
+      ctxVis.stroke();
+
+      // 課本 (右下)
+      ctxVis.fillStyle = '#10b981';
+      ctxVis.beginPath();
+      ctxVis.roundRect(570, 395, 150, 58, 6);
+      ctxVis.fill();
+      ctxVis.fillStyle = '#ecfdf5';
+      ctxVis.fillRect(580, 405, 130, 12);
+
+      // 熱咖啡杯 (右中)
+      ctxVis.fillStyle = '#ffffff';
+      ctxVis.strokeStyle = '#cbd5e1';
+      ctxVis.lineWidth = 3;
+      ctxVis.beginPath();
+      ctxVis.roundRect(530, 270, 62, 74, 8);
+      ctxVis.fill();
+      ctxVis.stroke();
+      // 杯把
+      ctxVis.beginPath();
+      ctxVis.arc(592, 305, 16, -Math.PI / 2, Math.PI / 2);
+      ctxVis.stroke();
+      // 咖啡液面
+      ctxVis.fillStyle = thCoffeeIced ? '#78350f' : '#451a03';
+      ctxVis.beginPath();
+      ctxVis.ellipse(561, 274, 28, 8, 0, 0, Math.PI * 2);
+      ctxVis.fill();
+      if (thCoffeeIced) {
+        // 冰塊
+        ctxVis.fillStyle = '#bae6fd';
+        ctxVis.fillRect(546, 268, 12, 10);
+        ctxVis.fillRect(564, 269, 11, 9);
+      }
+
+      // 冰水杯 (左下)
+      ctxVis.fillStyle = 'rgba(186, 230, 253, 0.75)';
+      ctxVis.strokeStyle = '#38bdf8';
+      ctxVis.lineWidth = 3;
+      ctxVis.beginPath();
+      ctxVis.roundRect(120, 385, 58, 76, 8);
+      ctxVis.fill();
+      ctxVis.stroke();
+      // 冰塊
+      ctxVis.fillStyle = '#e0f2fe';
+      ctxVis.fillRect(130, 396, 16, 16);
+      ctxVis.fillRect(150, 402, 15, 15);
+      ctxVis.fillRect(138, 420, 16, 16);
+
+      // 標籤文字（可見光層）
+      const labels = [
+        { text: '筆電', x: 165, y: 185 },
+        { text: '貓咪', x: 395, y: 268 },
+        { text: thCoffeeIced ? '冰咖啡' : '熱咖啡', x: 561, y: 256 },
+        { text: '檯燈', x: 660, y: 105 },
+        { text: '冰水杯', x: 149, y: 478 },
+        { text: '課本', x: 645, y: 472 }
+      ];
+      ctxVis.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctxVis.textAlign = 'center';
+      labels.forEach(lb => {
+        ctxVis.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        ctxVis.beginPath();
+        ctxVis.roundRect(lb.x - 28, lb.y - 15, 56, 22, 6);
+        ctxVis.fill();
+        ctxVis.fillStyle = '#ffffff';
+        ctxVis.fillText(lb.text, lb.x, lb.y + 1);
+      });
+
+      // ---------- 2. 溫度場 (offTemp) ----------
+      const bgByte = tempToByte(thRoomTemp);
+      ctxTmp.fillStyle = `rgb(${bgByte},${bgByte},${bgByte})`;
+      ctxTmp.fillRect(0, 0, TH_W, TH_H);
+
+      // 窗戶略涼
+      const winB = tempToByte(Math.max(5, thRoomTemp - 5));
+      ctxTmp.fillStyle = `rgb(${winB},${winB},${winB})`;
+      ctxTmp.fillRect(40, 35, 170, 140);
+
+      // 輔助：繪製平滑熱點
+      const drawHeatBlob = (x, y, r, temp) => {
+        const b = tempToByte(temp);
+        const grad = ctxTmp.createRadialGradient(x, y, r * 0.25, x, y, r);
+        grad.addColorStop(0, `rgba(${b},${b},${b},1)`);
+        grad.addColorStop(1, `rgba(${b},${b},${b},0)`);
+        ctxTmp.fillStyle = grad;
+        ctxTmp.beginPath();
+        ctxTmp.arc(x, y, r, 0, Math.PI * 2);
+        ctxTmp.fill();
+      };
+
+      // 檯燈熱源
+      drawHeatBlob(642, 168, 52, thLampTemp);
+      if (thLampTemp > 35) drawHeatBlob(650, 150, 32, thLampTemp * 0.88);
+
+      // 筆電（螢幕微溫 34°C，底座散熱口 46°C）
+      const scrB = tempToByte(34);
+      ctxTmp.fillStyle = `rgb(${scrB},${scrB},${scrB})`;
+      ctxTmp.fillRect(82, 207, 166, 104);
+      drawHeatBlob(165, 336, 65, 46);
+
+      // 貓咪（38°C）
+      const catB = tempToByte(38);
+      ctxTmp.fillStyle = `rgb(${catB},${catB},${catB})`;
+      ctxTmp.beginPath();
+      ctxTmp.ellipse(395, 325, 70, 40, 0, 0, Math.PI * 2);
+      ctxTmp.fill();
+      ctxTmp.beginPath();
+      ctxTmp.arc(335, 295, 31, 0, Math.PI * 2);
+      ctxTmp.fill();
+      drawHeatBlob(395, 325, 55, 39);
+
+      // 咖啡杯（動態溫度 thCoffeeTemp）
+      const cofB = tempToByte(thCoffeeTemp);
+      ctxTmp.fillStyle = `rgb(${cofB},${cofB},${cofB})`;
+      ctxTmp.beginPath();
+      ctxTmp.roundRect(532, 272, 58, 70, 8);
+      ctxTmp.fill();
+      if (thCoffeeTemp > 45) {
+        // 熱蒸氣微熱區
+        drawHeatBlob(561, 245, 36, thCoffeeTemp * 0.65);
+      }
+
+      // 冰水杯（3°C）
+      const iceB = tempToByte(3);
+      ctxTmp.fillStyle = `rgb(${iceB},${iceB},${iceB})`;
+      ctxTmp.beginPath();
+      ctxTmp.roundRect(120, 385, 58, 76, 8);
+      ctxTmp.fill();
+      drawHeatBlob(149, 423, 45, 6);
+
+      // 讀取溫度像素資料並轉換為熱顯像圖
+      tempMapData = ctxTmp.getImageData(0, 0, TH_W, TH_H).data;
+      applyThermalLUT();
+    }
+
+    function applyThermalLUT() {
+      if (!tempMapData) return;
+      const outImg = ctxThImg.createImageData(TH_W, TH_H);
+      const dst = outImg.data;
+      const lut = PALETTES[thPalette];
+
+      for (let i = 0; i < tempMapData.length; i += 4) {
+        const idx = tempMapData[i] * 3;
+        dst[i]     = lut[idx];
+        dst[i + 1] = lut[idx + 1];
+        dst[i + 2] = lut[idx + 2];
+        dst[i + 3] = 255;
+      }
+      ctxThImg.putImageData(outImg, 0, 0);
+    }
+
+    function updateAndDrawThermal(dt) {
+      const w = canvasThermal.width;
+      const h = canvasThermal.height;
+      if (w === 0 || h === 0) return;
+
+      // 平滑更新動態物體溫度（檯燈、咖啡）
+      let needUpdate = false;
+      const targetLamp = thLampOn ? 65 : thRoomTemp;
+      if (Math.abs(thLampTemp - targetLamp) > 0.2) {
+        thLampTemp += (targetLamp - thLampTemp) * Math.min(1, dt * 1.8);
+        document.getElementById('leg-lamp').textContent = `${Math.round(thLampTemp)}°C`;
+        needUpdate = true;
+      }
+      const targetCoffee = thCoffeeIced ? 8 : 82;
+      if (Math.abs(thCoffeeTemp - targetCoffee) > 0.2) {
+        thCoffeeTemp += (targetCoffee - thCoffeeTemp) * Math.min(1, dt * 1.8);
+        document.getElementById('leg-coffee').textContent = `${Math.round(thCoffeeTemp)}°C`;
+        needUpdate = true;
+      }
+      if (needUpdate) {
+        updateThermalBuffers();
+      }
+
+      // 繪製底層與熱顯像層
+      ctxThermal.clearRect(0, 0, w, h);
+
+      if (thMode === 'full') {
+        ctxThermal.drawImage(offThermal, 0, 0, w, h);
+      } else if (thMode === 'split') {
+        const sx = (thSplitX / TH_W) * w;
+        // 左側可見光
+        ctxThermal.save();
+        ctxThermal.beginPath();
+        ctxThermal.rect(0, 0, sx, h);
+        ctxThermal.clip();
+        ctxThermal.drawImage(offVisible, 0, 0, w, h);
+        ctxThermal.restore();
+
+        // 右側熱顯像
+        ctxThermal.save();
+        ctxThermal.beginPath();
+        ctxThermal.rect(sx, 0, w - sx, h);
+        ctxThermal.clip();
+        ctxThermal.drawImage(offThermal, 0, 0, w, h);
+        ctxThermal.restore();
+
+        // 分隔拉桿線
+        ctxThermal.strokeStyle = '#ffffff';
+        ctxThermal.lineWidth = 3;
+        ctxThermal.beginPath();
+        ctxThermal.moveTo(sx, 0);
+        ctxThermal.lineTo(sx, h);
+        ctxThermal.stroke();
+
+        // 拉桿圓形把手
+        ctxThermal.fillStyle = '#4f46e5';
+        ctxThermal.beginPath();
+        ctxThermal.arc(sx, h / 2, 16, 0, Math.PI * 2);
+        ctxThermal.fill();
+        ctxThermal.strokeStyle = '#ffffff';
+        ctxThermal.lineWidth = 2.5;
+        ctxThermal.stroke();
+        ctxThermal.fillStyle = '#ffffff';
+        ctxThermal.font = 'bold 12px sans-serif';
+        ctxThermal.textAlign = 'center';
+        ctxThermal.textBaseline = 'middle';
+        ctxThermal.fillText('◄►', sx, h / 2);
+      } else {
+        // lens 模式：全畫面可見光 + 方形熱顯像觀景窗
+        ctxThermal.drawImage(offVisible, 0, 0, w, h);
+        const px = (thPointer.x / TH_W) * w;
+        const py = (thPointer.y / TH_H) * h;
+        const boxSize = Math.min(w, h) * 0.40;
+        const bx = Math.max(4, Math.min(w - boxSize - 4, px - boxSize / 2));
+        const by = Math.max(4, Math.min(h - boxSize - 4, py - boxSize / 2));
+
+        ctxThermal.save();
+        ctxThermal.beginPath();
+        ctxThermal.roundRect(bx, by, boxSize, boxSize, 12);
+        ctxThermal.clip();
+        ctxThermal.drawImage(offThermal, 0, 0, w, h);
+        ctxThermal.restore();
+
+        // 觀景窗外框
+        ctxThermal.strokeStyle = '#38bdf8';
+        ctxThermal.lineWidth = 3;
+        ctxThermal.beginPath();
+        ctxThermal.roundRect(bx, by, boxSize, boxSize, 12);
+        ctxThermal.stroke();
+
+        ctxThermal.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctxThermal.fillRect(bx + 8, by + 8, 92, 20);
+        ctxThermal.fillStyle = '#38bdf8';
+        ctxThermal.font = 'bold 11px Inter, sans-serif';
+        ctxThermal.textAlign = 'left';
+        ctxThermal.textBaseline = 'middle';
+        ctxThermal.fillText('IR THERMAL CAM', bx + 13, by + 18);
+      }
+
+      // 繪製測溫十字準星
+      if (thPointer.active && tempMapData) {
+        const px = (thPointer.x / TH_W) * w;
+        const py = (thPointer.y / TH_H) * h;
+        const tx = Math.max(0, Math.min(TH_W - 1, Math.round(thPointer.x)));
+        const ty = Math.max(0, Math.min(TH_H - 1, Math.round(thPointer.y)));
+        const byteVal = tempMapData[(ty * TH_W + tx) * 4];
+        const tempC = byteToTemp(byteVal);
+
+        // 更新頂部讀數
+        document.getElementById('th-readout-temp').textContent = `${tempC.toFixed(1)} °C`;
+        const lvl = tempC > 55 ? '輻射極強' : tempC > 35 ? '輻射較強' : tempC > 18 ? '輻射中等' : '輻射微弱';
+        document.getElementById('th-readout-level').textContent = lvl;
+
+        // 準星圖形
+        ctxThermal.strokeStyle = '#ffffff';
+        ctxThermal.lineWidth = 2;
+        ctxThermal.beginPath();
+        ctxThermal.arc(px, py, 12, 0, Math.PI * 2);
+        ctxThermal.moveTo(px - 18, py); ctxThermal.lineTo(px - 6, py);
+        ctxThermal.moveTo(px + 6, py);  ctxThermal.lineTo(px + 18, py);
+        ctxThermal.moveTo(px, py - 18); ctxThermal.lineTo(px, py - 6);
+        ctxThermal.moveTo(px, py + 6);  ctxThermal.lineTo(px, py + 18);
+        ctxThermal.stroke();
+
+        // 浮動溫度標籤
+        const tagX = px + 16 > w - 85 ? px - 86 : px + 16;
+        const tagY = py - 28 < 10 ? py + 14 : py - 28;
+        ctxThermal.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctxThermal.beginPath();
+        ctxThermal.roundRect(tagX, tagY, 72, 24, 6);
+        ctxThermal.fill();
+        ctxThermal.fillStyle = '#fde047';
+        ctxThermal.font = 'bold 13px Inter, sans-serif';
+        ctxThermal.textAlign = 'center';
+        ctxThermal.textBaseline = 'middle';
+        ctxThermal.fillText(`${tempC.toFixed(1)}°C`, tagX + 36, tagY + 12);
+      }
+    }
+
+    // 滑鼠與觸控事件綁定（熱顯像儀）
+    function getThermalCoords(e) {
+      const rect = canvasThermal.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * TH_W,
+        y: ((clientY - rect.top) / rect.height) * TH_H
+      };
+    }
+
+    canvasThermal.addEventListener('pointerdown', (e) => {
+      const pt = getThermalCoords(e);
+      thPointer = { x: pt.x, y: pt.y, active: true };
+      if (thMode === 'split') {
+        thDraggingSplit = true;
+        thSplitX = Math.max(20, Math.min(TH_W - 20, pt.x));
+      }
+    });
+    canvasThermal.addEventListener('pointermove', (e) => {
+      const pt = getThermalCoords(e);
+      thPointer = { x: pt.x, y: pt.y, active: true };
+      if (thMode === 'split' && thDraggingSplit) {
+        thSplitX = Math.max(20, Math.min(TH_W - 20, pt.x));
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      thDraggingSplit = false;
+    });
+
+    // =========================================================================
+    // 響應式畫布尺寸調整與主動畫迴圈
+    // =========================================================================
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+    }
+
+    function resizeAllCanvases() {
+      resizeCanvasToDisplaySize(canvasTemp);
+      resizeCanvasToDisplaySize(canvasColor);
+      resizeCanvasToDisplaySize(canvasChart);
+      resizeCanvasToDisplaySize(canvasThermal);
+      if (activeTab === 2) drawColorChart();
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    let lastTime = 0;
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+
+      if (activeTab === 1) {
+        updateAndDrawTemp1(dt, now);
+      } else if (activeTab === 2) {
+        updateAndDrawColor(dt);
+      } else if (activeTab === 3) {
+        updateAndDrawThermal(dt);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // 啟動初始化
+    window.onload = function () {
+      setTemp1(300);
+      resetColorSim();
+      drawColorbar();
+      updateThermalBuffers();
+      resizeAllCanvases();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
