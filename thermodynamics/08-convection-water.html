@@ -366,7 +366,7 @@
 
         <!-- 四個快速情境按鈕 -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <button onclick="setAirTemp(10)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">秋季均溫 (10°C)</button>
+          <button onclick="setAirTemp(10)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">秋季分層 (10°C)</button>
           <button onclick="setAirTemp(6)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200">降溫對流期 (6°C)</button>
           <button onclick="setAirTemp(4)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200">4°C 全池均溫</button>
           <button onclick="setAirTemp(-5)" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-300">寒冬結冰 (-5°C)</button>
@@ -379,7 +379,7 @@
           <div class="absolute top-2.5 right-2.5 max-w-[260px]">
             <div class="relative rounded-lg overflow-hidden shadow-md">
               <div id="pondStatusBadge" class="conclusion-content px-3 py-1.5 text-xs font-black bg-white/95 text-blue-900 border border-blue-200">
-                表層水冷卻變重下沉，產生垂直對流
+                表層較暖，水溫隨深度降低
               </div>
               <div class="conclusion-overlay hidden absolute inset-0 bg-amber-100 text-amber-900 text-xs font-black items-center justify-center px-2">
                 🤔 觀察對流與水底溫度
@@ -1306,10 +1306,11 @@
     }
 
     function updateAirTempUI() {
+      updateProbeReadout();
       document.getElementById('airTempDisplay').textContent = `${waterState.airTemp.toFixed(1)}°C`;
       const badge = document.getElementById('pondStatusBadge');
-      if (waterState.airTemp > 4.2) {
-        badge.textContent = '表層水冷卻變重下沉，產生垂直對流';
+      if (waterState.airTemp > 4) {
+        badge.textContent = '表層較暖，水溫隨深度降低；表水冷卻後可下沉混合';
         badge.className = 'conclusion-content px-3 py-1.5 text-xs font-black bg-white/95 text-emerald-800 border border-emerald-300';
       } else if (waterState.airTemp >= 3.5) {
         badge.textContent = '全池均達 4°C（密度最大），對流即將停止';
@@ -1500,10 +1501,9 @@
     function getPondTempAtDepth(depthRatio) {
       const air = waterState.airTemp;
       if (air >= 4.0) {
-        // 4°C 以上：對流混合，表層略低於底層，整體趨近氣溫
-        const surf = Math.max(4.0, air - 0.5);
-        const bot = Math.min(10.0, surf + (air > 4.5 ? 1.0 : 0.0));
-        return surf + (bot - surf) * depthRatio;
+        // 示意表層較暖、底層較冷；接近 4°C 時，溫差逐漸縮小至零。
+        const bottom = Math.max(4, air - 1);
+        return air + (bottom - air) * depthRatio;
       } else {
         // 4°C 以下：穩定分層，水面 0°C -> 水底 4°C
         const surf = Math.max(0.0, air);
@@ -1520,17 +1520,23 @@
       const relY = clientY - rect.top - skyH;
       waterState.probeDepthRatio = Math.max(0.02, Math.min(0.98, relY / waterH));
 
-      const pTemp = getPondTempAtDepth(waterState.probeDepthRatio);
-      const pDen = getWaterDensity(pTemp);
-      document.getElementById('probeDepthVal').textContent = `${(waterState.probeDepthRatio * 4.0).toFixed(1)} m`;
-      document.getElementById('probeTempVal').textContent = `${pTemp.toFixed(1)}°C`;
-      document.getElementById('probeDenVal').textContent = pDen.toFixed(4);
+      const pTemp = updateProbeReadout();
 
       // 同步標記到左側 V-T 與 D-T 曲線圖
       waterState.curveTemp = Math.max(0, Math.min(10, pTemp));
       document.getElementById('curveTempSlider').value = waterState.curveTemp.toFixed(1);
       updateCurveReadouts();
       drawWaterCurves();
+    }
+
+    function updateProbeReadout() {
+      const pTemp = getPondTempAtDepth(waterState.probeDepthRatio);
+      const pDen = getWaterDensity(pTemp);
+      document.getElementById('probeDepthVal').textContent = `${(waterState.probeDepthRatio * 4.0).toFixed(1)} m`;
+      document.getElementById('probeTempVal').textContent = `${pTemp.toFixed(1)}°C`;
+      document.getElementById('probeDenVal').textContent = pDen.toFixed(4);
+
+      return pTemp;
     }
 
     pondCanvasEl.addEventListener('mousemove', (e) => {
@@ -1597,7 +1603,7 @@
         waterGrad.addColorStop(0.5, '#38bdf8'); // 2°C
         waterGrad.addColorStop(1, '#1d4ed8'); // 4°C 深藍
       } else {
-        waterGrad.addColorStop(0, '#38bdf8');
+        waterGrad.addColorStop(0, waterState.airTemp === 4 ? '#0284c7' : '#38bdf8');
         waterGrad.addColorStop(1, '#0284c7');
       }
       ctx.fillStyle = waterGrad;
@@ -1627,7 +1633,7 @@
       ctx.font = 'bold 12px "Inter", "Noto Sans TC"';
       ctx.textAlign = 'left';
       steps.forEach(r => {
-        const y = skyH + iceH + r * (waterH - iceH - 12);
+        const y = skyH + iceH + r * (waterH - iceH);
         const t = getPondTempAtDepth(r);
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.fillText(`${t.toFixed(1)}°C`, 12, y);
