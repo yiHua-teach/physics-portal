@@ -1,4 +1,4 @@
-const cacheName = 'hwaba-dd22414f0be4';
+const cacheName = 'hwaba-4c213a343f6b';
 const files = [
     "index.html",
     "portal.webmanifest",
@@ -29,6 +29,7 @@ const files = [
     "thermodynamics/08-convection-water.html",
     "thermodynamics/09-thermal-radiation.html",
     "thermodynamics/10-equilibrium-weighted-average.html",
+    "chemistry/chemical-changes.html",
     "chemistry/chemical-equations-conservation.html",
     "chemistry/matter-classification.html",
     "chemistry/reaction-rate-equilibrium.html"
